@@ -1,0 +1,425 @@
+module asternos-ip {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-ip";
+  prefix ip;
+
+  import asternos-interfaces {
+    prefix if;
+  }
+
+  import asternos-radv {
+    prefix radv;
+  }
+
+  import asternos-vrrp {
+    prefix vrrp;
+  }
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "Asterfusion";
+
+  description
+    "AsterNOS YANG Model for IP.";
+
+  revision 2024-05-16 {
+    description
+      "Initial revision.";
+  }
+
+  /*
+   * Typedefs
+   */
+  typedef ip-address-origin {
+    type enumeration {
+      enum other {
+        description
+          "None of the following.";
+      }
+      enum static {
+        description
+          "Indicates that the address has been statically
+          configured -- for example, using the Network Configuration
+          Protocol (NETCONF) or a command line interface.";
+      }
+      enum dhcp {
+        description
+          "Indicates an address that has been assigned to this
+          system by a DHCP server.";
+      }
+      enum link-layer {
+        description
+          "Indicates an address created by IPv6 stateless
+          autoconfiguration that embeds a link-layer address in its
+          interface identifier.";
+      }
+    }
+    description
+      "The origin of an address.";
+  }
+
+  typedef neighbor-origin {
+    type enumeration {
+      enum other {
+        description
+          "None of the following.";
+      }
+      enum static {
+        description
+          "Indicates that the mapping has been statically
+          configured -- for example, using NETCONF or a command line
+          interface.";
+      }
+      enum dynamic {
+        description
+          "Indicates that the mapping has been dynamically resolved
+          using, for example, IPv4 ARP or the IPv6 Neighbor
+          Discovery protocol.";
+      }
+    }
+    description
+      "The origin of a neighbor entry.";
+  }
+
+  /*
+   * Data nodes
+   */
+  augment "/if:interfaces/if:interface" {
+    description
+      "IP parameters on interfaces.
+      If an interface is not capable of running IP, the server
+      must not allow the client to configure these parameters.";
+
+    container ipv4 {
+      description
+        "Parameters for the IPv4 address family.";
+
+      list address {
+        key "ip-prefix";
+        description
+          "The list of IPv4 addresses on the interface.";
+
+        leaf ip-prefix {
+          type inet:ipv4-prefix;
+        }
+        leaf secondary {
+          when "starts-with(ancestor::if:interface/if:name, 'Ethernet') or
+            starts-with(ancestor::if:interface/if:name, 'Lag') or
+            starts-with(ancestor::if:interface/if:name, 'Vlan')";
+          type boolean;
+          default false;
+          description
+            "Set secondary IPv6 address for interface.
+            Must set primary IPv6 address in the same network first";
+        }
+      }
+
+      list neighbor {
+        when "starts-with(ancestor::if:interface/if:name, 'Ethernet') or
+          starts-with(ancestor::if:interface/if:name, 'Lag') or
+          starts-with(ancestor::if:interface/if:name, 'Vlan')";
+        key "ip";
+        description
+          "A list of mappings from IPv4 addresses to
+          link-layer addresses.
+
+          Entries in this list in the intended configuration are
+          used as static entries in the ARP Cache.
+
+          In the operational state, this list represents the ARP
+          Cache.";
+        reference
+          "RFC 826: An Ethernet Address Resolution Protocol";
+
+        leaf ip {
+          type inet:ipv4-address-no-zone;
+          description
+            "The IPv4 address of the neighbor node.";
+        }
+
+        leaf mac-address {
+          type yang:mac-address;
+          mandatory true;
+          description
+            "The link-layer address of the neighbor node.";
+        }
+
+        leaf origin {
+          type neighbor-origin;
+          config false;
+          description
+            "The origin of this neighbor entry.";
+        }
+      }
+      uses vrrp:vrrp4-group {
+        when "starts-with(ancestor::if:interface/if:name, 'Ethernet') or
+          starts-with(ancestor::if:interface/if:name, 'Lag') or
+          starts-with(ancestor::if:interface/if:name, 'Vlan')";
+      }
+    }
+
+    container ipv6 {
+      description
+        "Parameters for the IPv6 address family.";
+
+      list address {
+        key "ip-prefix";
+        description
+          "The list of IPv6 addresses on the interface.";
+
+        leaf ip-prefix {
+          type inet:ipv6-prefix;
+        }
+        leaf secondary {
+          when "starts-with(ancestor::if:interface/if:name, 'Ethernet') or
+            starts-with(ancestor::if:interface/if:name, 'Lag') or
+            starts-with(ancestor::if:interface/if:name, 'Vlan')";
+          type boolean;
+          default false;
+          description
+            "Set secondary IPv6 address for interface.
+            Must set primary IPv6 address in the same network first";
+        }
+      }
+
+      list neighbor {
+        when "starts-with(ancestor::if:interface/if:name, 'Ethernet') or
+          starts-with(ancestor::if:interface/if:name, 'Lag') or
+          starts-with(ancestor::if:interface/if:name, 'Vlan')";
+        key "ip";
+        description
+          "A list of mappings from IPv6 addresses to
+          link-layer addresses.
+
+          Entries in this list in the intended configuration are
+          used as static entries in the Neighbor Cache.
+
+          In the operational state, this list represents the
+          Neighbor Cache.";
+        reference
+          "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)";
+
+        leaf ip {
+          type inet:ipv6-address-no-zone;
+          description
+            "The IPv6 address of the neighbor node.";
+        }
+
+        leaf mac-address {
+          type yang:mac-address;
+          mandatory true;
+          description
+            "The link-layer address of the neighbor node.
+            In the operational state, if the neighbor's 'state' leaf
+            is 'incomplete', this leaf is not instantiated.";
+        }
+
+        leaf origin {
+          type neighbor-origin;
+          config false;
+          description
+            "The origin of this neighbor entry.";
+        }
+
+        leaf is-router {
+          type empty;
+          config false;
+          description
+            "Indicates that the neighbor node acts as a router.";
+        }
+
+        leaf state {
+          type enumeration {
+            enum incomplete {
+              description
+                "Address resolution is in progress, and the
+                link-layer address of the neighbor has not yet been
+                determined.";
+            }
+            enum reachable {
+              description
+                "Roughly speaking, the neighbor is known to have been
+                reachable recently (within tens of seconds ago).";
+            }
+            enum stale {
+              description
+                "The neighbor is no longer known to be reachable, but
+                until traffic is sent to the neighbor no attempt
+                should be made to verify its reachability.";
+            }
+            enum delay {
+              description
+                "The neighbor is no longer known to be reachable, and
+                traffic has recently been sent to the neighbor.
+                Rather than probe the neighbor immediately, however,
+                delay sending probes for a short while in order to
+                give upper-layer protocols a chance to provide
+                reachability confirmation.";
+            }
+            enum probe {
+              description
+                "The neighbor is no longer known to be reachable, and
+                unicast Neighbor Solicitation probes are being sent
+                to verify reachability.";
+            }
+          }
+          config false;
+          description
+            "The Neighbor Unreachability Detection state of this
+            entry.";
+          reference
+            "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+             Section 7.3.2";
+        }
+      }
+      uses radv:router-advertisement {
+        when "starts-with(ancestor::if:interface/if:name, 'Ethernet') or
+          starts-with(ancestor::if:interface/if:name, 'Lag') or
+          starts-with(ancestor::if:interface/if:name, 'Vlan')";
+      }
+      uses vrrp:vrrp6-group {
+        when "starts-with(ancestor::if:interface/if:name, 'Ethernet') or
+          starts-with(ancestor::if:interface/if:name, 'Lag') or
+          starts-with(ancestor::if:interface/if:name, 'Vlan')";
+      }
+    }
+  }
+  rpc show-ipv4-neighbor-summary {
+    input {
+      leaf ip {
+        type inet:ipv4-address-no-zone;
+        description
+          "The IPv4 address of the neighbor node.";
+      }
+      leaf interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:sub-link-aggregation-name;
+          type cmn:loopback-interface-name;
+          type cmn:vlan-name;
+        }
+        description
+          "The name of the interface needs to show IPv6 neighbors.";
+      }
+    }
+    output {
+      list neighbor {
+        key "address interface";
+        description
+          "Structured IPv4 neighbor summary output for RPC clients.";
+
+        leaf address {
+          type string;
+        }
+
+        leaf mac-address {
+          type string;
+        }
+
+        leaf interface {
+          type string;
+        }
+
+        leaf vlan {
+          type string;
+        }
+
+        leaf status {
+          type string;
+        }
+      }
+      anydata data;
+    }
+  }
+  rpc show-ipv6-neighbor-summary {
+    input {
+      leaf ip {
+        type inet:ipv6-address-no-zone;
+        description
+          "The IPv6 address of the neighbor node.";
+      }
+      leaf interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:sub-link-aggregation-name;
+          type cmn:loopback-interface-name;
+          type cmn:vlan-name;
+        }
+        description
+          "The name of the interface needs to show IPv6 neighbors.";
+      }
+    }
+    output {
+      list neighbor {
+        key "address interface";
+        description
+          "Structured IPv4 neighbor summary output for RPC clients.";
+
+        leaf address {
+          type string;
+        }
+
+        leaf mac-address {
+          type string;
+        }
+
+        leaf interface {
+          type string;
+        }
+
+        leaf vlan {
+          type string;
+        }
+
+        leaf status {
+          type string;
+        }
+      }
+      anydata data;
+    }
+  }
+  rpc clear-neighbor {
+    input {
+      leaf interface {
+        mandatory true;
+        type union {
+          type string {
+            pattern "all";
+          }
+          type cmn:ethernet-port-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:sub-link-aggregation-name;
+          type cmn:loopback-interface-name;
+          type cmn:vlan-name;
+        }
+        description "all - to flush neighbors on all the interface.
+                    interface name - remove neighbors on a specific interface.";
+      }
+    }
+    output {
+      leaf text {
+        type string;
+        description "flush neighbor on interface";
+      }
+    }
+  }
+}

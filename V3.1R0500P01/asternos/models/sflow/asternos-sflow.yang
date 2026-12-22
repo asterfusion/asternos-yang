@@ -1,0 +1,190 @@
+module asternos-sflow {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-sflow";
+  prefix sflow;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import asternos-interfaces {
+    prefix if;
+  }
+
+  organization "AsterNOS";
+  contact "https://support.asterfusion.com";
+  description "AsterNOS YANG Model for Sampled Flow Configuration";
+
+  revision 2025-02-20 {
+    description "Initial revision.";
+  }
+
+  typedef allinterfaces{
+    type union {
+      type cmn:ethernet-port-name;
+      type cmn:sub-ethernet-port-name;
+      type cmn:link-aggregation-name;
+      type cmn:sub-link-aggregation-name;
+      type cmn:vlan-name;
+      type cmn:loopback-interface-name;
+      type cmn:mgmt-interface-name;
+    }
+  }
+
+  container sflow {
+    description "Global sFlow configuration";
+
+    leaf enabled {
+      type boolean;
+      default "false";
+      description "Global admin state of sFlow";
+    }
+
+    leaf polling-interval {
+      type uint16 {
+        range "5..300";
+      }
+      units "seconds";
+      default 20;
+      description "Counter sampling polling interval";
+    }
+
+    leaf agent-id {
+      type union {
+        type cmn:ethernet-port-name;
+        type cmn:sub-ethernet-port-name;
+        type cmn:link-aggregation-name;
+        type cmn:sub-link-aggregation-name;
+        type cmn:vlan-name;
+        type cmn:loopback-interface-name;
+        type cmn:mgmt-interface-name;
+      }
+      description "Sflow agent-id";
+    }
+
+    leaf sampling-rate {
+      type uint32 {
+        range "4096..1000000";
+      }
+      units "packets";
+      default 10000;
+      description "Global sampling rate (1/N packets)";
+    }
+
+    list session {
+      key "port";
+      description "Interface-level sFlow configuration";
+
+      leaf port {
+        type cmn:ethernet-port-name;
+        description "port name";
+      }
+
+      leaf enabled {
+        type boolean;
+        default "true";
+        description "Interface-level admin state of sFlow collector";
+      }
+
+      leaf sampling-rate {
+        type uint32 {
+          range "4096..1000000";
+        }
+        units "packets";
+        default 10000;
+        description "Sampling rate (1/N packets)";
+      }
+    }
+
+    list collector {
+      key "name";
+      max-elements 2;
+      description "Collector configuration";
+
+      leaf name {
+        type string {
+          length "1..16";
+        }
+        description "Collector name";
+      }
+
+      leaf ip {
+        type inet:ip-address-no-zone;
+        mandatory true;
+        description "Collector IP address";
+      }
+
+      leaf port {
+        type uint16 {
+          range "1..65535";
+        }
+        default 6343;
+        description "Collector destination UDP port (default 6343)";
+      }
+
+      leaf vrf {
+        type string {
+          pattern "mgmt|default|Vrf[a-zA-Z0-9_-]+";
+        }
+        description "Specify the Collector VRF.";
+      }
+
+      leaf source {
+        type inet:ip-address-no-zone;
+        description "Source IP address for collector";
+        must "not(../source-interface)"{
+          error-message "Cannot configre source and source-interface simultaneously";
+        }
+      }
+
+      leaf source-interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:sub-link-aggregation-name;
+          type cmn:vlan-name;
+          type cmn:loopback-interface-name;
+          type cmn:mgmt-interface-name;
+        }
+        description "Source interface for collector";
+        must "not(../source)" {
+          error-message "Cannot configre source-interface and source simultaneously";
+        }
+      }
+    } // end of collector list
+  } // end of sflow container
+  rpc show-sflow-interface  {
+    description "Display Sflow Interface information";
+    input {
+      leaf port {
+        type cmn:ethernet-port-name;
+        description "determining display specific interface information or all interface information";
+      }
+    }
+    output {
+      list port-config {
+        description "sFlow interface status entries";
+        key "port";
+        leaf port {
+          type cmn:ethernet-port-name;
+          description "Port name";
+        }
+        leaf enabled {
+          type boolean;
+          description "Admin status ";
+        }
+        leaf sampling-rate {
+          type uint32;
+          units "packets";
+          description "Configured sampling rate (1/N)";
+        }
+      }
+    }
+  }
+}
+

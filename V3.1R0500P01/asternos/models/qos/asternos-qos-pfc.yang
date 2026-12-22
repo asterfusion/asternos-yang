@@ -1,0 +1,137 @@
+module asternos-qos-pfc {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-qos-pfc";
+  prefix qos-pfc;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for qos pfc";
+
+  revision 2024-05-14 {
+    description
+      "Initial revision.";
+  }
+
+  grouping qos-pfc-top{
+    description
+      "In the qos module, the total grouping of the pfc submodule";
+    container pfc {
+      description
+        "PFC (priority-based Flow Control) is a kind of flow control based on Priority, 
+        which has the same principle as flow control. This series of switches use PFC to 
+        achieve the purpose of flow control, support global enable/de-enable PFC and 
+        specify one or some queues enable/de-enable PFC. This series of products supports 
+        setting up to two lossless queues. The default lossless queues are 3 and 4, so PFC 
+        is enabled by default for queue 3 and 4";
+
+      leaf-list queues {
+        type uint8 {
+          range "0..7";
+        }
+        default "3";
+        default "4";
+        max-elements 2;
+        description
+          "The active pfc queue on the current interface, default is [3,4]";
+      }
+
+      container pfc-watchdog {
+        description
+          "Surrounding container for pfc watchdog.";
+
+        leaf poll-interval {
+          type uint16 {
+            range "100..3000";
+          }
+          default "100";
+          description
+            "The PFC monitor periodically checks the status of the PFC queue. The PFC monitor checks 
+            the status of the queue once per polling interval. The default interval is 100 milliseconds. 
+            The minimum interval is 100 ms and the maximum interval is 1000 ms.";
+        }
+        leaf big-red-switch {
+          type enumeration {
+            enum enable;
+            enum disable;
+          }
+          description
+            "When BIG_RED_SWITCH mode is enabled, pfcwd is automatically disabled";
+        }
+        leaf counter-poll {
+          type enumeration {
+            enum enable;
+            enum disable;
+          }
+          description
+            "Enable/disable PFC WD counter polling";
+        }
+        container watchdogs {
+          list watchdog {
+            key "name";
+
+            leaf name {
+              type union {
+                type cmn:ethernet-port-name;
+                type string {
+                  pattern "^all$";
+                }
+              }
+            }
+
+            leaf action{
+              type enumeration {
+                enum forward {
+                  description "pfc watchdog action for forward";
+                }
+                enum drop {
+                  description "pfc watchdog action for drop";
+                }
+                enum alert {
+                  description "pfc watchdog action for alert";
+                }
+              }
+              description
+                "When a PFC storm appears in the queue, the user can specify the action of PFCWD as 
+                drop or forward. If configured to drop, all existing and subsequent packets to the 
+                egress queue are dropped, including PAUSE frames. The device will no longer send 
+                PAUSE frames to its neighbors. If configured as forward, the queue ignores received 
+                PAUSE frames and forwards them normally.";
+            }
+
+            leaf detection-time {
+              type uint16 {
+                range "100..5000";
+              }
+              mandatory "true";
+              description
+                "The detection time of PFCWD, which is 100ms by default.";
+            }
+
+            leaf restoration-time {
+              type uint16 {
+                range "100..60000";
+              }
+              description
+              "the device supports setting the restoration time of PFCWD, which are 100ms by default.";
+            }
+          }
+        }
+      }
+    }
+  }
+
+  rpc pfc-wd-set-default {
+    description
+      "Enable the pfc watcg dog of active Ethernet ports on the switch with default parameters.
+      It varies from device to device, and some devices do not support it";
+  }
+}

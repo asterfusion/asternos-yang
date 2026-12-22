@@ -1,0 +1,1235 @@
+module asternos-ospfv2 {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-ospfv2";
+  prefix ospfv2;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for the OSPFv2";
+
+  revision 2024-09-10 {
+    description
+      "Initial revision.";
+  }
+
+  typedef metric-type{
+    type enumeration {
+      enum "TYPE_1";
+
+      enum "TYPE_2";
+    }
+  }
+
+  typedef abr-types {
+    type enumeration {
+      enum "cisco" {
+        description
+          "Alternative ABR, Cisco implementation.";
+      }
+      enum "shortcut" {
+        description
+          "Shortcut ABR.";
+      }
+      enum "standard" {
+        description
+          "Standard behavior (RFC2328).";
+      }
+    }
+  }
+
+  typedef log-adjacency-changes-types {
+    type enumeration {
+      enum "DETAIL";
+
+      enum "BRIEF";
+    }
+  }
+
+  typedef authentication-types {
+    type enumeration {
+      enum "MD5HMAC";
+
+      enum "TEXT";
+
+      enum "NONE";
+    }
+  }
+
+  typedef shortcut-state {
+    type enumeration {
+      enum "default";
+
+      enum "disable";
+
+      enum "enable";
+    }
+  }
+
+  typedef nssa-translator-roles {
+    type enumeration {
+      enum "always" {
+        description
+          "Always translate LSA-7 to LSA-5.";
+      }
+
+      enum "candidate" {
+        description
+          "Try to be the translator.";
+      }
+
+      enum "never" {
+        description
+          "Never translate LSA-7 to LSA-5.";
+      }
+    }
+  }
+
+  typedef ospf-area-id {
+    type union {
+      type yang:dotted-quad;
+      type uint32;
+    }
+    description "OSPF Area ID.";
+  }
+
+  typedef interface-name {
+    type union {
+      type cmn:ethernet-port-name;
+      type cmn:link-aggregation-name;
+      type cmn:vlan-name;
+      type cmn:sub-ethernet-port-name;
+      type cmn:sub-link-aggregation-name;
+    }
+    description "Interfaces name that can configure ospfv2";
+  }
+
+  typedef network-types {
+    type enumeration {
+      enum "broadcast";
+
+      enum "non-broadcast";
+
+      enum "point-to-multipoint";
+
+      enum "point-to-point";
+    }
+  }
+
+  typedef range-address {
+    type inet:ipv4-prefix;
+  }
+
+  typedef route-types-v4 {
+    type enumeration {
+      enum "kernel";
+
+      enum "connected";
+
+      enum "local";
+
+      enum "static";
+
+      enum "rip";
+
+      enum "ospf";
+
+      enum "isis";
+
+      enum "bgp";
+
+      enum "eigrp";
+
+      enum "nhrp";
+
+      enum "table";
+
+      enum "vnc";
+
+      enum "vnc-direct";
+
+      enum "babel";
+
+      enum "sharp";
+
+      enum "openfabric";
+
+      enum "default-route";
+    }
+  }
+
+  typedef direction-type {
+    type enumeration {
+      enum IMPORT;
+
+      enum EXPORT;
+    }
+  }
+
+  grouping area-range-grouping {
+    container area-ranges {
+      list area-range {
+        key "ip-prefix";
+
+        leaf ip-prefix {
+          mandatory true;
+          type range-address;
+          description
+            "Designated IP range.";
+        }
+
+        leaf cost {
+          type uint32 {
+            range "0..16777215";
+          }
+          description
+            "Set an explicit metric.";
+        }
+
+        leaf substitute {
+          type inet:ipv4-prefix;
+          description
+            "Substitute summarized prefix with another prefix.";
+        }
+
+        leaf advertise {
+          type boolean;
+          description
+            "Summarize intra area paths from specified area into one Type-3 summary-LSA.";
+        }
+      }
+    }
+  }
+
+  grouping authentication-group {
+    description
+      "Enable authentication ";
+
+    leaf authentication-type {
+      type authentication-types;
+      description
+        "Authentication type.";
+    }
+
+    leaf authentication-key {
+      type cmn:credential-string;
+      description
+        "Simple text OSPF password.";
+    }
+  }
+
+  grouping virtual-link-group {
+    list virtual-link {
+      key "neighbor";
+      description
+        "Virtual link parameters.";
+      leaf neighbor {
+        type inet:ipv4-address-no-zone;
+        description
+          "Router ID of the remote ABR.";
+      }
+
+      leaf enable {
+        type boolean;
+        description
+          "Enable virtual link.";
+      }
+
+      uses authentication-group;
+
+      list message-digest-key {
+        key "key-id";
+        leaf key-id {
+          type uint8;
+          description
+            "Key id";
+        }
+
+        leaf md5-key {
+          type cmn:credential-string;
+          description
+            "The OSPF password.";
+        }
+      }
+
+      leaf dead-interval {
+        type uint16 {
+          range "1..65535";
+        }
+        units "seconds";
+        description
+          "Interval time after which a neighbor is declared down.";
+      }
+
+      leaf hello-interval {
+        type uint16 {
+          range "1..65535";
+        }
+        units "seconds";
+        description
+          "Time between HELLO packets.";
+      }
+
+      leaf retransmit-interval {
+        type uint16 {
+          range "1..65535";
+        }
+        units "seconds";
+        description
+          "Time between retransmitting lost link state advertisements.";
+      }
+
+      leaf transmit-delay {
+        type uint16 {
+          range "1..65535";
+        }
+        units "seconds";
+        description
+          "Link state transmit delay.";
+      }
+    }
+  }
+
+  grouping area-groupings {
+    container areas {
+      list area {
+        key "area-id";
+        description
+          "List of area objects";
+        leaf area-id {
+          type ospf-area-id;
+          description
+            "32-bit number identifying the OSPF area.";
+        }
+
+        leaf default-cost {
+          type uint32 {
+            range "0..16777215";
+          }
+          description
+            "Advertised default summary cost.";
+        }
+
+        leaf filter-list-in {
+          type string;
+          description
+            "Filter networks getting in OSPF areas.";
+        }
+
+        leaf filter-list-out {
+          type string;
+          description
+            "Filter networks getting out OSPF areas.";
+        }
+
+        leaf shortcut {
+          type shortcut-state;
+          default "default";
+          description
+            "Configure the area as Shortcut capable.";
+        }
+
+        uses authentication-group;
+
+        leaf nssa-no-summary {
+          type boolean;
+          default "false";
+          description
+            "Do not inject inter-area routes into nssa.";
+        }
+
+        leaf suppress-fa {
+          type boolean;
+          default "false";
+          description
+            "Suppress Forwarding Address generation.";
+        }
+
+        leaf nssa-translator-role {
+          type nssa-translator-roles;
+          description
+            "Nssa area translator role.";
+        }
+
+        leaf stub {
+          type boolean;
+          description
+            "Config the area as stub area.";
+        }
+
+        leaf stub-no-summary {
+          type boolean;
+          default "false";
+          description
+            "Do not inject inter-area routes into stub";
+        }
+
+        uses virtual-link-group;
+
+        uses area-range-grouping;
+
+      }
+    }
+  }
+
+  grouping metric-common-group {
+    leaf metric {
+      type uint32 {
+        range "0..16777214";
+      }
+      description
+        "OSPF default metric.";
+    }
+
+    leaf metric-type {
+      type metric-type;
+      description
+        "Metric type (1/2).";
+    }
+  }
+
+  grouping distance-group {
+    leaf all {
+      type uint8;
+      description
+        "Preference for intra-area, inter-area, and external routes.";
+    }
+
+    leaf inter-area {
+      type uint8;
+      description
+        "Preference for inter-area routes.";
+    }
+
+    leaf intra-area {
+      type uint8;
+      description
+        "Preference for intra-area routes.";
+    }
+
+    leaf external {
+      type uint8;
+      description
+        "Preference for AS external and NSSA routes.";
+    }
+  }
+
+  grouping summary-address-group {
+    list saddress {
+      key "address";
+      leaf address {
+        type range-address;
+        description
+          "IP address to distribute summary.";
+      }
+
+      leaf enable {
+        type boolean;
+        description
+          "Enable summary address.";
+      }
+
+      leaf tag {
+        type uint32 {
+          range "1..4294967295";
+        }
+        description
+          "Tag for summary route";
+      }
+
+      leaf no-advertise {
+        type boolean;
+        description
+          "Don't advertise the summary address to others";
+      }
+    }
+  }
+
+  grouping graceful-restart-helper-group {
+    list graceful-restart-helper {
+      key "address";
+      leaf address {
+        type inet:ipv4-address-no-zone;
+        description
+          "IP address to enable graceful-restart helper";
+      }
+
+      leaf enable {
+        type boolean;
+        description
+          "Enable graceful-restart helper";
+      }
+    }
+
+    leaf graceful-restart-helper-enable {
+      type boolean;
+      description
+        "Enable graceful-restart helper";
+    }
+
+    leaf strict-lsa-checking {
+      type boolean;
+      description
+        "Enabel strict LSA checking.";
+    }
+
+    leaf planned-only {
+      type boolean;
+      description
+        "Only implement planned restart.";
+    }
+
+    leaf supported-grace-time-interval {
+      type uint16 {
+        range "10..1800";
+      }
+      description
+        "Supported grace time as graceful-restart helper.";
+    }
+  }
+
+  grouping max-metric-group {
+    description
+      "Advertise own Router-LSA with infinite distance (stub router).";
+    leaf administrative {
+      type boolean;
+      description
+        "Administratively applied, for an indefinite period.";
+    }
+
+    leaf on-shutdown {
+      type uint8 {
+        range "5..100";
+      }
+      description
+        "Advertise stub-router prior to full shutdown of OSPF.";
+    }
+
+    leaf on-startup {
+      type uint32 {
+        range "5..86400";
+      }
+      description
+        "Automatically advertise stub Router-LSA on startup of OSPF.";
+    }
+  }
+
+  grouping ospf-list-group {
+    list neighbor {
+      key "ip";
+      description
+        "Neighbor list.";
+      leaf ip {
+        type inet:ipv4-address-no-zone;
+        description
+          "Neighbor IP address.";
+      }
+
+      leaf enable {
+        type boolean;
+        description
+          "Configures OSPF neighbors for NBMA and point-to-multipoint non-broadcast networks.";
+      }
+
+      leaf priority {
+        type uint8 {
+          range "0..255";
+        }
+        description
+          "Neighbor Priority.";
+      }
+
+      leaf poll-interval {
+        type uint16 {
+          range "1..65535";
+        }
+        units "seconds";
+        description
+          "Dead Neighbor Polling interval.";
+      }
+    }
+
+    list network {
+      key "prefix";
+      description
+        "Enable routing on list of IP network.";
+      leaf prefix {
+        type range-address;
+        description
+          "Prefix on which routing needs to be enabled.";
+      }
+
+      leaf area {
+        type ospf-area-id;
+        description
+          "Area ID for this network.";
+      }
+    }
+  }
+
+  grouping distribution-group {
+    list distribute-route {
+      key "protocol direction";
+
+      leaf protocol {
+        type route-types-v4;
+        description
+          "Protocol to import.";
+      }
+
+      leaf direction {
+        type direction-type;
+        description
+          "Export or import router.";
+      }
+
+      leaf route-map {
+        type string;
+        description
+          "Route map reference.";
+      }
+
+      leaf access-list {
+        type string;
+        description
+          "Access-list filter name.";
+      }
+
+      leaf always {
+        type boolean;
+        description
+          "Always advertise default route.";
+      }
+
+      uses metric-common-group;
+    }
+  }
+
+  grouping timer-group {
+    leaf refresh-interval {
+      type uint16 {
+        range "10..1800";
+      }
+      units "seconds";
+      default "1800";
+      description
+        "The maximum time between distinct originations of any particular
+        LSA, value in units seconds.";
+    }
+
+    leaf lsa-min-arrival {
+      type uint32 {
+        range "0..600000";
+      }
+      units "milliseconds";
+      default "1000";
+      description
+        "Minimum delay in receiving new version of an LSA.";
+    }
+
+    leaf lsa-all {
+      type uint16 {
+        range "0..5000";
+      }
+      units "milliseconds";
+      default "5000";
+      description
+        "LSA delay between transmissions.";
+    }
+
+    container spf {
+      leaf initial-delay {
+        mandatory true;
+        type uint32 {
+          range "0..600000";
+        }
+        units "milliseconds";
+        description
+          "Specifies the minimum amount of time to delay SPF calculation.";
+      }
+
+      leaf initial-holdtime {
+        mandatory true;
+        type uint32 {
+          range "0..600000";
+        }
+        units "milliseconds";
+        description
+          "Separated consecutive SPF calculations.";
+      }
+
+      leaf maximum-holdtime {
+        mandatory true;
+        type uint32 {
+          range "0..600000";
+        }
+        units "milliseconds";
+        description
+          "Maximum of holdtime.";
+      }
+    }
+
+    leaf aggregation-timer {
+      type uint16 {
+        range "5..1800";
+      }
+      units "seconds";
+      default "5";
+      description
+        "Summarisation starts only after this delay timer expiry.";
+    }
+  }
+
+  grouping pce-grouping {
+    leaf address {
+      type inet:ipv4-address-no-zone;
+      description
+        "The PCE IP address.";
+    }
+
+    leaf flag {
+      type uint32;
+      description
+        "Flag.";
+    }
+
+    leaf domain-as {
+      type uint32 {
+        range "0..65535";
+      }
+      description
+        "Autonomous System (AS) numbers of controlled domains.";
+    }
+
+    leaf neighbor-as {
+      type uint32 {
+        range "0..65535";
+      }
+      description
+        "neighbor ASs.";
+    }
+
+    leaf pce-scope {
+      type uint32;
+      description
+        "Pce scope.";
+    }
+  }
+
+  container ospfv2{
+
+    description
+      "Top-level configuration for the OSPFv2 router.";
+
+    list ospfv2-instance {
+      key "vrf-name";
+      leaf vrf-name {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+      }
+
+      leaf enable {
+        type boolean;
+        description
+          "Enable OSPFv2";
+      }
+
+      leaf router-id {
+        type yang:dotted-quad;
+        description
+          "Router-id for the OSPF process.";
+      }
+
+      leaf capability-opaque {
+        type boolean;
+        default "false";
+        description
+          "Opaque LSA.";
+      }
+
+      leaf graceful-restart {
+        type boolean;
+        default "false";
+        description
+          "Enable OSPF graceful-restart.";
+      }
+
+      leaf grace-period {
+        type uint32 {
+          range "1..1800";
+        }
+        units "seconds";
+        default "120";
+        description
+          "Time to wait before restarting the OSPF session.";
+      }
+
+      leaf abr-type {
+        type abr-types;
+        default "cisco";
+        description
+          "Area border router type.";
+      }
+
+      leaf auto-cost-reference-bandwidth {
+        type uint32 {
+          range "1..4294967";
+        }
+        units "Mbits";
+        description
+          "The reference bandwidth in terms of Mbits per second.";
+      }
+
+      leaf compatible-rfc1583 {
+        type boolean;
+        description
+          "Compatible with RFC 1583.";
+      }
+
+      leaf default-metric {
+        type uint32 {
+          range "0..16777214";
+        }
+        description
+          "Metric of redistributed routes.";
+      }
+
+      leaf log-adjacency-changes {
+        type log-adjacency-changes-types;
+        description
+          "Enbale recording adjacency changes log.";
+      }
+
+      leaf maximum-paths {
+        type uint16 {
+          range "1..256";
+        }
+        default "256";
+        description
+          "Control the maximum number of equal cost paths";
+      }
+
+      leaf proactive-arp {
+        type boolean;
+        default "true";
+        description
+          "Enables or disables sending ARP requests to update neighbor table entries.";
+      }
+
+      leaf opaque-lsa {
+        type boolean;
+        description
+          "Enable the Opaque-LSA capability (RFC2370)";
+      }
+
+      leaf rfc1583compatibility {
+        type boolean;
+        description
+          "Enable the RFC 1583 compatibility flag.";
+      }
+
+      // leaf send-extra-data {
+      //   type boolean;
+      //   description
+      //     " Send extra data to zebra.";
+      // }
+
+      leaf fast-reroute-ti-lfa {
+        type boolean;
+        description
+          "Activates TI-LFA for all interfaces.";
+      }
+
+      leaf fast-reroute-ti-lfa-node-protection {
+        type boolean;
+        description
+          "Activates TI-LFA and Protection for node fault";
+      }
+
+      choice router-info {
+        case as {
+          leaf as {
+            type boolean;
+            description
+              "Enable the Router Information functionality with AS flooding scope.";
+          }
+        }
+        case area {
+          leaf area {
+            type boolean;
+            description
+              "Enable the Router Information functionality with Area flooding scope.";
+          }
+        }
+      }
+
+      leaf write-multiplier { //seems as ospf-write-multiplier
+        type uint8 {
+          range "1..100";
+        }
+        default "20";
+        description
+          "The amount of work done in the packet read and write threads.";
+      }
+
+      leaf passive-interface-default {
+        type boolean;
+        description
+          "Make all interfaces that belong to this router passive by default.";
+      }
+
+      uses area-groupings;
+
+      // uses default-info-group;
+
+      uses distance-group;
+
+      // uses distribute-list-group;
+
+      uses summary-address-group;
+
+      uses graceful-restart-helper-group;
+
+      uses max-metric-group;
+
+      uses ospf-list-group;
+
+      uses distribution-group;
+
+      uses timer-group;
+
+      uses pce-grouping;
+
+    }
+  }
+
+  container ospfv2-interfaces{
+    list ospfv2-interface{
+      key "name address";
+
+      leaf name{
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:vlan-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:sub-link-aggregation-name;
+        }
+        description
+          "Name of interface.";
+      }
+
+      leaf address{
+        type inet:ipv4-address-no-zone;
+        description
+          "Restricted to just the IP address.You can set this value to 0.0.0.0
+          to enable OSPF for all addresses configured on this interface.";
+      }
+
+      leaf vrf-name {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF.";
+      }
+
+      leaf area-id {
+        type ospf-area-id;
+        description
+          "Area ID for this network.";
+      }
+
+      leaf authentication-type {
+        type authentication-types;
+        description
+          "Authentication type.";
+      }
+
+      leaf authentication-key {
+        type cmn:credential-string;
+        description
+          "Simple text OSPF password.";
+      }
+
+      leaf bfd-enable {
+        type boolean;
+        description
+          "Enable bfd.";
+      }
+
+      leaf metric {
+        type uint16 {
+          range "1..65535";
+        }
+        description
+          "Cost value set to router-LSA's metric field";
+      }
+
+      leaf dead-interval {
+        type uint16 {
+          range "1..65535";
+        }
+        units "seconds";
+        description
+          "Interval time after which a neighbor is declared down.";
+      }
+
+      leaf ttl {
+        type uint8 {
+          range "1..255";
+        }
+        description
+          "Time to live.";
+      }
+
+      leaf hello-multiplier {
+        type uint8 {
+          range "1..10";
+        }
+        description
+          "Set number of seconds for RouterDeadInterval timer value.";
+      }
+
+      leaf hello-interval {
+        type uint16 {
+          range "1..65535";
+        }
+        units "seconds";
+        description
+          "Set number of seconds for HelloInterval timer value.";
+      }
+
+      leaf mtu-ignore {
+        type boolean;
+        description
+          "Enable mtu ignore.";
+      }
+
+      leaf network-type {
+        type network-types;
+        description
+          "Set network type.";
+      }
+
+      leaf priority {
+        type uint8 {
+          range "0..255";
+        }
+        description
+          "Set RouterPriority integer value.";
+      }
+
+      leaf retransmission-interval {
+        type uint16 {
+        range "1..65535";
+        }
+        units "seconds";
+        description
+          "Set number of seconds for RxmtInterval timer value.";
+      }
+
+      leaf transmit-delay {
+        type uint16 {
+          range "1..65535";
+        }
+        units "seconds";
+        description
+          "Set number of seconds for InfTransDelay value.";
+      }
+
+      leaf passive {
+        type boolean;
+        description
+          "Do not speak OSPF on the interface.";
+      }
+
+      leaf bfd-profile {
+        type string;
+        description
+          "Specify a BFD profile.";
+      }
+
+      list authentication {
+        key "key-id";
+        leaf key-id {
+          type uint8;
+          description
+            "Key id";
+        }
+
+        leaf md5-key {
+          type cmn:credential-string;
+          description
+            "The MD5 password.";
+        }
+      }
+    }
+  }
+
+  rpc show-ip-ospf-neighbor {
+    description
+      "Show ip ospf neighbor information.";
+    input {
+
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+      }
+
+      choice options {
+        case all {
+          leaf all {
+            type empty;
+            description
+              "Display all neighbors information.";
+          }
+        }
+
+        case detail {
+          leaf detail {
+            type empty;
+            description
+              "Display more details.";
+          }
+        }
+
+        case neighbor-id {
+          leaf neighbor-id {
+            type inet:ipv4-address-no-zone;
+            description
+              "Display information of specific neighbor-id.";
+          }
+        }
+
+        case interface {
+          leaf interface {
+            type union {
+              type cmn:ethernet-port-name;
+              type cmn:link-aggregation-name;
+              type cmn:vlan-name;
+              type cmn:sub-ethernet-port-name;
+              type cmn:sub-link-aggregation-name;
+            }
+            description
+              "Display information of specific interface.";
+          }
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-ospf-route {
+    description
+      "Show ip ospf route information.";
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-ospf-database {
+    description
+      "Show ip ospf database information.";
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-ospf-interface {
+    description
+      "Show ip ospf interface information.";
+    input {
+
+      choice options {
+        case traffic {
+          leaf traffic {
+            type empty;
+            description
+              "Display interface counter information.";
+          }
+        }
+
+        case interface {
+          leaf interface {
+            type union {
+              type cmn:ethernet-port-name;
+              type cmn:link-aggregation-name;
+              type cmn:vlan-name;
+              type cmn:sub-ethernet-port-name;
+              type cmn:sub-link-aggregation-name;
+            }
+            description
+              "Display information of specific interface.";
+          }
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc clear-ip-ospf {
+    description
+      "Clear ospf data structures.";
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+      }
+
+      leaf interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:vlan-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:sub-link-aggregation-name;
+        }
+        description
+          "Clear information of specific interface.";
+      }
+
+      leaf neighbor {
+        type inet:ipv4-address-no-zone;
+        description
+          "Display information of specific neighbor-id.";
+      }
+
+      leaf process {
+        type empty;
+        description
+          "Reset OSPF Process";
+      }
+    }
+  }
+
+  rpc graceful-restart-prepare-ip-ospf {
+    description
+      "Initiate a graceful restart for all OSPF instances.";
+  }
+}

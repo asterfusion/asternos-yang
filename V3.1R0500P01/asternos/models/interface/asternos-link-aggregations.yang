@@ -1,0 +1,240 @@
+module asternos-link-aggregations {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-link-aggregations";
+  prefix link-aggregation;
+
+  import ietf-yang-types {
+    prefix ietf-yang-types;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS Model for link-aggregation groups";
+
+  revision 2024-05-10 {
+    description
+      "Initial revision.";
+  }
+
+  typedef lacp-key-type {
+    type union {
+      type string {
+        pattern "auto";
+      }
+      type uint16 {
+        range 0..65535;
+      }
+    }
+  }
+
+  container link-aggregations {
+    list link-aggregation {
+    key "name";
+    description
+      "The list of interfaces on the device.";
+      leaf name {
+        type cmn:link-aggregation-name;
+        description
+          "The name of the link-aggregation and link-aggregation sub interface.";
+      }
+
+      // leaf mac-limit {
+      //   // if-feature cmn:platform-marvell;
+      //   type uint32 {
+      //     range 1..131072;
+      //   }
+      //   description
+      //     "Set LAG dynamic MAC quantity limit.";
+      // }
+
+      leaf mode {
+        description
+          "Choose link-aggregation mode: lacp for running LACP protocol,
+          static for static load banlancing among members";
+        type enumeration {
+          enum lacp;
+          // enum dynamic;
+          enum static;
+        }
+        default lacp;
+      }
+
+      leaf commit {
+        type boolean;
+        default "true";
+        description
+          "This is a special leaf to control behavior of server while processing configuration.
+          If set to false, configurations within this block setting to running datastore WOULD NOT be
+          synchronized to operational datastore automatically.
+          If true, configurations will be synchronized to operational datastore automatically.
+          In most cases, this is useless and can be ignored. ";
+      }
+
+      container lacp {
+        when "../mode = 'lacp'";
+        description "LACP Protocol configuration of link-aggregations";
+
+        leaf lacp-key {
+          type lacp-key-type;
+          description
+            "lacp key should be either auto or a integer in the range of
+            0 to 65535. When lacp_key is set to 'auto' it would
+            be set to be the number on the end of the link-aggregation name
+            with a prefix of 1";
+            default "auto";
+        }
+
+        leaf min-links {
+          description "Minimum count of UP ports for the LAG to enter UP state.";
+          type uint16 {
+            range 1..1024;
+          }
+        }
+
+        leaf system-priority {
+          description
+            "The LACP system priority identifies the master switch ot the LAG.
+            The system with the lower system priority is preferred.";
+          type uint16 {
+            range 0..65535;
+          }
+          default 65535;
+        }
+
+        leaf fallback {
+          description
+            "The fallback mode brings up one of the LACP member ports to
+            'UP' state before an LACP PDU is received by the LAG.";
+          type boolean;
+          default false;
+        }
+
+        leaf fast-rate {
+          description
+            "Fast-rate allows the LACP peer to send LACP PDUs at a
+            rate of one per second after synchronization.
+            The default rate is one per 30 seconds.";
+          type boolean;
+          default false;
+        }
+
+        leaf graceful-down {
+          description "Graceful shutdown LACP.";
+          type boolean;
+        }
+
+        leaf system-id {
+          description "Change LACP system id. Default to the system MAC";
+          type ietf-yang-types:mac-address;
+        }
+      }
+
+      container members {
+        list member {
+          key "port";
+          leaf port {
+            type cmn:ethernet-port-name;
+          }
+
+          leaf lacp-port-priority {
+            description
+              "The port priority determines which ports should be put in
+              standby mode when there is a hardware limitation that
+              prevents all compatible ports from aggregating.
+              Ports with lower port-priority are preferred.";
+            type uint16 {
+              range 1..65535;
+            }
+          }
+
+          leaf lacp-key {
+            description
+              "The administrative key defines the ability of a port to aggregate with other ports.
+              A port's ability to aggregate with other ports is determined by these factors:
+              Port physical characteristics, such as the data rate and the duplex capability
+              Configuration restrictions that you establish";
+            type uint16 {
+              range 0..65535;
+            }
+          }
+
+          leaf lacp-port-id {
+            description
+              "lacp port identifier. Default LACP uses the port priority
+              with the port number to form the port identifier.";
+            type uint16 {
+              range 1..65535;
+            }
+          }
+        }
+      }
+    }
+  }
+  rpc show-link-aggregation-summary {
+    output {
+      list link-aggregation {
+        key "name";
+        leaf index {
+          type uint16;
+        }
+        leaf name {
+          type string;
+        }
+        leaf protocol {
+          type enumeration {
+            enum lacp;
+            enum static;
+            enum not-available;
+          }
+        }
+        leaf runner-active {
+          type enumeration {
+            enum active;
+            enum inactive;
+            enum not-available;
+          }
+        }
+        leaf state {
+          type enumeration {
+            enum up;
+            enum down;
+            enum not-available;
+          }
+        }
+        list member {
+          key "name";
+          leaf name {
+            type string;
+          }
+          leaf status {
+            type enumeration {
+              enum selected;
+              enum deselected;
+              enum up;
+              enum down;
+            }
+          }
+          leaf synced {
+            type enumeration {
+              enum synced;
+              enum not-synced;
+              enum not-available;
+            }
+          }
+        }
+        leaf description {
+          type string;
+        }
+      }
+    }
+  }
+}

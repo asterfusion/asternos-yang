@@ -1,0 +1,49 @@
+module asternos-radius {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-radius";
+  prefix radius;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for radius";
+
+  revision 2024-05-31 {
+    description
+      "Initial revision.";
+  }
+
+  container radius-servers {
+    list radius-server {
+      key "ip";
+      leaf ip {
+        type inet:ip-address-no-zone;
+        description
+          "Radius server ip";
+      }
+
+      leaf shared-secret {
+        type string;
+        description
+          "Radius server shared secret";
+      }
+
+      leaf priority {
+        type uint32 {
+          range "1..64";
+        }
+        default "1";
+        description
+          "Radius server priority value";
+      }
+    }
+  }
+}

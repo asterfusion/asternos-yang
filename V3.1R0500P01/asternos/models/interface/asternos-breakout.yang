@@ -1,0 +1,93 @@
+module asternos-breakout {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-breakout";
+  prefix breakout;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for port breakout.";
+
+  revision 2024-09-09 {
+    description
+      "Inital version.";
+  }
+
+  typedef breakout-modes {
+    description
+      "All possiable values of port breakout mode";
+    type enumeration {
+      enum "4x25G[10G]" {
+        description
+          "Split one port into four ports. And speed of each breakout port is 25Gbps, but is changeable to 10Gbps.";
+      }
+      enum "4x50G[10G]" {
+        description
+          "Split one port into four ports. And speed of each breakout port is 50Gbps, but is changeable to 10Gbps.";
+      }
+      enum "2x100G[50G]" {
+        description
+          "Split one port into two ports. And speed of each breakout port is 100Gbps, but is changeable to 50Gbps.";
+      }
+      enum "4x100G[50G]" {
+        description
+          "Split one port into four ports. And speed of each breakout port is 100Gbps, but is changeable to 50Gbps.";
+      }
+      enum "2x200G[100G]" {
+        description
+          "Split one port into two ports. And speed of each breakout port is 200Gbps, but is changeable to 100Gbps.";
+      }
+      enum "4x25G[10G](4)" {
+        description
+          "Split one port that has four lanes into four ports.
+           And speed of each breakout port is 25Gbps, but is changeable to 10Gbps.";
+      }
+      enum "4x200G[100G]" {
+        description
+          "Split one port into four ports. And speed of each breakout port is 200Gbps, but is changeable to 100Gbps.";
+      }
+      enum "2x400G[200G]" {
+        description
+          "Split one port into two ports. And speed of each breakout port is 400Gbps, but is changeable to 200Gbps.";
+      }
+    }
+  }
+
+  container breakout-modes {
+    description
+      "Port breakout modes.";
+
+    list breakout-mode {
+      key "name";
+      description
+        "The list of current and supported breakout mode of ports on the device.";
+
+      leaf name {
+        type cmn:ethernet-port-name;
+        description
+          "The name of the port.";
+      }
+
+      leaf breakout-mode {
+        type breakout-modes;
+        description
+          "Current port breakout mode.";
+      }
+
+      leaf-list supported-breakout-modes {
+        config false;
+        type breakout-modes;
+        description
+          "All supported breakout modes of the port.";
+      }
+    }
+  }
+}

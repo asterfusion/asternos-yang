@@ -1,0 +1,191 @@
+module asternos-hash {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-hash";
+  prefix hash;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for HASH.";
+
+  revision 2024-10-24 {
+    description
+    "Initial revision.";
+  }
+
+  identity hash-field {
+    description "Hash fields";
+  }
+
+  identity IN_PORT{
+    base hash-field;
+    description "ingress port";
+  }
+  identity DST_MAC{
+    base hash-field;
+    description "Destination MAC Address";
+  }
+  identity SRC_MAC{
+    base hash-field;
+    description "Source MAC Address";
+  }
+  identity ETHERTYPE{
+    base hash-field;
+    description "EtherType";
+  }
+  identity VLAN_ID{
+    base hash-field;
+    description "Vlan id";
+  }
+  identity IP_PROTOCOL{
+    base hash-field;
+    description "IP protocol";
+  }
+  identity DST_IP{
+    base hash-field;
+    description "Destination IP Address";
+  }
+  identity SRC_IP{
+    base hash-field;
+    description "Source IP Address";
+  }
+  identity L4_DST_PORT{
+    base hash-field;
+    description "UDP or TCP Destination Port";
+  }
+  identity L4_SRC_PORT{
+    base hash-field;
+    description "UDP or TCP Source Port";
+  }
+  identity RDMA_BTH_DEST_QP{
+    base hash-field;
+    description "RDMA BTH Destination QP";
+  }
+  // identity INNER_DST_MAC{
+  //   base hash-field;
+  //   description "Inner Destination MAC Address";
+  // }
+  // identity INNER_SRC_MAC{
+  //   base hash-field;
+  //   description "Inner Source MAC Address";
+  // }
+  // identity INNER_ETHERTYPE{
+  //   base hash-field;
+  //   description "Inner EtherType";
+  // }
+  // identity INNER_IP_PROTOCOL{
+  //   base hash-field;
+  //   description "Inner IP protocol";
+  // }
+  // identity INNER_DST_IP{
+  //   base hash-field;
+  //   description "Inner Destination IP Address";
+  // }
+  // identity INNER_DST_IPV4{
+  //   base hash-field;
+  //   description "Inner Destination IPV4 Address";
+  // }
+  // identity INNER_DST_IPV6{
+  //   base hash-field;
+  //   description "Inner Destination IPV6 Address";
+  // }
+  // identity INNER_SRC_IP{
+  //   base hash-field;
+  //   description "Inner Source IP Address";
+  // }
+  // identity INNER_SRC_IPV4{
+  //   base hash-field;
+  //   description "Inner Source IPV4 Address";
+  // }
+  // identity INNER_SRC_IPV6{
+  //   base hash-field;
+  //   description "Inner Source IPV6 Address";
+  // }
+  // identity INNER_L4_DST_PORT{
+  //   base hash-field;
+  //   description "Inner UDP or TCP Destination Port";
+  // }
+  // identity INNER_L4_SRC_PORT{
+  //   base hash-field;
+  //   description "Inner UDP or TCP Source Port";
+  // }
+  identity IPV6_FLOW_LABEL{
+    base hash-field;
+    description "IPV6 Flow Label";
+    if-feature cmn:platform-innovium;
+  }
+
+  identity hash-pkt-type {
+    description "Packet type for hash fields";
+  }
+  // identity GLOBAL{
+  //   base hash-pkt-type;
+  // }
+  identity NON_IP{
+    base hash-pkt-type;
+  }
+  identity IPV4{
+    base hash-pkt-type;
+  }
+  identity IPV6{
+    base hash-pkt-type;
+  }
+  identity IPV4_RDMA{
+    base hash-pkt-type;
+  }
+  identity IPV6_RDMA{
+    base hash-pkt-type;
+  }
+
+  container hash {
+    list hash-fields {
+      key "pkt-type";
+      leaf pkt-type {
+        type identityref {
+          base hash:hash-pkt-type;
+        }
+      }
+
+      leaf-list ecmp-hash {
+        description "Hash fields for hashing packets going through ECMP";
+        min-elements 1;
+        type identityref {
+          base hash:hash-field;
+        }
+      }
+
+      // leaf-list lag-hash  {
+      //   description "Hash fields for hashing packets going through LAG";
+      //   type hash:hash-field;
+      // }
+    }
+
+    leaf seed {
+      description "The value to set hash seed. Cannot be enabled at the same time as hash enhancement";
+      type uint32;
+      default 10;
+    }
+
+    leaf enhancement {
+      description "Hash enhancement function. Cannot be enabled at the same time as hash seed";
+      if-feature cmn:platform-innovium;
+      type boolean;
+      default false;
+    }
+
+    leaf gre-outer-fields {
+      description "Whether to include GRE outer header fields in hash calculation for GRE packets";
+      type boolean;
+      default false;
+    }
+  }
+    /* end of container hash */
+}

@@ -1,0 +1,161 @@
+module asternos-sla {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-sla";
+  prefix sla;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import ietf-inet-types {
+      prefix inet;
+  }
+  organization
+      "AsterNOS";
+
+  contact
+      "https://support.asterfusion.com";
+
+  description
+      "AsterNOS YANG Model for Service Level Agreement Monitor.";
+
+  revision 2024-08-22 {
+      description
+          "Initial revision.";
+  }
+
+  container slas {
+    description "Service Level Agreement Monitor(SLA) configurations.";
+    list sla {
+      key "id";
+      leaf id {
+        type uint32 {
+          range "1..4294967295";
+        }
+        description "Service Level Agreement Monitor(SLA) id.";
+      }
+      leaf type {
+        type enumeration {
+          enum "icmp_echo" {
+            description "Service Level Agreement Monitor(SLA) of type icmp-echo.";
+          }
+          enum "user_define" {
+            description "Service Level Agreement Monitor(SLA) of type user-define.";
+          }
+        }
+        default "user_define";
+        description "Types cannot be changed once set.";
+      }
+      leaf destination-ip {
+        when "../type = 'icmp_echo'";
+        mandatory true;
+        description
+          "Destination ip address of ICMP/ICMP6 request of Service Level Agreement Monitor(SLA).
+          This field is mandatory for type of 'icmp_echo'. Cannot be changed once set.";
+        type inet:ip-address-no-zone;
+      }
+      leaf source-port {
+        when "../type = 'icmp_echo'";
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:sub-link-aggregation-name;
+          type cmn:vlan-name;
+        }
+        description
+          "Source port to send ICMP/ICMP6 request packets of Service Level Agreement Monitor(SLA)";
+      }
+      leaf interval {
+        when "../type = 'icmp_echo'";
+        type uint16 {
+          range 200..3000;
+        }
+        units milliseconds;
+        default 200;
+        description
+          "Seconds between sending each ICMP/ICMP6 request packets of Service Level Agreement Monitor(SLA).";
+      }
+      leaf timeout {
+        when "../type = 'icmp_echo'";
+        type uint16 {
+          range 1..3600;
+        }
+        units seconds;
+        default 5;
+        description
+          "Time to wait for ICMP/ICMP6 response of Service Level Agreement Monitor(SLA).";
+      }
+      leaf count {
+        when "../type = 'icmp_echo'";
+        type uint16 {
+          range 1..100;
+        }
+        default 5;
+        description
+          "Stop sending ICMP/ICMP6 request packets when receives {count} ICMP/ICMP6 reply packets.";
+      }
+      leaf frequency {
+        when "../type = 'icmp_echo'";
+        type uint16 {
+          range 1..3600;
+        }
+        units seconds;
+        default 10;
+        description
+          "Interval between two consecutive detections of Service Level Agreement Monitor(SLA).";
+      }
+      leaf user-define-args {
+        when "../type = 'user_define'";
+        type string;
+        description
+          "user-define arguments of Service Level Agreement Monitor(SLA).
+           Supports monitoring of single or multiple interfaces.
+           Interface naming conventions are defined in the asternos-common.yang file.
+           Multiple interfaces must be separated by commas, e.g., 'Ethernet1,Vlan100,Lag100'.";
+      }
+      leaf file-path {
+        when "../type = 'user_define'";
+        type string;
+        default "/var/run/sla-user-define/sla_user_define_default";
+        description
+          "user-define file path for Service Level Agreement Monitor(SLA). Cannot be changed once set.";
+      }
+    }
+  }
+  rpc show-sla-summary {
+    output {
+      leaf result {
+        type string;
+        description "A table that shows information of all slas";
+      }
+    }
+  }
+  container tracks {
+    description "track configurations";
+    list track {
+      key "id";
+      leaf id {
+        type uint32 {
+          range "1..4294967295";
+        }
+        description "track id.";
+      }
+      leaf sla-id {
+        mandatory true;
+        type uint32 {
+          range "1..4294967295";
+        }
+        description "sla id.";
+      }
+    }
+  }
+  rpc show-track-summary {
+    output {
+      leaf result {
+        type string;
+        description "A table that shows information of all tracks ";
+      }
+    }
+  }
+}

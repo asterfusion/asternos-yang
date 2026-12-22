@@ -1,0 +1,132 @@
+module asternos-arptohost {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-arptohost";
+  prefix arp-to-host;
+
+  import ietf-inet-types {
+     prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  revision 2024-08-15 {
+    description
+      "Initial revision.";
+  }
+
+  typedef port-action {
+    type enumeration {
+      enum "permit" {
+        description
+          "policy: permit";
+      }
+      enum "deny" {
+        description
+          "policy: deny";
+      }
+      enum "pass" {
+        description
+          "policy: pass";
+      }
+    }
+    description
+      "policy with port";
+  }
+
+  typedef network-action {
+    type enumeration {
+      enum "permit" {
+        description
+          "policy: permit";
+      }
+      enum "deny" {
+        description
+          "policy: deny";
+      }
+    }
+    description
+      "policy with network";
+  }
+
+  container arp-to-host {
+    list vrf {
+      key "vrf-name";
+        description
+          "the list of policy includes default-policy that bind with vrf";
+
+      leaf vrf-name{
+        type vrf:vrf-ref;
+      }
+
+      leaf enabled{
+        type boolean;
+          default "false";
+          description
+            "enable switch";
+      }
+
+      leaf metric {
+        type uint32 {
+          range 1..4294967295;
+        }
+        default 5200;
+      }
+
+      leaf fast-convergence {
+        type boolean;
+          default "true";
+          description
+            "fast-convergence switch";
+      }
+
+      leaf default-port-policy{
+        type port-action;
+      }
+
+      leaf default-network-policy{
+        type network-action;
+      }
+
+      list network-policy{
+        key "ip-prefix";
+
+        leaf ip-prefix{
+          type inet:ip-prefix;
+        }
+
+        leaf action{
+          type network-action;
+          mandatory true;
+        }
+      }
+    }
+
+    list port-policy{
+      key "port-name";
+        description
+          "the list of port-policy.";
+
+      leaf port-name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description
+          "The name of the interface ethernet or link-aggregation.";
+      }
+
+      leaf action{
+        type port-action;
+        mandatory true;
+      }
+    }
+  }
+}
+
+

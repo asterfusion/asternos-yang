@@ -1,0 +1,297 @@
+module asternos-qos-profile {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-qos-profile";
+  prefix qos-profile;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "A submodule of the AsterNOS qos module, which defines the prifile dependency";
+
+  revision 2024-05-14 {
+    description
+      "Initial revision.";
+  }
+
+  identity buffer-mode {
+    description
+    "Base identity for Shared threshold mode for the buffer profile";
+  }
+
+  identity static {
+    base buffer-mode;
+    description
+      "Static threshold for the shared usage in bytes";
+  }
+
+  identity dynamic {
+    base buffer-mode;
+    description
+      "Dynamic threshold for the shared usage";
+  }
+
+//   #sai has this field, but the command line does not currently support configuration
+//   identity both {
+//     base pool-type;
+//     description
+//       "Buffer pool used by both ingress and egress";
+//   }
+
+  identity pool-mode {
+    description
+    "Basic identifier for buffer Lossy and lossless selection";
+  }
+
+  identity lossless {
+    base pool-mode;
+    description
+      "lossless buffer pool";
+  }
+
+  identity lossy {
+    base pool-mode;
+    description
+      "lossy buffer pool";
+  }
+
+  grouping element {
+    description 
+      "Setting of threshold and discarding probability for each color of wred";
+
+    leaf min-threshold {
+      type uint32;
+      description 
+        "Low threshold";
+    }
+
+    leaf max-threshold {
+      type uint32;
+      description 
+        "High threshold";
+    }
+
+    leaf drop-probability {
+      type uint8 {
+        range "1..100";
+      }
+      description 
+        "Discarding probability";
+    }
+  }
+
+  grouping qos-buffer-profile-top {
+    description 
+      "In the qos-profile submodule, the total node of buffer-profile";
+    container buffer-profiles {
+      description
+        "Surrounding container for buffer profiles.";
+      list buffer-profile {
+        key "name";
+
+        description
+          "A buffer allocation profile describes a mapping between the queues
+          that are instantiated on an interface and the memory that is allocated
+          to them on the forwarding complex that they are instantiated. Profiles
+          (like queues) are defined in the abstract and instantiated by being
+          configured on a particular interface.
+          In lossless model, an ingress buffer have two extra attributes to control 
+          the generation of xoff/xon frames. When the available buffer in PG buffer 
+          is less than xoff threshold, xoff frame is triggered. When the total buffer 
+          usage for this PG (include both shared pool buffer, port buffer, and PG buffer 
+          usage) is less than xon threshold and available buffer is larger than xoff 
+          threshold, the xon frame is triggered.";
+
+        leaf name {
+          type string;
+          description 
+            "Name of buffer profile";
+        }
+
+        leaf shared-buffer-mode {
+          type identityref {
+            base buffer-mode;
+          }
+          mandatory true ;
+          description
+            "The type of limit used to specify the amount of buffer space that the queue
+            is allowed to use from the shared pool.";
+        }
+
+        leaf shared-buffer-threshold {
+          type int64 ;
+          // marvell dynamic mode can only be 0, innovium dynamic range "-4,3,  static mode is uint64"
+          mandatory true;
+          description 
+            "threshold value for shared-buffer-limit";
+        }
+
+        leaf xon-offset {
+          type uint64 ;
+          description
+            "Set the buffer profile XON hysteresis threshold in byte, Valid only for ingress PG";
+        }
+
+        leaf xon {
+          type uint64 ;
+          description
+            "Set the buffer profile XON non-hysteresis threshold in byte, Valid only for ingress PG.";
+        }
+
+        leaf xoff {
+          type uint64 ;
+          description
+            "Set the buffer profile XOFF threshold in bytes, Valid only for ingress PG.";
+        }
+
+        leaf pool-mode {
+          description 
+            "Buffer type: lossless, lossy";
+          type identityref {
+            base pool-mode;
+          }
+          mandatory true ;
+        }
+
+        leaf size {
+          type uint64 ;
+          mandatory true;
+          description
+            "Reserved buffer size in bytes.";
+        }
+      }
+    }
+  }
+
+  grouping qos-wred-profile-top {
+    description 
+      "In the qos-profile submodule, the total node of wred-profile";
+    container wred-profiles {
+      description 
+        "Surrounding container for wred profiles.";
+
+      list wred-profile {
+        key "name";
+
+        description 
+          "Weighted random early detection (WRED) is a queuing discipline for a network scheduler 
+          suited for congestion avoidance. It is an extension to random early detection (RED) 
+          where a single queue may have several different queue thresholds. Based on thresholds 
+          configured set for drop precedence on queue packets will be dropped or queued.
+
+          WRED proceeds in this order when a packet arrives:
+          · Calculation of the average queue size.
+          · The arriving packet is queued only if the average queue size is below the minimum queue 
+            threshold.
+          · Depending on the packet drop probability the packet is either dropped or queued if the 
+            average queue size is between the minimum and maximum queue threshold.
+          · The packet is automatically dropped if the average queue size is greater than the maximum 
+            threshold.";
+
+        leaf name {
+          type string;
+          description 
+            "Name of wred profile";
+        }
+
+        leaf mode {
+          type enumeration {
+            enum drop;
+            enum ecn;
+          }
+          mandatory true;
+          description 
+            "drop means drop mode, and ecn means ecn mode, which color-codes packets";
+        }
+
+        container green {
+          description 
+            "Setting of threshold and dropping probability for packets marked in green color.
+            The green color is required, and other colors can be configured only after 
+            the green threshold and the drop probability are configured";
+          leaf enable {
+            type boolean;
+            config false;
+            description 
+              "After the green color is enabled, the threshold and discarding probability
+              of the green color can take effect";
+          }
+          uses element {
+            refine min-threshold {
+              mandatory "true";
+            }
+            refine max-threshold {
+              mandatory "true";
+            }
+            refine drop-probability {
+              mandatory "true";
+            }
+          }
+        }
+        
+        container yellow {
+          description 
+            "Setting of threshold and dropping probability for packets marked in yellow color";
+          leaf enable{
+            type boolean ;
+            default "false";
+            description
+              "After the yellow color is enabled, the threshold and discarding probability
+              of the yellow color can take effect";
+          }
+          uses element {
+            when "./enable = 'true'";
+            refine min-threshold {
+              mandatory "true";
+            }
+            refine max-threshold {
+              mandatory "true";
+            }
+            refine drop-probability {
+              mandatory "true";
+            }
+          }
+        }
+        
+        container red {
+          description 
+            "Setting of threshold and dropping probability for packets marked in red color";
+          leaf enable{
+            type boolean ;
+            default "false";
+            description
+              "After the red color is enabled, the threshold and discarding probability
+              of the red color can take effect";
+          }
+          uses element {
+            when "./enable = 'true'";
+            refine min-threshold {
+              mandatory "true";
+            }
+            refine max-threshold {
+              mandatory "true";
+            }
+            refine drop-probability {
+              mandatory "true";
+            }
+          }
+        }
+      }
+    }
+  }
+
+  grouping qos-profile-top {
+    description 
+      "In the qos module, the top-level grouping of the profile submodule";
+    container profiles {
+      description
+        "qos module, profile container configuration";
+
+      uses qos-buffer-profile-top;
+      uses qos-wred-profile-top;
+    }
+  }
+}

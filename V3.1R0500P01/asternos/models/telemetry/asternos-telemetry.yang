@@ -1,0 +1,153 @@
+module asternos-telemetry {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-telemetry";
+  prefix telemetry;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for Telemetry";
+
+  revision 2024-09-25 {
+    description
+      "Initial revision.";
+  }
+
+  container telemetry-client {
+      container global {
+        leaf encoding {
+          config false;
+          type enumeration {
+            enum "JSON";
+            enum "GPB";
+          }
+          default "JSON";
+          description
+            "encoding method";
+        }
+
+        leaf retry-interval {
+          config false;
+          type uint16;
+          default 30;
+          units "second";
+          description
+            "time interval to retry";
+        }
+
+        leaf src-ip {
+          config false;
+          type inet:ip-address-no-zone;
+          description
+            "source ip address";
+        }
+
+        leaf unidirectional {
+          config false;
+          type boolean;
+          default true;
+          description
+            "unidirectional link to remote";
+        }
+      }
+
+      list destination-group {
+        key "name";
+
+        leaf name {
+          type string;
+          description
+            "name of destination group";
+        }
+
+        list destination{
+          key "ip port";
+          description
+            "one destination-group contain multiple destination";
+
+          leaf ip {
+            type inet:ip-address-no-zone;
+            description
+              "destination ip address";
+          }
+
+          leaf port {
+            type uint16 {
+              range 1..65535;
+            }
+            description
+              "destination port";
+          }
+        }
+      }
+
+      list subscription {
+        key "name";
+
+        leaf name {
+          type string;
+          description
+            "name of subscription";
+        }
+
+        leaf dst-group {
+          type leafref {
+            path "/telemetry-client/destination-group/name";
+          }
+          description
+            "name of destination group to subscribe";
+        }
+
+        leaf sensor-target {
+          type enumeration {
+            enum "COUNTERS_DB";
+            enum "STATE_DB";
+            enum "OTHERS";
+          }
+          description
+            "sensor target to report";
+        }
+
+        list paths {
+          key "sub-path";
+
+          leaf sub-path{
+            type string;
+            description
+              "sensor path to report";
+          }
+        }
+
+        leaf report-interval {
+          type uint32 {
+            range 100..1800000;
+          }
+          units "millisecond";
+          description
+            "report interval";
+        }
+
+        leaf report-type {
+          type enumeration {
+            enum "periodic";
+            enum "stream";
+          }
+          description
+            "report type";
+        }
+      }
+  }
+
+  rpc delete-client {
+    description
+      "Delete all TELEMETRY_CLIENT configuration";
+  }
+}

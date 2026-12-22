@@ -1,0 +1,132 @@
+module asternos-tacacs {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-tacacs";
+  prefix tacacs;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for TACACS+";
+
+  revision 2024-05-10 {
+    description
+      "Initial revision.";
+  }
+
+  container tacacs-servers {
+    list tacacs-server {
+      key "ip";
+      leaf ip {
+        type inet:ip-address-no-zone;
+        description
+          "TACACS+ server ip";
+      }
+
+      leaf auth-type {
+        type enumeration{
+          enum chap;
+          enum pap;
+          enum mschap;
+          enum login;
+        }
+        description
+          "TACACS+ server authentication type";
+      }
+
+      leaf timeout {
+        type uint32 {
+          range "0..60";
+        }
+        units "seconds";
+        description
+          "TACACS+ server transmission timeout interval";
+      }
+
+      leaf shared-secret {
+        type string;
+        description
+          "TACACS+ server shared secret";
+      }
+
+      leaf port {
+        type uint32 {
+          range "1..65535";
+        }
+        default "49";
+        description
+          "TACACS+ server port";
+      }
+
+      leaf priority {
+        type uint32 {
+          range "1..64";
+        }
+        default "1";
+        description
+          "TACACS+ server priority value";
+      }
+
+      leaf vrf {
+        type enumeration {
+          enum mgmt;
+          enum default;
+        }
+        default "default";
+        description
+          "Management vrf";
+      }
+    }
+  }
+
+  container tacacs-global {
+    leaf timeout {
+      type uint32 {
+        range "0..60";
+      }
+      default "5";
+      units "seconds";
+      description
+        "TACACS+ server global transmission timeout interval";
+    }
+
+    leaf shared-secret {
+      type string;
+      description
+        "TACACS+ server global shared secret";
+    }
+
+    leaf auth-type {
+      type enumeration{
+        enum chap;
+        enum pap;
+        enum mschap;
+        enum login;
+      }
+      default "chap";
+      description
+        "TACACS+ server global authentication type";
+    }
+  }
+
+  rpc show-tacacs {
+    output {
+      leaf global-result {
+        type string;
+        description "A table that shows information of TACACS+ global settings";
+      }
+
+      leaf server-result {
+        type string;
+        description "A table that shows information of TACACS+ servers settings";
+      }
+    }
+  }
+}

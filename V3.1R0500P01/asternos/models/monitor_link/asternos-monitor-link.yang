@@ -1,0 +1,66 @@
+module asternos-monitor-link {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-monitor-link";
+  prefix mlink;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  description
+    "AsterNOS Model for monitor link configuration.";
+
+  revision 2024-10-14 {
+    description
+    "Initial revision";
+  }
+
+  container monitor-link {
+    description
+      "Container for monitor link configuration";
+    list monitor-link-group {
+      key "name";
+      description
+        "List of monitor link groups";
+      leaf name {
+        type string;
+        description
+        "Name of the monitor link group";
+      }
+      leaf delay {
+        type uint16 {
+          range "0..300";
+        }
+        default 0;
+        units "seconds";
+        description
+        "Delay in seconds when uplink is up";
+      }
+      container members {
+        description
+        "Container for monitor link group members";
+        list member {
+          key "port";
+          description
+            "List of monitor link group members";
+          leaf port {
+            type cmn:ethernet-port-name;
+            description
+              "Port name of the monitor link group member";
+          }
+          leaf mode {
+            type enumeration {
+              enum uplink;
+              enum downlink;
+            }
+            mandatory true;
+            description
+              "Physical ports can be added to the Monitor link group in the uplink or downlink mode.
+              When uplink port is up, the downlink port will be up in delay time.
+              When uplink port is down, the downlink port will be down at once";
+          }
+        }
+      }
+    }
+  }
+}

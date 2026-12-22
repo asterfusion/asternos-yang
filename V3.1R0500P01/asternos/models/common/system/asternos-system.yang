@@ -1,0 +1,151 @@
+module asternos-system {
+
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-system";
+	prefix sys;
+
+	organization
+		"AsterNOS";
+
+	contact
+		"Asterfusion";
+
+	description
+		"Internal configurations of the AsterNOS system.
+      This module is available in the 'meta' datastore.";
+
+	revision 2023-11-20 {
+		description
+			"Initial revision.";
+	}
+
+  rpc reboot {
+    description
+      "Reboot the system, optionally with a delay.";
+    input {
+      leaf delay {
+        type uint32;
+        default 0;
+        units seconds;
+        description
+          "Delay before rebooting the system.";
+      }
+    }
+  }
+
+  rpc save-config {
+    description
+      "An alias of copy-config operation with source and target 
+      set to 'running' and 'startup' respectively.";
+  }
+
+  rpc export-config {
+    description
+      "Export current startup configuration in json format.";
+    output {
+      leaf config {
+        description "Exported configuration in json format.";
+        type string;
+      }
+    }
+  }
+
+  rpc upload-config {
+    description
+      "Upload configuration in json format.";
+    input {
+      leaf config {
+        description "Configuration in json format to be uploaded.";
+        type string;
+        mandatory true;
+      }
+    }
+  }
+
+  rpc apply-config {
+    description
+      "Apply the uploaded configuration to be startup configuration.";
+    input {
+      leaf import-user {
+        description "Whether to import configuration about users from uploaded config and cover the original ones.";
+        type boolean;
+        default false;
+      }
+    }
+  }
+
+  rpc reload {
+    description
+      "Restart services and reload the saved configuration.";
+  }
+
+  rpc reset {
+    description
+      "Reset default configurations.";
+    input {
+      leaf preserve-mgmt-intf {
+        type boolean;
+        default false;
+        description
+          "If true, don not reset management network interface.";
+      }
+    }
+  }
+
+  rpc image-upgrade {
+    description
+      "Upgrade the system image. After upgrading, the system should be rebooted to
+        run the newly installed image.";
+    input {
+      leaf path {
+        type string;
+        mandatory true;
+        description
+          "Path to the image file to upgrade.
+            Relative paths are resolved from the home directory of the admin user.";
+      }
+      leaf save-config {
+        description
+          "Save current config and apply them after upgrading.
+            If not set, discard all configuration and setup the system with default config.";
+        // NOTE: When not set, this inherits nothing including mgmt-interface config. Is this OK?
+        type boolean;
+        default true;
+      }
+    }
+  }
+
+  rpc image-switch {
+    description
+      "Switch the system image. After switch, the system should be rebooted to run the newly image.";
+    input {
+      leaf image-version {
+        type string;
+        mandatory true;
+        description
+          "Version of installed SONiC image.";
+      }
+    }
+  }
+
+  rpc show-image {
+    description
+      "Show information about system image in this device.";
+    output {
+      leaf current {
+        type string;
+        description "Current image of system.";
+      }
+
+      leaf next {
+        type string;
+        description "Image after next boot.";
+      }
+
+      leaf-list available {
+        type string;
+        description "Available images that have installed and can be switched to.";
+      }
+    }
+  }
+}

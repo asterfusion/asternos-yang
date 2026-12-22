@@ -1,0 +1,114 @@
+module asternos-loop-detect {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/loop-detect";
+  prefix loop-detect;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS Model for loop-detect";
+
+  revision 2024-10-09 {
+    description
+      "Initial revision.";
+  }
+
+  typedef lbdt-vlan-range {
+    type string {
+      // range specified as [lower]-[upper] or ranges [lower1]-[upper1],[lower2]-[upper2]
+      pattern '^([1-9]\d{0,2}|[123]\d{3}|40[0-8]\d|409[0-4])'
+            + '(-([1-9][0-9]{0,2}|[123][0-9]{3}|40[0-8][0-9]|409[0-4]))?'
+            + '(,([1-9]\d{0,2}|[123]\d{3}|40[0-8]\d|409[0-4])'
+            + '(-([1-9][0-9]{0,2}|[123][0-9]{3}|40[0-8][0-9]|409[0-4]))?)*$' {
+        error-message
+         "Invalid vlan id. VLAN ID must be between 1 and 4094";
+      }
+    }
+    description
+      "Type definition representing a range of single-tagged
+      VLANs. A range is specified as x-y where x and y are
+      valid VLAN IDs (1 <= vlan-id <= 4094). The range is
+      assumed to be inclusive, such that any VLAN-ID matching
+      x <= VLAN-ID <= y falls within the range.
+      If there is more than one range, use the expression x1-y1,x2-y2";
+  }
+
+  container loop-detect-interfaces {
+    list loop-detect-interface {
+      key "name";
+
+      leaf name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+      }
+
+      leaf vlan {
+        type lbdt-vlan-range;
+        description
+          "VLAN ID";
+      }
+      leaf interval {
+        type uint16 {
+          range "1 .. 3600";
+        }
+        units "seconds";
+        default "5";
+        description
+          "Interval in seconds to check for loopback, default is 5 seconds";
+      }
+      leaf policy {
+        type enumeration {
+          enum "shutdown";
+          enum "block-vlan";
+        }
+        default "shutdown";
+        description
+          "Policy to apply when loopback is detected,
+          shutdown mode: Disable interfaces with loop detection configured,
+          block-vlan mode: Blocking VLANs where loops occur,
+          default is shutdown";
+      }
+      leaf wait-time {
+        type uint16 {
+          range "1 .. 10800";
+        }
+        units "seconds";
+        default "60";
+        description
+          "Wait time in seconds before resuming a blocked port or VLAN, default is 60 seconds";
+      }
+      leaf looped-vlans {
+        type string;
+        config false;
+      }
+      description
+        "Displays which vlan has generated the loop";
+    }
+  }
+
+  rpc show-loopback-detect {
+    description
+    "Show loopback detect port status.";
+    input {
+      leaf name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+      }
+    } 
+    output {
+      anydata data;
+    }
+  }
+}

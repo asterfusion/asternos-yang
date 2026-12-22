@@ -1,0 +1,946 @@
+module asternos-mstp {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-mstp";
+  prefix mstp;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for Multiple Spanning Tree Protocol";
+
+  revision 2024-06-18 {
+    description
+      "Initial revision.";
+  }
+
+  grouping global-base {
+    description
+      "Grouping for global multi spanning tree data";
+
+    leaf name {
+      type string;
+      description
+        "MST Region name";
+    }
+
+    leaf mode {
+      type string;
+      default "mstp";
+      config false;
+      description
+        "Currently only mstp mode is supported, not configurable";
+    }
+
+    leaf enabled {
+      type boolean;
+      default "false";
+      description
+        "MSTP status, true means MSTP is enabled, false means MSTP is disabled";
+    }
+
+    leaf forward-delay {
+      type uint16 {
+        range "4..30";
+      }
+      default "15";
+      description
+        "Delay time for device state migration, in seconds";
+    }
+
+    leaf hello-time {
+      type uint16 {
+        range "1..10";
+      }
+      default "2";
+      description
+        "MSTP hello time, in seconds";
+    }
+
+    leaf max-age {
+      type uint32 {
+        range "10..1000000";
+      }
+      default "20";
+      description
+        "A parameter used to determine whether a configuration message has been stored in the device
+         for an out-of-date period of time, and the device will discard the out-of-date configuration message,
+         in seconds";
+    }
+  }
+
+  grouping mstp-base {
+    description
+      "Top grouping for MSTP";
+
+    list instance {
+      key "id";
+      description
+        "List of MSTP instances";
+
+      leaf id {
+        type uint16 {
+          range "0..63";
+        }
+        description
+          "MSTP instance ID";
+      }
+
+      leaf priority {
+        type uint8 {
+          range "0..15";
+        }
+        default "8";
+        description
+          "MSTP Region priority, once mstp is enabled the value is set to 8 by default.";
+      }
+
+      leaf-list vlans {
+        type cmn:vlan-id;
+        description
+          "VLAN ID";
+      }
+
+      container ports {
+        list port {
+          key "name";
+          description
+            "List of MSTP instance ports";
+
+          leaf name {
+            type union {
+              type cmn:ethernet-port-name;
+              type cmn:link-aggregation-name;
+            }
+            description
+              "Port name";
+          }
+
+          leaf internal-cost {
+            type uint32;
+            default "200000000";
+            description
+              "The port internal path cost for the MSTI";
+          }
+
+          leaf priority {
+            type uint8 {
+              range "0..15";
+            }
+            default "8";
+            description
+              "The port priority for the MSTI";
+          }
+        }
+      }
+    }
+  }
+
+  grouping port-top {
+    description
+      "Top-level grouping for interface specific MSTP features";
+
+    list port {
+      key "name";
+      description
+        "List of interfaces on which MSTP is enable";
+
+      leaf name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description
+          "Interface name";
+      }
+
+      leaf external-cost {
+        type uint32;
+        default "200000000";
+        description
+          "The port external path cost for the CIST";
+      }
+
+      leaf edge-port {
+        type boolean;
+        default "false";
+        description
+          "Indicates that the interface is configured as an edge port.
+           Edge ports are characterized by the fact that they connect directly
+           to end devices and not to other network devices";
+      }
+
+      leaf auto-edge-port {
+        type boolean;
+        default "true";
+        description
+          "Automatic selection of edge-port";
+      }
+
+      leaf bpdu-filter {
+        type boolean;
+        default "false";
+        description
+          "When set true, this feature can prevent the transmission of BPDU
+           (Bridge Protocol Data Unit) packets on the interface, which is typically
+           used to optimize network performance or enhance network security in specific scenarios";
+      }
+
+      leaf bpdu-guard {
+        type boolean;
+        default "false";
+        description
+          "When a port receives a BPDU message, if BPDU protection is enabled
+           The port will be forced to set to the non-forwarding state to prevent
+           potential loop problems.";
+      }
+    }
+  }
+
+  grouping mstp-top {
+    description
+      "Top-level grouping for Multi spanning-tree model";
+
+    container global {
+      description
+        "Global configuration";
+
+      uses global-base;
+    }
+
+    container instances {
+      description
+        "Multi Spanning-tree protocol configuration";
+
+      uses mstp-base;
+    }
+
+    container ports {
+      description
+        "Enclosing container for the list of interface references";
+
+      uses port-top;
+    }
+  }
+
+  container mstp {
+    description
+      "Multi Spanning-tree protocol configuration";
+    uses mstp-top;
+  }
+
+
+  rpc show-mstp-status {
+    description
+    "Show MSTP instance port status.";
+    output {
+      leaf error-message {
+        type string;
+        description
+          "Error information returned when the RPC cannot provide MSTP status.";
+      }
+      leaf spanning-tree-mode {
+        type string;
+        description
+          "Operational spanning tree mode currently running on the device, such as MSTP.";
+      }
+      list vlans {
+        key "vlan";
+        leaf vlan {
+          type cmn:vlan-name;
+          description
+            "VLAN whose spanning tree state is associated with an MST instance.";
+        }
+        leaf mst-instance {
+          type string;
+          description
+            "MST instance mapped to the VLAN.";
+        }
+        list ports {
+          key "port";
+          leaf port {
+            type string;
+            description
+              "Port participating in spanning tree for the VLAN or MST instance.";
+          }
+          leaf role {
+            type string;
+            description
+              "Current MSTP role of the port, for example root, designated, alternate, or backup.";
+          }
+          leaf state {
+            type string;
+            description
+              "Current forwarding state of the port in MSTP.";
+          }
+        }
+      }
+    }
+  }
+
+  rpc show-mstp-interface {
+    description
+    "Show MSTP interface configuration and status.";
+
+    input {
+      leaf name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description
+          "Interface name used to filter the MSTP interface view.";
+      }
+    }    
+    output {
+      leaf error-message {
+        type string;
+        description
+          "Error information returned when the RPC cannot provide MSTP interface data.";
+      }
+      list interfaces {
+        key "port";
+        leaf port {
+          type string;
+          description
+            "Interface name reported by the MSTP status output.";
+        }
+        leaf bridge {
+          type string;
+          description
+            "Bridge identifier or bridge name associated with the interface.";
+        }
+        leaf enabled {
+          type string;
+          description
+            "Whether MSTP is operationally enabled on the interface.";
+        }
+        leaf role {
+          type string;
+          description
+            "Current MSTP role of the interface port.";
+        }
+        leaf port-id {
+          type string;
+          description
+            "MSTP port identifier of the interface.";
+        }
+        leaf state {
+          type string;
+          description
+            "Current MSTP state of the interface port.";
+        }
+        leaf external-port-cost {
+          type string;
+          description
+            "External path cost of the port for the CIST.";
+        }
+        leaf internal-port-cost {
+          type string;
+          description
+            "Internal path cost of the port within the MST region.";
+        }
+        leaf admin-external-cost {
+          type string;
+          description
+            "Administratively configured external path cost for the CIST.";
+        }
+        leaf admin-internal-cost {
+          type string;
+          description
+            "Administratively configured internal path cost for the MST region.";
+        }
+        leaf designated-root {
+          type string;
+          description
+            "Root bridge identifier that the port currently advertises or recognizes.";
+        }
+        leaf dsgn-external-cost {
+          type string;
+          description
+            "External root path cost advertised in the designated port information.";
+        }
+        leaf dsgn-regional-root {
+          type string;
+          description
+            "Regional root identifier advertised in the designated port information.";
+        }
+        leaf dsgn-internal-cost {
+          type string;
+          description
+            "Internal path cost advertised in the designated port information.";
+        }
+        leaf designated-bridge {
+          type string;
+          description
+            "Bridge identifier of the designated bridge for the segment.";
+        }
+        leaf designated-port {
+          type string;
+          description
+            "Port identifier of the designated port for the segment.";
+        }
+        leaf admin-edge-port {
+          type string;
+          description
+            "Administrative edge-port setting for the interface.";
+        }
+        leaf auto-edge-port {
+          type string;
+          description
+            "Whether automatic edge-port detection is enabled.";
+        }
+        leaf oper-edge-port {
+          type string;
+          description
+            "Operational edge-port state of the interface.";
+        }
+        leaf topology-change-ack {
+          type string;
+          description
+            "Whether a topology change acknowledgment has been recorded on the port.";
+        }
+        leaf point-to-point {
+          type string;
+          description
+            "Operational point-to-point status of the link.";
+        }
+        leaf admin-point-to-point {
+          type string;
+          description
+            "Administrative point-to-point setting of the link.";
+        }
+        leaf restricted-role {
+          type string;
+          description
+            "Whether the restricted-role function is enabled on the port.";
+        }
+        leaf restricted-TCN {
+          type string;
+          description
+            "Whether topology change notification propagation is restricted on the port.";
+        }
+        leaf port-hello-time {
+          type string;
+          description
+            "Hello time currently used by the port.";
+        }
+        leaf disputed {
+          type string;
+          description
+            "Whether the port is in a disputed state.";
+        }
+        leaf bpdu-guard-port {
+          type string;
+          description
+            "Whether BPDU guard is enabled on the port.";
+        }
+        leaf bpdu-guard-error {
+          type string;
+          description
+            "Whether the port is in a BPDU guard error condition.";
+        }
+        leaf bpdu-filter-port {
+          type string;
+          description
+            "Whether BPDU filtering is enabled on the port.";
+        }
+        leaf network-port {
+          type string;
+          description
+            "Whether the port is treated as a network port.";
+        }
+        leaf ba-inconsistent {
+          type string;
+          description
+            "Whether the port is in a bridge assurance inconsistent state.";
+        }
+        leaf num-tx-bpdu {
+          type string;
+          description
+            "Number of BPDUs transmitted on the port.";
+        }
+        leaf num-rx-bpdu {
+          type string;
+          description
+            "Number of BPDUs received on the port.";
+        }
+        leaf num-rx-bpdu-filtered {
+          type string;
+          description
+            "Number of received BPDUs filtered on the port.";
+        }
+        leaf num-tx-tcn {
+          type string;
+          description
+            "Number of topology change notifications transmitted on the port.";
+        }
+        leaf num-rx-tcn {
+          type string;
+          description
+            "Number of topology change notifications received on the port.";
+        }
+        leaf num-transition-fwd {
+          type string;
+          description
+            "Number of times the port transitioned to the forwarding state.";
+        }
+        leaf num-transition-blk {
+          type string;
+          description
+            "Number of times the port transitioned to the blocking state.";
+        }
+        leaf received-bpdu {
+          type string;
+          description
+            "Whether a BPDU has been received on the port.";
+        }
+        leaf received-stp {
+          type string;
+          description
+            "Whether an STP BPDU has been received on the port.";
+        }
+        leaf received-rstp {
+          type string;
+          description
+            "Whether an RSTP BPDU has been received on the port.";
+        }
+        leaf received-tc-ack {
+          type string;
+          description
+            "Whether a topology change acknowledgment BPDU has been received on the port.";
+        }
+        leaf received-tcn {
+          type string;
+          description
+            "Whether a topology change notification has been received on the port.";
+        }
+        leaf send-rstp {
+          type string;
+          description
+            "Whether the port is transmitting RSTP-style BPDUs.";
+        }
+      }
+    }
+  }
+
+  rpc show-mstp-brief {
+    description
+    "Show port state for the CIST.";
+    input {
+      leaf name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description
+          "Interface name used to filter the CIST brief view.";
+      }
+    } 
+    output {
+      leaf error-message {
+        type string;
+        description
+          "Error information returned when the RPC cannot provide the CIST brief status.";
+      }
+      list brief-ports {
+        key "port";
+        leaf port {
+          type string;
+          description
+            "Port included in the CIST brief output.";
+        }
+        leaf bridge {
+          type string;
+          description
+            "Bridge identifier or bridge name associated with the port.";
+        }
+        leaf point-to-point {
+          type string;
+          description
+            "Operational point-to-point status of the port link.";
+        }
+        leaf oper-edge-port {
+          type string;
+          description
+            "Operational edge-port state of the port.";
+        }
+        leaf port-id {
+          type string;
+          description
+            "MSTP port identifier.";
+        }
+        leaf enabled {
+          type string;
+          description
+            "Whether MSTP is operationally enabled on the port.";
+        }
+        leaf state {
+          type string;
+          description
+            "Current CIST state of the port.";
+        }
+        leaf role {
+          type string;
+          description
+            "Current CIST role of the port.";
+        }
+        leaf designated-bridge {
+          type string;
+          description
+            "Designated bridge identifier for the segment.";
+        }
+        leaf designated-port {
+          type string;
+          description
+            "Designated port identifier for the segment.";
+        }
+        leaf designated-root {
+          type string;
+          description
+            "Root bridge identifier currently advertised for the CIST.";
+        }
+      }
+    }
+  }
+
+  rpc show-mstp-bridge {
+    description
+    "Show bridge state for the CIST.";
+    output {
+      leaf error-message {
+        type string;
+        description
+          "Error information returned when the RPC cannot provide CIST bridge state.";
+      }
+      leaf bridge {
+        type string;
+        description
+          "Bridge identifier or bridge name for the CIST.";
+      }
+      leaf enabled {
+        type string;
+        description
+          "Whether the CIST is operationally enabled.";
+      }
+      leaf bridge-id {
+        type string;
+        description
+          "Bridge ID of the local bridge in the CIST.";
+      }
+      leaf designated-root {
+        type string;
+        description
+          "Bridge ID of the root bridge for the CIST.";
+      }
+      leaf regional-root {
+        type string;
+        description
+          "Bridge ID of the regional root within the MST region.";
+      }
+      leaf root-port {
+        type string;
+        description
+          "Port currently acting as the root port for the CIST.";
+      }
+      leaf path-cost {
+        type string;
+        description
+          "External root path cost to the CIST root.";
+      }
+      leaf internal-path-cost {
+        type string;
+        description
+          "Internal path cost to the regional root inside the MST region.";
+      }
+      leaf max-age {
+        type string;
+        description
+          "Operational max-age timer for the CIST, in seconds.";
+      }
+      leaf bridge-max-age {
+        type string;
+        description
+          "Max-age timer currently advertised by the bridge, in seconds.";
+      }
+      leaf forward-delay {
+        type string;
+        description
+          "Operational forward-delay timer for the CIST, in seconds.";
+      }
+      leaf bridge-forward-delay {
+        type string;
+        description
+          "Forward-delay timer currently advertised by the bridge, in seconds.";
+      }
+      leaf tx-hold-count {
+        type string;
+        description
+          "Transmit hold count used for BPDU rate limiting.";
+      }
+      leaf max-hops {
+        type string;
+        description
+          "Maximum hops value used by MSTP BPDUs.";
+      }
+      leaf hello-time {
+        type string;
+        description
+          "Operational hello time for the CIST, in seconds.";
+      }
+      leaf ageing-time {
+        type string;
+        description
+          "MAC address ageing time associated with the spanning tree instance.";
+      }
+      leaf force-protocol-version {
+        type string;
+        description
+          "Protocol version forced by the bridge for spanning tree operation.";
+      }
+      leaf time-since-topology-change {
+        type string;
+        description
+          "Elapsed time since the last topology change was detected.";
+      }
+      leaf topology-change-count {
+        type string;
+        description
+          "Number of topology changes detected by the bridge.";
+      }
+      leaf topology-change {
+        type string;
+        description
+          "Whether a topology change is currently active.";
+      }
+      leaf topology-change-port {
+        type string;
+        description
+          "Port associated with the current topology change.";
+      }
+      leaf last-topology-change-port {
+        type string;
+        description
+          "Port on which the last topology change was detected.";
+      }
+    }
+  }
+
+  rpc show-mstp-tree {
+    description
+    "Show bridge state for the given MSTI.";
+    input {
+      leaf instance {
+        type uint16 {
+          range "0..63";
+        }
+        description
+          "MST instance identifier used to select the MSTI.";
+      }
+    } 
+    output {
+      leaf error-message {
+        type string;
+        description
+          "Error information returned when the RPC cannot provide MSTI bridge state.";
+      }
+      leaf bridge {
+        type string;
+        description
+          "Bridge identifier or bridge name for the selected MSTI.";
+      }
+      leaf mstid {
+        type string;
+        description
+          "MST instance identifier of the reported tree.";
+      }
+      leaf bridge-id {
+        type string;
+        description
+          "Bridge ID of the local bridge in the MSTI.";
+      }
+      leaf regional-root {
+        type string;
+        description
+          "Regional root bridge ID for the selected MSTI.";
+      }
+      leaf root-port {
+        type string;
+        description
+          "Port currently acting as the root port for the MSTI.";
+      }
+      leaf internal-path-cost {
+        type string;
+        description
+          "Internal path cost from the bridge to the regional root for the MSTI.";
+      }
+      leaf time-since-topology-change {
+        type string;
+        description
+          "Elapsed time since the last topology change in the MSTI.";
+      }
+      leaf topology-change-count {
+        type string;
+        description
+          "Number of topology changes detected in the MSTI.";
+      }
+      leaf topology-change {
+        type string;
+        description
+          "Whether a topology change is currently active in the MSTI.";
+      }
+      leaf topology-change-port {
+        type string;
+        description
+          "Port associated with the current topology change in the MSTI.";
+      }
+      leaf last-topology-change-port {
+        type string;
+        description
+          "Port on which the last topology change was detected in the MSTI.";
+      }
+    }
+  }
+
+  rpc show-mstp-mstconfid {
+    description
+    "Show MSTP mstconfid.";
+    output {
+      leaf error-message {
+        type string;
+        description
+          "Error information returned when the RPC cannot provide MST configuration identifier data.";
+      }
+      leaf bridge {
+        type string;
+        description
+          "Bridge identifier or bridge name reporting the MST configuration identifier.";
+      }
+      leaf format-selector {
+        type string;
+        description
+          "Format selector value in the MST Configuration Identifier.";
+      }
+      leaf configuration-name {
+        type string;
+        description
+          "MST region configuration name.";
+      }
+      leaf revision-level {
+        type string;
+        description
+          "Revision level in the MST Configuration Identifier.";
+      }
+      leaf configuration-digest {
+        type string;
+        description
+          "Digest value representing the VLAN-to-instance mapping for the MST region.";
+      }
+    }
+  }
+
+  rpc show-mstp-treeport {
+    description
+    "Show port detailed state for the given MSTI.";
+    input {
+      leaf port {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description
+          "Interface name used to filter the MSTI port detail view.";
+      }
+      leaf instance {
+        type uint16 {
+          range "0..63";
+        }
+        description
+          "MST instance identifier used to select the MSTI.";
+      }
+    } 
+    output {
+      leaf error-message {
+        type string;
+        description
+          "Error information returned when the RPC cannot provide MSTI port detail data.";
+      }
+      list treeports {
+        key "port mstid";
+        leaf port {
+          type string;
+          description
+            "Port included in the detailed MSTI port output.";
+        }
+        leaf bridge {
+          type string;
+          description
+            "Bridge identifier or bridge name associated with the MSTI port.";
+        }
+        leaf mstid {
+          type string;
+          description
+            "MST instance identifier of the reported port state.";
+        }
+        leaf role {
+          type string;
+          description
+            "Current role of the port within the selected MSTI.";
+        }
+        leaf port-id {
+          type string;
+          description
+            "MSTP port identifier within the selected MSTI.";
+        }
+        leaf state {
+          type string;
+          description
+            "Current state of the port within the selected MSTI.";
+        }
+        leaf disputed {
+          type string;
+          description
+            "Whether the port is in a disputed state within the selected MSTI.";
+        }
+        leaf internal-port-cost {
+          type string;
+          description
+            "Operational internal path cost of the port for the selected MSTI.";
+        }
+        leaf admin-internal-cost {
+          type string;
+          description
+            "Administratively configured internal path cost for the selected MSTI.";
+        }
+        leaf dsgn-regional-root {
+          type string;
+          description
+            "Regional root identifier advertised in the designated information for the port.";
+        }
+        leaf dsgn-internal-cost {
+          type string;
+          description
+            "Designated internal path cost advertised for the port.";
+        }
+        leaf designated-bridge {
+          type string;
+          description
+            "Designated bridge identifier for the segment in the selected MSTI.";
+        }
+        leaf designated-port {
+          type string;
+          description
+            "Designated port identifier for the segment in the selected MSTI.";
+        }
+      }
+    }
+  }
+
+}

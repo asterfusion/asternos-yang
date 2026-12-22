@@ -1,0 +1,174 @@
+module asternos-qos-map {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-qos-map";
+  prefix qos-map;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "A submodule of the AsterNOS qos module, Mapping relationships in qos";
+
+  revision 2024-05-14 {
+    description
+      "Initial revision.";
+  }
+
+  typedef default-type {
+    type union {
+      type string {
+        pattern "^copy$";
+      }
+      type uint8 {
+        range "0..7";
+      }
+    }
+    description
+      "Used to copy a default mapping or to specify a mapping value";
+  }
+
+  grouping dscp-tc-map-top {
+    description
+      "The grouping of the dscp to tc mapping in the sub-module of the mapping relationship in qos";
+
+    container dscp-tc-maps {
+      description
+        "Mapping of DSCP to Traffic Class";
+
+      list dscp-tc-map {
+        key "name";
+
+        description
+          "In the new RFC 2474 specification, the ToS field in the IP header has been redefined and is now 
+          referred to as the DS (Differentiated Services) field, which is also a single byte (8 bits). In total, 
+          the 0-5 bits (6 bits in total) are used to indicate the DSCP (Differentiated Services Code Point) priority, 
+          ranging from 0 to 63, which can identify 64 priority values (the higher the value, the higher the priority), 
+          and the last two bits are reserved. Explicit Congestion Notification (ECN).
+
+          ^DCSP -> Traffic Class/Color";
+
+        leaf name {
+          type string;
+          description "Name of dscp-tc-map, Represents a set of mappings";
+        }
+
+        leaf default-value {
+            type default-type;
+            description
+              "Copy the default configuration, or map all to the specified default values, 
+              If None, the action is to remove the default configuration";
+        }
+
+        list mapping {
+          key "dscp";
+
+          description
+            "Mapping relationship between dscp value and traffic class";
+
+          leaf dscp {
+            type uint8 {
+              range "0..63";
+            }
+            description
+              "The value of dscp";
+          }
+
+          leaf tc {
+            type uint8 {
+              range "0..7";
+            }
+            description
+              "The value of traffic class";
+          }
+        }
+      }
+    }
+  }
+
+  grouping dot1p-tc-map-top {
+    description
+      "In the sub-module of mapping relationship in qos, grouping of dot1p to tc mapping";
+
+    container dot1p-tc-maps {
+      description
+        "Mapping of dot1p to Traffic Class";
+
+      list dot1p-tc-map {
+        key "name";
+
+        description
+          "The priority in the VLAN frame is the value 802.1p priority (defined by the IEEE 802.1p protocol), 
+          which is located in the 'PRI' subfield of the '802.1Q Tag' field in the VLAN frame
+      
+          ^ Dot1p -> Traffic Class/Color";
+
+        leaf name {
+          type string;
+          description
+            "Name of dot1p-tc-map";
+        }
+
+        leaf default-value {
+            type uint8 {
+                range "0..7";
+            }
+            description
+                "Map all to the specified default values, 
+                If None, the action is to remove the default configuration";
+        }
+
+        list mapping {
+          description
+            "Mapping relationship between dot1p value and traffic class";
+
+          key "dot1p";
+
+          leaf dot1p {
+            type uint8 {
+              range "0..7";
+            }
+            description
+              "The value of dot1p";
+          }
+
+          leaf tc {
+            type uint8 {
+              range "0..7";
+            }
+            description
+              "The value of Traffic Class";
+          }
+        }
+      }
+    }
+  }
+
+  grouping qos-map-top{
+    description
+      "In the qos module, the top-level grouping of the map submodule";
+
+    container qos-maps{
+      description
+        "There are two types of QoS Maps. The first type allows user to create QoS mapping to 
+        Traffic Class/color based on DSCP/Dot1p fields. These mappings are applied to inbound ports 
+        to classify the packets into different traffic classes/colors based on DSCP/Dot1p fields. 
+        Different traffic classes/colors can be associated with different SAI QoS objects (e.g., queues, wred) 
+        to provides differentiated services. User can also create map between traffic class to egress queue.
+        
+        ^ DCSP -> Traffic Class/Color
+        ^ Dot1p -> Traffic Class/Color
+        ^ Traffic Class -> egress queue
+
+        The second type allows use to map incoming traffic to ingress buffer as well as set the priority 
+        field in the PFC frames.
+
+        ^ Traffic Class to ingress buffer: This maps incoming traffic to ingress buffer.";
+
+      uses dscp-tc-map-top;
+      uses dot1p-tc-map-top;
+    }
+  }
+}

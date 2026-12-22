@@ -1,0 +1,716 @@
+module asternos-qos {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-qos";
+  prefix qos;
+
+  import asternos-qos-map {
+    prefix map;
+  }
+
+  import asternos-qos-profile {
+    prefix profile;
+  }
+
+  import asternos-qos-policy-map {
+    prefix policy-map;
+  }
+
+  import asternos-qos-pfc {
+    prefix pfc;
+  }
+
+  import asternos-qos-traffic-behavior {
+    prefix traffic;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for Quality of Service";
+
+  revision 2024-05-14 {
+    description
+      "Initial revision.";
+  }
+
+  container qos {
+    description
+      "Top-level container for QoS data";
+
+    uses map:qos-map-top;
+    uses profile:qos-profile-top;
+    uses policy-map:qos-class-map-top;
+    uses policy-map:qos-policy-map-top;
+    uses pfc:qos-pfc-top;
+    uses traffic:qos-traffic-behavior-top;
+
+    container interfaces {
+      list interface {
+        key "name";
+
+        leaf name{
+          type cmn:ethernet-port-name;
+        }
+
+        leaf policy-map {
+          type leafref{
+            path "/qos/policy-maps/policy-map/name";
+          }
+          description
+            "Name of the policy-map applied to the interface";
+        }
+
+        leaf traffic-behavior {
+          type leafref{
+            path "/qos/traffic-behaviors/traffic-behavior/name";
+          }
+          description
+            "Name of the traffic-behavior applied to the interface";
+        }
+      }
+    }
+
+
+    container dcbx {
+      description "Configuration for the qos dcbx";
+      list interface {
+        key "name";
+        leaf name{
+          type cmn:ethernet-port-name;
+        }
+
+        leaf dcbx-enable {
+          type boolean;
+          mandatory true;
+          description "Enable LLDP DCBX Configuration";
+        }
+
+        leaf pfc-willing {
+          when "../dcbx-enable = 'true'";
+          type boolean;
+          default false;
+          description "LLDP DCBX PFC willingness";
+        }
+
+
+        leaf ets-willing {
+          when "../dcbx-enable = 'true'";
+          type boolean;
+          default false;
+          description "LLDP DCBX ETS willingness";
+
+        }
+      }
+    }
+  }
+
+  rpc show-lldp-dcbx {
+    description
+      "Show dcbx information of interfaces";
+    output {
+      list interface {
+        key "name";
+        leaf name{
+          type string;
+        }
+
+        leaf pfc-willing {
+          type boolean;
+          description "LLDP DCBX PFC willingness";
+        }
+
+
+        leaf ets-willing {
+          type boolean;
+          description "LLDP DCBX ETS willingness";
+        }
+
+        leaf pfc-accepted {
+          type boolean;
+          description "LLDP DCBX PFC accepted";
+        }
+
+        leaf ets-accepted {
+          type boolean;
+          description "LLDP DCBX ETS accepted";
+        }
+      }
+    }
+  }
+
+  rpc show-interface-priority-flow-control {
+    description
+      "Show priority-flow-control information of interfaces";
+
+    output {
+      list interface {
+        key "name";
+
+        leaf name {
+          type cmn:ethernet-port-name;
+        }
+
+        leaf-list lossless-queues {
+          type uint8 {
+            range "0..7";
+          }
+          max-elements 8;
+          description
+            "The active pfc queues on the current interface";
+        }
+      }
+    }
+  }
+
+  rpc show-interface-ecn {
+    description
+      "Show ecn information of interfaces";
+
+    input {
+      leaf detailed {
+        type boolean;
+        default "false";
+        description
+          "Show detailed interface ecn information when value is true";
+      }
+    }
+
+    output {
+      list interface {
+        key "name";
+
+        leaf name {
+          type cmn:ethernet-port-name;
+        }
+
+        leaf ecn0 {
+          type string;
+        }
+
+        leaf ecn1 {
+          type string;
+        }
+
+        leaf ecn2 {
+          type string;
+        }
+
+        leaf ecn3 {
+          type string;
+        }
+
+        leaf ecn4 {
+          type string;
+        }
+
+        leaf ecn5 {
+          type string;
+        }
+
+        leaf ecn6 {
+          type string;
+        }
+
+        leaf ecn7 {
+          type string;
+        }
+      }
+    }
+  }
+
+  rpc show-counters-priority-flow-control {
+    description
+      "Show pfc counters";
+
+    output {
+      list interface {
+        key "name";
+
+        leaf name {
+          type cmn:ethernet-port-name;
+        }
+
+        leaf ingress-pfc0 { 
+          type uint64;
+        }
+
+        leaf ingress-pfc1 {
+          type uint64;
+        }
+
+        leaf ingress-pfc2 { 
+          type uint64;
+        }
+
+        leaf ingress-pfc3 {
+          type uint64; 
+        }
+
+        leaf ingress-pfc4 {
+          type uint64;
+        }
+
+        leaf ingress-pfc5 {
+          type uint64; 
+        }
+
+        leaf ingress-pfc6 {
+          type uint64;
+        }
+
+        leaf ingress-pfc7 {
+          type uint64;
+        }
+
+        leaf egress-pfc0 {
+          type uint64;
+        }
+
+        leaf egress-pfc1 {
+          type uint64;
+        }
+
+        leaf egress-pfc2 {
+          type uint64; 
+        }
+
+        leaf egress-pfc3 {
+          type uint64;
+        }
+        leaf egress-pfc4 {
+          type uint64;
+        }
+
+        leaf egress-pfc5 {
+          type uint64;
+        }
+
+        leaf egress-pfc6 {
+          type uint64;
+        }
+
+        leaf egress-pfc7 {
+          type uint64;
+        }
+      }
+    }
+  }
+
+  rpc show-counters-ecn {
+    description
+      "Show ecn counters";
+
+    output {
+      list interface {
+        key "name";
+
+        leaf name {
+          type cmn:ethernet-port-name;
+        }
+
+        leaf ecn0 {
+          type uint64;
+        }
+
+        leaf ecn1 {
+          type uint64;
+        }
+
+        leaf ecn2 {
+          type uint64;
+        }
+
+        leaf ecn3 {
+          type uint64;
+        }
+
+        leaf ecn4 {
+          type uint64;
+        }
+
+        leaf ecn5 {
+          type uint64;
+        }
+
+        leaf ecn6 {
+          type uint64;
+        }
+
+        leaf ecn7 {
+          type uint64;
+        }
+      }
+    }
+  }
+
+  rpc show-counters-ecn-buffer {
+    description
+      "Show ecn buffer counters";
+
+    input {
+      leaf interface-name {
+        type cmn:ethernet-port-name;
+      }
+      leaf queue-id {
+        type uint8 {
+          range "0..7";
+        }
+      }
+    }
+    output {
+      container interface-ecn-buffer-counters {
+        leaf name {
+          type cmn:ethernet-port-name;
+        }
+
+        leaf queue {
+          type uint8 {
+            range "0..7";
+          }
+        }
+
+        leaf shared-use-watermark {
+          type uint64;
+          description
+            "Shared use watermark counters, unit is byte";
+        }
+
+        leaf total-use-watermark {
+          type uint64;
+          description
+            "Total use watermark counters, unit is byte";
+        }
+
+        leaf total-use-count {
+          type uint64;
+          description
+            "Total use count counters, unit is byte";
+        }
+      }
+    }
+  }
+
+  rpc show-counters-queue {
+    description
+      "Show queue counters";
+
+    input {
+      leaf interface-name {
+        type cmn:ethernet-port-name;
+      }
+    }
+
+    output {
+      list interface {
+        key "name";
+
+        leaf name {
+          type cmn:ethernet-port-name;
+        }
+        list counters {
+          key "queue";
+
+          leaf queue {
+            type uint8 {
+              range "0..7";
+            }
+          }
+
+          leaf packets {
+            type uint64;
+            description
+              "Get tx packets count";
+          }
+
+          leaf bytes {
+            type uint64;
+            description
+              "Get tx bytes count";
+          }
+
+          leaf drop-packets {
+            type uint64;
+            description
+              "Get dropped packets count";
+          }
+
+          leaf drop-bytes {
+            type uint64;
+            description
+              "Get dropped bytes count";
+          }
+
+          leaf packets-rate {
+            type decimal64 {
+              fraction-digits 2;
+            }
+            description
+              "Get tx packets rate";
+          }
+
+          leaf bytes-rate {
+            type decimal64 {
+              fraction-digits 2;
+            }
+            description
+              "Get tx bytes rate";
+          }
+
+          leaf drop-packets-rate {
+            type decimal64 {
+              fraction-digits 2;
+            }
+            description
+              "Get dropped packets rate";
+          }
+
+          leaf drop-bytes-rate {
+            type decimal64 {
+              fraction-digits 2;
+            }
+            description
+              "Get dropped bytes rate";
+          }
+
+          leaf curr-occupancy-bytes {
+            type uint64;
+            description
+              "Get current queue occupancy in bytes";
+          }
+
+          leaf shared-curr-occupancy-bytes {
+            type uint64;
+            description
+              "Get current queue shared occupancy in bytes";
+          }
+        }
+      }
+    }
+  }
+
+  rpc show-counters-priority-group {
+    description
+      "Show priority-group counters";
+
+    input {
+      leaf watermark-counters {
+        type boolean;
+        default false;
+        description
+          "Get watermark counters or not";
+      }
+
+      leaf interface-name {
+        type cmn:ethernet-port-name;
+        description
+          "Interface name";
+      }
+    }
+    output {
+      list interface {
+        key "name";
+
+        leaf name {
+          type cmn:ethernet-port-name;
+        }
+
+        list counters {
+          key "queue";
+
+          leaf queue {
+            type uint8 {
+              range "0..7";
+            }
+          }
+
+          leaf packet {
+            type uint64;
+            description
+              "Rx packets count";
+          }
+
+          leaf bytes {
+            type uint64;
+            description
+              "Get rx bytes count";
+          }
+
+          leaf drop-packet {
+            type uint64;
+            description
+              "Get dropped packets count";
+          }
+
+          leaf curr-occupancy-bytes {
+            type uint64;
+            description
+              "Get current pg occupancy in bytes";
+          }
+
+          leaf watermark-bytes {
+            type uint64;
+            description
+              "Get watermark pg occupancy in bytes";
+          }
+
+          leaf shared-curr-occupancy-bytes {
+            type uint64;
+            description
+              "Get current pg shared occupancy in bytes";
+          }
+
+          leaf shared-watermark-bytes {
+            type uint64;
+            description
+              "Get watermark pg shared occupancy in bytes";
+          }
+
+          leaf xoff-room-curr-occupancy-bytes {
+            type uint64;
+            description
+              "Get current pg XOFF room occupancy in bytes";
+          }
+
+          leaf xoff-room-watermark-bytes {
+            type uint64;
+            description
+              "Get watermark pg XOFF room occupancy in bytes";
+          }
+        }
+      }
+    }
+  }
+
+  rpc show-pfcwd-stats {
+    description
+      "Show pfcwd stats";
+
+    output {
+      list interface {
+        key "name";
+
+        leaf name {
+          type cmn:ethernet-port-name;
+        }
+
+        list stats {
+          key "queue";
+
+          leaf queue {
+            type uint8 {
+              range "0..7";
+            }
+          }
+
+          leaf status {
+            type string;
+          }
+
+          leaf storm-detected {
+            type uint64;
+            description
+              "Storm detected count";
+          }
+
+          leaf storm-restored {
+            type uint64;
+            description
+              "Storm restored count";
+          }
+
+          leaf egress {
+            type uint64;
+            description
+              "Egress count";
+          }
+
+          leaf egress-drop {
+            type uint64;
+            description
+              "Egress drop count";
+          }
+
+          leaf ingress {
+            type uint64;
+            description
+              "Ingress count";
+          }
+
+          leaf ingress-drop {
+            type uint64;
+            description
+              "Ingress drop count";
+          }
+
+          leaf egress-last {
+            type uint64;
+            description
+              "Egress last count";
+          }
+
+          leaf egress-last-drop {
+            type uint64;
+            description
+              "Egress last drop count";
+          }
+
+          leaf ingress-last {
+            type uint64;
+            description
+              "Ingress last count";
+          }
+
+          leaf ingress-last-drop {
+            type uint64;
+            description
+              "Ingress last drop count";
+          }
+        }
+      }
+    }
+  }
+
+  rpc clear-counters-priority-flow-control {
+    description
+      "Clear pfc counters";
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc clear-counters-ecn {
+    description
+      "Clear ecn counters";
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc clear-counters-queue {
+    description
+      "Clear queue counters";
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc clear-counters-priority-group {
+    description
+      "Clear priority-group counters";
+
+    output {
+      anydata data;
+    }
+  }
+}

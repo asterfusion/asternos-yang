@@ -1,0 +1,179 @@
+module asternos-snmp {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-snmp";
+  prefix asternos-snmp;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "AsterFusion";
+  
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+  
+  description
+    "AsterNOS Model for snmp-agent";
+
+  revision 2024-05-08 {
+    description
+      "Initial revision.";
+  }
+
+  typedef vrf-name-with-mgmt {
+    type string {
+      pattern "(^Vrf([a-zA-Z0-9._-]){1,11})$|" + "default|" + "mgmt" {
+        error-message "Invalid vrf name of snmp";}
+    }
+  }
+
+  container snmp-communities {
+    list snmp-community {
+      key "community-name";
+      leaf community-name {
+        description
+          "SNMP agent community configuration, 'public' is the default value and is not allowed to be configured
+          Users can enter either plaintext or ciphertext as the community, and the key is AsterNOS
+          like: public or U2FsdGVkX18n7I4yPVRXw03sg1szepnw2LwNond61qw=";
+        type string;
+      }
+      leaf type {
+        type enumeration {
+          enum RO;
+          enum RW;
+        }
+        default "RO";
+      }
+    }
+  }
+
+  container snmp-users {
+    list snmp-user {
+      key "user-name";
+      description
+        "SNMP agent user configuration";
+      leaf user-name {
+        type string {
+          length "1..32";
+        }
+      }
+      leaf authen-mode {
+        type enumeration {
+          enum MD5;
+          enum SHA;
+        }
+        description
+          "Enables authentication of the user.";
+      }
+      leaf authen-key {
+        when "../authen-mode";
+        mandatory true;
+        type string {
+          pattern '^[A-Za-z0-9_-]*';
+          length "8..64";
+        }
+        description "The key used in MD5 or SHA based authentication algorithms for user authentication.";
+      }
+      leaf privacy-mode {
+        when "../authen-mode";
+        type enumeration {
+          enum DES;
+          enum AES;
+        }
+        description
+          "Enables privacy of the user.";
+      }
+      leaf privacy-key {
+        when "../privacy-mode";
+        mandatory true;
+        type string {
+          pattern '^[A-Za-z0-9_-]*';
+          length "8..64";
+        }
+        description "A secret key used by the DES or AES based encryption algorithm for authentication password.";
+      }
+      leaf user-type {
+        config false;
+        type enumeration {
+          enum noAuthNoPriv;
+          enum AuthNoPriv;
+          enum Priv;
+        }
+      }
+    }
+  }
+
+  container snmp-sources {
+    list snmp-source {
+      key "source-ip udp-port vrf-name";
+      leaf source-ip {
+        type inet:ip-address-no-zone;
+      }
+      leaf udp-port {
+        type uint16 {
+          range "0..65535";
+        }
+        description "Set snmp source udp port, default: 161";
+      }
+      leaf vrf-name {
+        type vrf-name-with-mgmt;
+        description "Set snmp source vrf, default: default(if use default, will set '' in CONFIG_DB)";
+      }
+    }
+  }
+
+  container snmp-traps {
+    list snmp-trap {
+      key "trap-type";
+      leaf trap-type {
+        type enumeration {
+          enum v1;
+          enum v2c;
+          enum v3;
+        }
+      }
+      leaf trap-ip {
+        mandatory true;
+        type inet:ip-address-no-zone;
+      }
+      leaf vrf-name {
+        type vrf-name-with-mgmt;
+      }
+      leaf udp-port {
+        type uint16 {
+          range "0..65535";
+        }
+        default 162;
+      }
+      leaf community-name {
+        type string;
+        when "../trap-type = 'v1' or ../trap-type = 'v2c'";
+      }
+      leaf user-name {
+        type string;
+        when "../trap-type = 'v3'";
+        mandatory true;
+      }
+    }
+  }
+
+  container snmp-controls {
+    list snmp-control {
+      key "mib-object";
+      leaf mib-object {
+        type enumeration {
+          enum roce-running-config;
+          enum roce-stats;
+          enum bgp;
+          enum rib;
+        }
+      }
+      leaf enabled {
+        type boolean;
+        default "false";
+      }
+      description "Set mib control to control this device can get mib object information.";
+    }
+  }
+}

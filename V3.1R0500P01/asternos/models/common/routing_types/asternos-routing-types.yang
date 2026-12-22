@@ -1,0 +1,84 @@
+module asternos-routing-types {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-routing-types";
+  prefix rt;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "AsterFusion";
+
+  description
+    "AsterNOS Model for routing types.";
+
+  revision 2024-01-25 {
+      description
+        "Initial revision.";
+  }
+    
+  identity address-family {
+    description
+      "Base identity from which identities describing address
+       families are derived.";
+  }
+
+  identity ipv4 {
+    base address-family;
+    description
+      "This identity represents an IPv4 address family.";
+  }
+
+  identity ipv6 {
+    base address-family;
+    description
+      "This identity represents an IPv6 address family.";
+  }
+
+  identity control-plane-protocol {
+    description
+      "Base identity from which control-plane protocol identities are
+       derived.";
+  }
+
+  identity routing-protocol {
+    base control-plane-protocol;
+    description
+      "Identity from which Layer 3 routing protocol identities are
+       derived.";
+  }
+
+  identity direct {
+    base routing-protocol;
+    description
+      "Routing pseudo-protocol that provides routes to directly
+       connected networks.";
+  }
+
+  identity static {
+    base routing-protocol;
+    description
+      "'Static' routing pseudo-protocol.";
+  }
+
+  typedef route-preference {
+    type uint32;
+    description
+      "This type is used for route preferences.";
+  }
+
+  typedef special-next-hop {
+    type enumeration {
+      enum blackhole {
+        description
+          "Silently discard the packet.";
+      }
+      enum unreachable {
+        description
+          "Discard the packet and notify the sender with an error
+           message indicating that the destination host is
+           unreachable.";
+      }
+    }
+  }
+}

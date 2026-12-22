@@ -1,0 +1,222 @@
+module asternos-qos-policy-map {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-qos-interface";
+  prefix qos-policy-map;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for qos inerface";
+
+  revision 2024-05-14 {
+    description
+      "Initial revision.";
+  }
+
+  grouping qos-class-map-top {
+    container class-maps {
+      list class-map {
+        key "name";
+
+        leaf name {
+          type string;
+          description "";
+        }
+
+        leaf-list queues {
+          type uint8 {
+            range 0..7;
+          }
+          max-elements 8;
+          description "";
+        }
+      }
+    }
+  }
+
+  grouping qos-policy-map-top {
+    description 
+      "In the qos module, the top-level grouping of the policy map submodule";
+
+    container policy-maps {
+      description
+        "Surrounding container for qos policy map.";
+
+      list policy-map {
+        key "name";
+
+        description
+          "A set of configurations that determine the diffserver map that needs to be applied to the target interface, 
+          as well as the buffer, wred, scheduler, and other profile configurations that bind to the interface queue";
+
+        leaf name {
+          type string;
+        }
+
+        container diffserv-map {
+          leaf map-type {
+            type enumeration {
+              enum dscp-tc-map {
+                description "Apply the dscp mapping";
+              }
+              enum dot1p-tc-map {
+                description "Apply the dot1p mapping";
+              } 
+            }
+            description "Identify the diffserv map that needs to be bound on the policy map";
+          }
+          
+          leaf map-name{
+            type string;
+          }
+        }
+
+        container port-shape{
+          description 
+            "Interface traffic shaping, also known as interface rate limiting LR(Line rate), 
+            limits the total rate of all packets sent by the interface (including emergency 
+            packets), which is traffic shaping for the whole outgoing interface without 
+            distinguishing priorities.";
+            
+          leaf pir{
+            description 
+              "Maximum port shape rate [bytes]";
+            type uint64 ;
+            //innovium range "64000..max", marvell range "320000..max"
+          }
+          leaf pbs{
+            description 
+              "Maximum Burst for port shape rate [bytes]";
+            type uint64 ;
+            //innovium range "1000..3145728", marvell range "8192..3145728"
+          }
+        }
+
+        list queue-scheduler {
+          key "queue";
+
+          leaf queue {
+            type uint8 {
+              range 0..7;
+            }
+          }
+
+          leaf algorithm {
+            type enumeration {
+              enum STRICT {
+                description
+                  "Strict priority scheduler is to provide the min latency service 
+                  to the higher Classes of traffic. Strict priority is supported for 
+                  more than one queue/scheduler group. 
+                  Order of Priority between SP queues:
+                  - Queue with higher index will be schedule with high priority.
+                  - Scheduler group priority is order of adding child to parent node. 
+                    Child creation of groups. Created at last will be severed 
+                    with higher priority.";
+              }
+              enum DWRR {
+                description
+                  "DWRR is weighted round robin scheduler taking into account that relative 
+                  weight for each queue and variable packet size state information.";
+              }
+            }
+            description
+              "Users can put important protocol packets and delay-sensitive service 
+              packets into the queue scheduled by PQ, and allocate the specified 
+              bandwidth to the queue. Other packets are put into each queue scheduled 
+              by DWRR according to their priority, and each queue is scheduled circularly 
+              according to their weight.
+              Note: By standard, the queue priority of all DWRRS should be less than 
+                the priority of all PQ queues";
+            mandatory "true";
+          }
+
+          leaf weight {
+            when "../algorithm = 'DWRR'";
+            type uint8 {
+              range "1..100";
+            }
+            description "The weighted value of the queue scheduling algorithm";
+          }
+        }
+
+        list class-profile {
+          key "class-map-name";
+
+          leaf class-map-name {
+            type leafref {
+              path "/qos/class-maps/class-map/name";
+            }
+            description "";
+          }
+
+          leaf wred-profile {
+            type leafref {
+              path "/qos/profiles/wred-profiles/wred-profile/name";
+            }
+            description
+              "wred to be applied";
+          }
+
+          leaf priority-group-buffer {
+            type leafref {
+              path "/qos/profiles/buffer-profiles/buffer-profile/name";
+            }
+            description
+              "priority group buffer profile to be applied";
+          }
+
+          leaf queue-buffer {
+            type leafref {
+              path "/qos/profiles/buffer-profiles/buffer-profile/name";
+            }
+            description
+              "queue buffer profile to be applied";
+          }
+
+          container bandwidth {
+            description
+              "";
+
+            leaf cir {
+              description
+                "Guaranteed Bandwidth rate [bytes]";
+              type uint64 ;
+              //innovium range "64000..max", marvell range "320000..max"
+            }
+
+            leaf cbs {
+              description
+                "Guaranteed Burst for Bandwidth rate [Bytes]";
+              type uint64 ;
+              //innovium range "64000..3145728", marvell range "8192..3145728"
+            }
+          }
+
+          container queue-shape {
+            description
+              "";
+
+            leaf pir {
+              description
+                "Maximum queue shape rate [bytes]";
+              type uint64 ;
+              //innovium range "64000..max", marvell range "320000..max"
+            }
+
+            leaf pbs {
+              description
+                "Maximum Burst for queue shape rate [bytes]";
+              type uint64 ;
+              //innovium range "64000..3145728", marvell range "8192..3145728"
+            }
+          }
+        }
+      }
+    }
+  }
+}

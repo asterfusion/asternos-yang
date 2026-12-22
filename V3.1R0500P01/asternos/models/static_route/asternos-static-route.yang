@@ -1,0 +1,90 @@
+module asternos-static-route {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-static-route";
+  prefix static-route;
+
+  import asternos-nexthop {
+    prefix nh;
+  }
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for static routes";
+
+  revision 2024-02-22 {
+    description
+      "Initial revision.";
+  }
+
+  container static-routes {
+    list static-route {
+      key "vrf prefix";
+      description
+        "List of staticd IP routes.";
+
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+        "VRF of staticd IP route.";
+      }
+
+      leaf prefix {
+        type inet:ip-prefix;
+        description
+          "IP prefix.";
+      }
+      uses nh:nexthop;
+    }
+  }
+  rpc show-ip-route {
+    description
+      "Show IPv4 routes.";
+    input {
+      leaf vrf {
+        type union {
+          type string {
+            pattern "all";
+          }
+          type vrf:vrf-ref;
+        }
+        description
+          "VRF of IPv4 route.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+  rpc show-ipv6-route {
+    description
+      "Show IPv6 routes.";
+    input {
+      leaf vrf {
+        type union {
+          type string {
+            pattern "all";
+          }
+          type vrf:vrf-ref;
+        }
+        description
+          "VRF of IPv6 route.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+}

@@ -1,0 +1,163 @@
+module asternos-arp {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-arp";
+  prefix arp;
+
+  import asternos-interfaces {
+    prefix if;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for Address Resolution Protocol.";
+
+  revision 2024-06-11 {
+      description
+        "Initial revision.";
+  }
+
+  grouping arp-probe {
+    description
+      "ARP probe for learned neighbors.
+       When a neighbor has been learned for more than 2/3 of the aging time,
+       an ARP request message is sent.";
+    leaf interval {
+      type uint16 {
+        range 1..65535;
+      }
+      default 6;
+      description
+        "ARP probe interval for learned neighbors, units seconds";
+    }
+    leaf times {
+      type uint16 {
+        range 1..65535;
+      }
+      default 5;
+      description
+        "ARP probe times for learned neighbors.";
+    }
+  }
+
+  grouping arp-aging {
+    description "ARP aging for learned neighbors.";
+    leaf expire-time {
+      type uint32 {
+        range 60..86400;
+      }
+      default 300;
+      description
+        "ARP aging timer, units seconds.";
+    }
+  }
+
+  grouping arp-proxy {
+    description "A group of ARP proxy.";
+    leaf mode {
+      type enumeration {
+          enum "disable" {
+            description
+              "disable ARP proxy.";
+          }
+          enum "default" {
+            description
+              "Reply with the mac address of the gateway.";
+          }
+          enum "evpn" {
+            description
+              "Reply with the mac address of the destination IP if it exists,
+                otherwise do not reply";
+          }
+      }
+      default "disable";
+      description
+        "ARP proxy mode.";
+    }
+  }
+
+  augment "/if:interfaces/if:interface" {
+    when "if:name[starts-with(text(), 'Lag')]
+          or if:name[starts-with(text(), 'Ethernet')]
+          or if:name[starts-with(text(), 'Vlan')]" {
+      description
+        "Additional interface configuration parameters when
+         the interface type in [Ethernet, Ethernet sub-interface, Lag,
+         Lag sub-interface, Vlan]";
+    }
+    description
+      "ARP dynamic learning on interfaces.
+      If an interface is not capable of running ARP dynamic learning, the server
+      must not allow the client to configure these parameters.";
+    container arp-dynamic-learning {
+      description
+        "ARP dynamic learning on interfaces.";
+
+      uses arp-proxy {
+        description
+          "ARP proxy for neighbors learned on the interface.";
+      }
+      leaf arp-accept {
+        type boolean;
+        default false;
+        description
+          "Define behavior for gratuitous ARP frames who's IP is not
+          already present in the ARP table:
+          False - don't create new entries in the ARP table
+          True - create new entries in the ARP table
+
+          Both replies and requests type gratuitous ARP will trigger the
+          ARP table to be updated, if this setting is on.
+
+          If the ARP table already contains the IP address of the
+          gratuitous ARP frame, the ARP table will be updated regardless
+          if this setting is on or off.";
+      }
+      leaf arp-active-detect {
+        type boolean;
+        default false;
+        description
+          "Define behavior for receiving ARP request who's target IP is not already present in the ARP table,
+          but The IP is the same as the IP segment of the interface:
+          True - actively sending ARP request to detect the unknown target IP.
+          False - do nothing.
+
+          This is useful when some hosts are set to be silent which means they would't send gratuitous ARP actively.";
+      }
+      uses arp-probe {
+        description
+          "ARP probe for neighbors learned on the interface.";
+      }
+      uses arp-aging {
+        description
+          "ARP aging for neighbors learned on the interface.";
+      }
+    }
+  }
+
+  container arp-global {
+    leaf flood-enable {
+      type boolean;
+      default true;
+      description
+        "Enable to flood packet.";
+    }
+
+    container arp-dynamic-learning {
+      description
+        "global ARP dynamic learning configuration.";
+      uses arp-probe {
+        description
+          "ARP probe global setting for neighbors learned.";
+      }
+      uses arp-aging {
+        description
+          "ARP aging global setting for neighbors learned.";
+      }
+    }
+  }
+}

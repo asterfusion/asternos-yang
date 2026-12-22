@@ -1,0 +1,191 @@
+module asternos-qos-traffic-behavior {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-qos-traffic-behavior";
+  prefix qos-traffic;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "A submodule of the AsterNOS qos module, which defines the traffic behavior";
+
+  revision 2024-05-14 {
+    description
+      "Initial revision.";
+  }
+
+  typedef policy-mode {
+    description
+      "Policer mode";
+    type enumeration {
+      enum sr-tcm {
+        description
+          "Single Rate Three color marker, CIR, CBS and PBS, Green, Yellow and Red";
+      }
+      enum tr-tcm {
+        description
+          "Two Rate Three color marker, CIR, CBS, PIR and PBS, Green, Yellow and Red";
+      }
+
+      // #sai has this field, but the command line does not currently support configuration
+      // enum storm-control {
+      //   description
+      //     "Storm control mode. Single Rate Two color CIR, Green, Red";
+      // }
+    }
+  }
+
+  typedef meter-type {
+    description
+      "Policer Meter Type";
+    type enumeration {
+      enum packets {
+        description
+          "Metering is done based on packets";
+      }
+      enum bytes {
+        description
+          "Metering is done based on bytes";
+      }
+      // #sai has this field, but the command line does not currently support configuration
+      // enum range-base {
+      //   description
+      //     "Custom range base value";
+      // }
+    }
+  }
+
+  typedef packet-action {
+    type enumeration {
+      enum FORWARD {
+        description
+        "packet action FORWARD";
+      }
+      enum DROP {
+        description
+        "packet action DROP";
+      }
+
+    //   #sai has this field, but the command line does not currently support configuration
+      // enum TRAP {
+      //   description
+      //   "packet action TRAP";
+      // }
+      // enum COPY {
+      //   description
+      //   "packet action COPY";
+      // }
+      // enum ACCEPT {
+      //   description
+      //   "packet action ACCEPT";
+      // }
+    }
+    description 
+      "This type is used to refer to packet action";
+  }
+
+  grouping qos-traffic-behavior-top {
+    description 
+      "In the qos module, the top-level grouping of the traffic behavior submodule";
+
+    container traffic-behaviors {
+      description
+        "qos module, traffic behavior container configuration";
+
+      list traffic-behavior {
+        key "name";
+
+        description
+          "The token bucket algorithm is used to implement the Policer rate-limiting function. Currently, 
+          both sr_tcm and tr_tcm token bucket modes are supported, where sr_tcm stands for single bucket, 
+          single speed mode (EBS=0). tr_tcm stands for two-bucket, two-speed mode. sr_tcm focuses on the 
+          burst of packet size, while tr_tcm focuses on the burst of packet rate.
+
+          To configure the speed limit, it is necessary to configure cir, cbs and other parameters, where 
+          cir refers to the commitment information rate, that is, the average rate that is guaranteed to pass.
+          cbs refers to the commitment burst size, that is, the commitment burst traffic that can pass in 
+          an instant. pir refers to the peak information rate, which is the maximum allowed rate. pbs refers 
+          to the peak burst size, which is the maximum burst flow allowed to pass in an instant";
+
+        leaf name {
+          type string;
+          description 
+            "Name of traffic behavior";
+        }
+
+        leaf mode {
+          type policy-mode;
+          mandatory true;
+          description
+            "Policer mode";
+        }
+
+        leaf meter-type {
+          type meter-type;
+          default "bytes";
+          description 
+            " Policer Meter Type, default is bytes";
+        }
+
+        leaf color-aware {
+          type boolean;
+          default "true";
+          description 
+            "Policer Color Source; Currently only the configuration is supported as 'AWARE'";
+        }
+
+
+        leaf cir {
+          type uint64;
+          mandatory true;
+          description
+            "Committed information rate BPS/PPS based on";
+        }
+
+
+        leaf cbs {
+          type uint64;
+          description
+            "Committed burst size bytes/packets based on";
+        }
+
+        leaf pir {
+          when "../mode = 'tr-tcm'";
+          type uint64;
+          description
+            "Peak information rate BPS/PPS based on, It works when the mode is tr-tcm";
+        }
+
+        leaf pbs {
+          when "../mode = 'tr-tcm'";
+          type uint64;
+          description
+            "Peak burst size bytes/packets based on, It works when the mode is tr-tcm";
+        }
+
+        // #sai has this field, but the command line does not currently support configuration
+        // leaf green-action{
+        //   type packet-action;
+        //   default "FORWARD";
+        //   description
+        //     "Action to take for Green color packets";
+        // }
+        // leaf yellow-action{
+        //   type packet-action;
+        //   default "FORWARD";
+        //   description
+        //     "Action to take for Yellow color packets";
+        // }
+        leaf red-action{
+          type packet-action;
+          default "DROP";
+          description
+            "Action to take for RED color packets";
+        }
+      }
+    }
+  }
+}

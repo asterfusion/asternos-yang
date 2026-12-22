@@ -1,0 +1,175 @@
+module asternos-evpn-multihoming {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-evpn-multihoming";
+  prefix evpn-multihoming;
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for EVPN multihoming.";
+
+  revision 2025-08-29 {
+    description
+      "Initial revision.";
+  }
+
+  typedef interface-name {
+    type cmn:link-aggregation-name;
+    description "Interfaces name that can configure EVPN multihoming.";
+  }
+
+  container evpn-multihoming {
+    container global {
+      description
+        "EVPN multihoming global configuration.";
+
+      leaf disable-advertise-svi-mac {
+        description
+          "Disable SVI Mac advertise to bgp.";
+        type boolean;
+        default false;
+      }
+
+      leaf mac-holdtime {
+        description
+          "MAC hold time.";
+        type uint32 {
+          range "0..86400";
+        }
+        default 1080;
+        units "seconds";
+      }
+
+      leaf neigh-holdtime {
+        description
+          "Neighbor entry hold time.";
+        type uint32 {
+          range "0..86400";
+        }
+        default 1080;
+        units "seconds";
+      }
+
+      leaf redirect-off {
+        description
+          "ES bond redirect for fast-failover off.";
+        type boolean;
+        default false;
+      }
+
+      leaf startup-delay {
+        description
+          "Startup delay.";
+        type uint16 {
+          range "0..3600";
+        }
+        default 180;
+        units "seconds";
+      }
+    }
+
+    list unique-ip-svi {
+      key "vlan-name";
+
+      leaf vlan-name {
+        description
+          "Control the unique-ip feature for EVPN.";
+        type cmn:vlan-name;
+      }
+    }
+
+    list ethernet-segment {
+      key "name";
+
+      leaf name{
+        type cmn:link-aggregation-name;
+        description
+          "Interfaces name that can configure EVPN multihoming.";
+      }
+
+      leaf esi {
+        type string {
+          pattern '^([0-9A-Fa-f]{2}:){9}[0-9A-Fa-f]{2}$' {
+            error-message
+              "Malformed ESI";
+          }
+        }
+        description
+          "A 10-byte complete ESINAME.";
+        when "not(../es-id) and not(../es-sys-mac)";
+      }
+
+      leaf es-sys-mac {
+        description
+          "Ethernet segment system MAC.";
+        type yang:mac-address;
+        when "not(../esi)";
+      }
+
+      leaf es-id {
+        description
+          "Local discriminator.";
+        type uint32 {
+          range "1..16777215";
+        }
+        when "not(../esi)";
+      }
+
+      leaf df-pref {
+        description
+          "Preference value used for DF election.";
+        type uint16 {
+          range "1..65535";
+        }
+        reference
+          "RFC 9785 - Preference-Based EVPN Designated Forwarder (DF) Election";
+      }
+
+      leaf uplink {
+        description
+          "Uplink to the VxLAN core.";
+        type boolean;
+      }
+    }
+  }
+
+  rpc show-evpn-es {
+    description
+      "Show es detail status information.";
+    input {
+      choice options {
+        case detail {
+          leaf detail {
+            type empty;
+            description
+              "Display more details.";
+          }
+        }
+
+        case esi {
+          leaf esi {
+            type string;
+            description
+              "Display information of specific ESI.";
+          }
+        }
+      }
+    }
+
+    output {
+      anydata data;
+    }
+  }
+}

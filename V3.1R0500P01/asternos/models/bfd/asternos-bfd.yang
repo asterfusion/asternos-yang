@@ -1,0 +1,358 @@
+module asternos-bfd {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-bfd";
+  prefix bfd;
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for Bidirectional Forwarding Detection";
+
+  revision 2025-04-23 {
+    description
+      "complete the first round of modifications.";
+  }
+
+  typedef interface-name {
+    type union {
+      type cmn:ethernet-port-name;
+      type cmn:link-aggregation-name;
+      type cmn:vlan-name;
+      type cmn:sub-ethernet-port-name;
+      type cmn:sub-link-aggregation-name;
+    }
+    description "Name of the interface";
+  }
+
+  grouping session-base {
+    leaf dest-addr {
+      type inet:ip-address-no-zone;
+      description
+        "BFD remote IP address.";
+    }
+
+    leaf source-addr {
+      type inet:ip-address-no-zone;
+      description
+        "BFD local IP address.";
+    }
+  }
+
+  grouping profile-base {
+    leaf profile-name {
+      type string {
+        length "1..64";
+      }
+      description
+        "BFD profile name";
+    }
+
+    leaf detect-multiplier {
+      type uint16 {
+        range "2..255";
+      }
+      default "3";
+      description
+        "peer detection multiplier";
+    }
+
+    leaf required-receive-interval {
+      type uint16 {
+        range "10..60000";
+      }
+      default "300";
+      description
+        "Minimum desired control packet receive interval";
+    }
+
+    leaf desired-transmit-interval {
+      type uint16 {
+        range "10..60000";
+      }
+      default "300";
+      description
+        "Minimum desired control packet transmit interval";
+    }
+
+    leaf shutdown {
+      type boolean;
+      default "false";
+      description
+        "BFD state of profile or session";
+    }
+  }
+
+  grouping bfd-configuration-base {
+    leaf passive-mode {
+      type boolean;
+      description
+        "Don't attempt to start session establishment.";
+      default "false";
+    }
+
+    leaf required-echo-receive-interval {
+      type union {
+        type uint16 {
+          range "0 | 10..60000";
+        }
+      }
+      default "50";
+      description
+        "Minimum required echo packet receive interval";
+    }
+
+    leaf desired-echo-transmit-interval {
+      type uint16 {
+        range "10..60000";
+      }
+      default "50";
+      description
+        "Minimum desired echo packet transmission interval, this parameter only takes effect when configuring echo mode";
+    }
+  }
+
+  grouping bfd-peer-base {
+    leaf vrf {
+      type vrf:vrf-ref;
+      description
+        "Name of VRF instance.";
+      default "default";
+    }
+
+    choice peer {
+      case single-peer {
+        uses session-base;
+        leaf multihop {
+          type boolean;
+          default "false";
+          description
+            "BFD multihop";
+        }
+        leaf interface{
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:link-aggregation-name;
+            type cmn:vlan-name;
+            type cmn:sub-ethernet-port-name;
+            type cmn:sub-link-aggregation-name;
+          }
+          description
+            "Name of interface.";
+        }
+      }
+    }
+  }
+
+  container bfd {
+    list single-hop-session {
+      key "dest-addr vrf interface";
+      leaf dest-addr {
+        type inet:ip-address-no-zone;
+        description
+          "BFD remote IP address.";
+      }
+
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance. The default VRF is 'default'";
+      }
+
+      leaf interface{
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:vlan-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:sub-link-aggregation-name;
+        }
+        description
+          "Name of interface.";
+      }
+
+      leaf source-addr {
+        type inet:ip-address-no-zone;
+        description
+          "BFD local IP address.";
+      }
+
+      uses profile-base;
+      uses bfd-configuration-base;
+
+      leaf echo-mode {
+        type boolean;
+        description
+          "Use echo packets to detect failures";
+        default "false";
+      }
+    }
+
+    list multi-hop-session {
+      key "dest-addr source-addr vrf";
+      leaf dest-addr {
+        type inet:ip-address-no-zone;
+        description
+          "BFD remote IP address.";
+      }
+
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance. The default VRF is 'default'";
+      }
+
+      leaf source-addr {
+        type inet:ip-address-no-zone;
+        description
+          "BFD local IP address.";
+      }
+
+      uses profile-base;
+
+      leaf minimum-ttl {
+        type uint8 {
+          range "1..254";
+        }
+        default "254";
+        description
+          "Minimum expected TTL on received packets.";
+      }
+
+      leaf passive-mode {
+        type boolean;
+        description
+          "Don't attempt to start session establishment.";
+        default "false";
+      }
+    }
+
+    list profile {
+      key "profile-name";
+      uses profile-base;
+      uses bfd-configuration-base;
+
+      leaf minimum-ttl {
+        type uint8 {
+          range "1..254";
+        }
+        default "254";
+        description
+          "Minimum expected TTL on received packets.";
+      }
+
+      leaf echo-mode {
+        type boolean;
+        description
+          "Use echo packets to detect failures";
+        default "false";
+      }
+    }
+
+    list accelerate-profile {
+      key "name";
+      leaf name {
+        type string {
+          length "1..64";
+        }
+        description
+          "BFD accelerate profile name";
+      }
+
+      leaf detect-multiplier {
+        type uint16 {
+          range "1..15";
+        }
+        default "3";
+        description
+          "peer detection multiplier";
+      }
+
+      leaf required-receive-interval {
+        type uint16 {
+          range "1..1000";
+        }
+        default "300";
+        description
+          "Minimum desired control packet receive interval";
+      }
+
+      leaf desired-transmit-interval {
+        type uint16 {
+          range "1..1000";
+        }
+        default "300";
+        description
+          "Minimum desired control packet transmit interval";
+      }
+
+      leaf shutdown {
+        type boolean;
+        default "false";
+        description
+          "BFD state of profile or session";
+      }
+    }
+  }
+
+  rpc show-bfd-counters {
+    description
+     "show bfd counters information";
+    input {
+      uses bfd-peer-base;
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-bfd-brief {
+    description
+     "show bfd peers information briefly";
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+        default "default";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-bfd-peer {
+    description
+     "show bfd peer information";
+    input {
+      uses bfd-peer-base;
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc clear-bfd-counters {
+    description
+     "Clear bfd peer counters";
+    input {
+      uses bfd-peer-base;
+    }
+  }
+}

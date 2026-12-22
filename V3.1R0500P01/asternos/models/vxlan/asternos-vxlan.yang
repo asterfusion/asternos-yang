@@ -1,0 +1,268 @@
+module asternos-vxlan {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-vxlan";
+  prefix vxlan;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for VXLAN";
+
+  typedef string-all {
+    type string {
+      pattern "^all$";
+    }
+	}
+
+  typedef vlan-or-vrf {
+    type union {
+      type cmn:vlan-id;
+      type vrf:vrf-ref;
+      type string {
+        pattern '.*' {
+          modifier invert-match;
+          error-message "Invalid layer of vxlan";
+        }
+      }
+    }
+  }
+
+  container vxlan {
+    description "Configuration for the VXLAN";
+
+    leaf udp-port {
+      type uint16 {
+        range 1..65535;
+      }
+      default 4789;
+      description
+        "The port used to encapsulate VXLAN packets";
+    }
+
+    leaf centralized-gateway {
+      type boolean;
+      default "false";
+      description
+        "Configure VXLAN mode centralized";
+    }
+
+    list local-vtep {
+      key "id";
+      description
+        "List of Multi-vtep that is supported for VXLAN on some platforms";
+
+      leaf id {
+        type uint32 {
+          range 0..9;
+        }
+        description
+          "ID of local VTEP";
+      }
+
+      leaf ip {
+        type inet:ipv4-address-no-zone;
+        mandatory true;
+        description
+          "Local IP of tunnel";
+      }
+    }
+
+    list remote-vtep {
+      key "vni ip";
+      description
+        "List of static L2 VXLAN tunnel";
+
+      leaf vni {
+        type uint32 {
+          range 1..16777215;
+        }
+        description
+          "VNI of l2 VXLAN tunnel";
+      }
+
+      leaf ip {
+        type inet:ipv4-address-no-zone;
+        description
+          "Remote VTEP IP";
+      }
+
+      leaf router-mac {
+        type yang:mac-address;
+        description
+          "Router-mac of remote VTEP";
+      }
+
+      leaf local-vtep-id {
+        config false;
+        type leafref {
+          path "/vxlan/local-vtep/id";
+        }
+        default 0;
+        description
+          "Leaf that help to config";
+      }
+    }
+
+    list map {
+      key "vni";
+      description
+        "List of VXLAN map";
+
+      leaf vni {
+        type uint32 {
+          range 1..16777215;
+        }
+        description
+        "VNI of VXLAN map";
+      }
+
+      leaf vtep-id {
+        type leafref {
+          path "/vxlan/local-vtep/id";
+        }
+        default 0;
+        description
+          "ID of the VXLAN tunnel";
+      }
+
+      leaf map-type {
+        type enumeration{
+          enum "l2" {
+            description
+              "Layer 2 map";
+          }
+          enum "l3" {
+            description
+              "Layer 3 map";
+         }
+        }
+        mandatory true;
+        description
+          "VXLAN map type choice";
+      }
+
+      leaf vlan-id {
+        when "../map-type = 'l2'";
+        mandatory true;
+        type cmn:vlan-id;
+        description
+          "VLAN id of l2 map";
+      }
+
+      leaf vrf {
+        when "../map-type ='l3'";
+        mandatory true;
+        type vrf:vrf-ref;
+        description
+          "VRF name of l3 map";
+      }
+    }
+  }
+
+  rpc show-vxlan-tunnel {
+    description
+    "Show VXLAN tunnel";
+    output {
+      list tunnel {
+        key "remote-ip vni";
+        description
+          "List of established VXLAN tunnels";
+
+        leaf remote-ip {
+          type inet:ipv4-address-no-zone;
+          description
+            "IP address of remote VTEP";
+        }
+
+        leaf vni {
+          type uint32 {
+            range 1..16777215;
+          }
+          description
+            "VNI of tunnel";
+        }
+
+        leaf vlan-or-vrf {
+          type vlan-or-vrf;
+          description
+            "VLAN or VRF mapped to the VNI";
+        }
+      }
+    }
+  }
+
+  rpc show-vxlan-remotemac {
+    description
+    "Show VXLAN remotemac";
+    input {
+      leaf ip {
+        type inet:ipv4-address-no-zone;
+        description
+          "Display VXLAN remotemac of specific remote ip or remotemac of all";
+      }
+    }
+
+    output {
+      list fdb {
+        key "vlan-id mac";
+        description
+          "List of fdb entry learned from VXLAN tunnel";
+
+        leaf vlan-id {
+          type cmn:vlan-id;
+          description
+            "VLAN ID";
+        }
+
+        leaf mac {
+          type yang:mac-address;
+          description
+            "MAC address";
+        }
+
+        leaf vni {
+          type uint32 {
+            range 1..16777215;
+          }
+          description
+            "VNI of the VXLAN tunnel";
+        }
+
+        leaf-list remote-ip {
+          type inet:ipv4-address-no-zone;
+          description
+            "IP address of remote VTEP";
+        }
+
+        leaf type {
+          type enumeration {
+            enum static;
+            enum dynamic;
+          }
+          description "Type of fdb";
+        }
+      }
+    }
+  }
+}
+

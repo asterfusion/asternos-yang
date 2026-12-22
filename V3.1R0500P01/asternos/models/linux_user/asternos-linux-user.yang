@@ -1,0 +1,183 @@
+module asternos-linux-user {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-linux-user";
+  prefix linux-user;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for linux user.";
+
+  revision 2025-01-23 {
+      description
+        "Initial revision.";
+  }
+
+  container linux-user-policy {
+    description
+    "Linux user policy.";
+
+    leaf enabled {
+      type boolean;
+      default false;
+      description "Linux user policy state, default is false.";
+    }
+
+    leaf retry-count {
+      type uint8 {
+        range "2..99";
+      }
+      default 3;
+      description "Maximum number of password attempts, default is 3";
+    }
+
+    leaf lock-time {
+      type uint32{
+        range "60..99999";
+      }
+      default 300;
+      units "second";
+      description "The lockout time after the maximum number of incorrect passwords is reached, default is 300s";
+    }
+
+    leaf session-hold-time {
+      type uint32{
+        range "0|60..99999";
+      }
+      default 600;
+      units "second";
+      description "How long the terminal stays connected, default is 600s";
+    }
+  }
+
+  container linux-user {
+    description
+    "Linux user.";
+
+    list user {
+      key "name";
+      description "The list of user in linux.";
+
+      leaf name {
+        type string{
+          pattern "[a-zA-Z][a-zA-Z0-9_]{0,31}";
+        }
+        description "Linux user name.";
+      }
+
+      leaf password {
+        type string;
+        description "Linux user's password.";
+      }
+
+      leaf cipher-password {
+        type string;
+        description "Linux user's cipher password.";
+      }
+
+      leaf privilege-level {
+        type enumeration{
+          enum none {
+            description "No permissions.";
+          }
+          enum show {
+            description "Permission to execute the show command.";
+          }
+          enum config {
+            description "Permission to execute the config command.";
+          }
+          enum sys_admin {
+            description "Have administrator privileges.";
+          }
+        }
+        default "none";
+        description "Linux user privilege level.";
+      }
+    }
+  }
+
+  container linux-password-policy {
+    description "Linux user password policy.";
+
+    leaf include-digit {
+      type boolean;
+      config false;
+      default true;
+      description "Password should contain numbers.";
+    }
+
+    leaf include-lowercase {
+      type boolean;
+      config false;
+      default true;
+      description "Password should contain lowercase letters.";
+    }
+
+    leaf include-uppercase {
+      type boolean;
+      config false;
+      default true;
+      description "Password should contain uppercase letters.";
+    }
+
+    leaf include-special {
+      type boolean;
+      config false;
+      default true;
+      description "Password should contain special letters.";
+    }
+
+    leaf expiration-time {
+      type uint16{
+        range "30..365";
+      }
+      default 180;
+      units "day";
+      description "Password expiration days.";
+    }
+
+    leaf expiration-warning-time {
+      type uint8{
+        range "1..30";
+      }
+      config false;
+      units "day";
+      default 15;
+      description "Prompt password expiration n days in advance.";
+    }
+
+    leaf history-password-count {
+      type uint8{
+        range "1..100";
+      }
+      config false;
+      default 10;
+      description "Num of old password that the system will recorded.";
+    }
+
+    leaf min-length {
+      type uint8{
+        range "6..32";
+      }
+      default 8;
+      description "Minimum password length.";
+    }
+
+    leaf vague-hint {
+      type boolean;
+      config false;
+      default true;
+      description "No prompt is given for username error or password error.";
+    }
+
+    leaf enabled {
+      type boolean;
+      default "false";
+      description "State of the feature.";
+    }
+  }
+}

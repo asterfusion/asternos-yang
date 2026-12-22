@@ -1,0 +1,295 @@
+module asternos-vlan {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-vlan";
+  prefix vlan;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  // import ietf-yang-types {
+  //       prefix yang;
+  //   }
+
+  import asternos-interfaces {
+    prefix if;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for Virtual LAN";
+
+  revision 2024-02-27 {
+    description
+      "Initial revision.";
+  }
+
+  typedef vlan-bum-action {
+    type enumeration {
+      enum flood;
+      enum drop;
+    }
+  }
+
+  typedef vlan-mode-type
+  {
+    type enumeration {
+      enum "access";
+      enum "trunk";
+    }
+  }
+
+  typedef vlan-range {
+    type string {
+      // range specified as [lower]-[upper] or ranges [lower1]-[upper1],[lower2]-[upper2]
+      pattern '^([1-9]\d{0,2}|[123]\d{3}|40[0-8]\d|409[0-4])'
+            + '(-([1-9][0-9]{0,2}|[123][0-9]{3}|40[0-8][0-9]|409[0-4]))?'
+            + '(,([1-9]\d{0,2}|[123]\d{3}|40[0-8]\d|409[0-4])'
+            + '(-([1-9][0-9]{0,2}|[123][0-9]{3}|40[0-8][0-9]|409[0-4]))?)*$' {
+          error-message "Illegal parameter";
+      }
+    }
+    description
+      "Type definition representing a range of single-tagged
+      VLANs. A range is specified as x-y where x and y are
+      valid VLAN IDs (1 <= vlan-id <= 4094). The range is
+      assumed to be inclusive, such that any VLAN-ID matching
+      x <= VLAN-ID <= y falls within the range.
+      If there is more than one range, use the expression x1-y1,x2-y2";
+  }
+
+  container vlans {
+    list vlan {
+      key "vlanid";
+
+      leaf vlanid {
+        type cmn:vlan-id;
+        description
+          "VLAN identity";
+      }
+
+      leaf name {
+        config false;
+        type cmn:vlan-name;
+      }
+
+      // leaf mtu {
+      //   type cmn:mtu-type;
+      // }
+
+      // leaf mac {
+      //   type yang:mac-address;
+      // }
+
+      leaf mac-limit {
+        // if-feature cmn:platform-marvell;
+        type uint32 {
+          range "1..131072";
+        }
+        description
+          "Limit the number of dynamic MAC addresses to be learned: when the mac number
+          reaches the threshold, dynamic MAC addresses are no longer learned";
+      }
+
+      leaf mac-learning {
+        type boolean;
+        default true;
+        description
+          "Set mac-learning mode for vlan, if disable, vlan will not learn mac";
+      }
+
+      leaf description {
+        type string {
+          length "0..255";
+        }
+        description
+          "Set textual description of the vlan";
+      }
+
+      leaf unknown-unicast-action {
+        type vlan-bum-action;
+        description
+          "Set the unknown unicast packets forwarding action";
+      }
+
+      leaf unknown-multicast-action {
+        type vlan-bum-action;
+        description
+          "Set the unknown multicast packets forwarding action";
+      }
+
+      leaf broadcast-action {
+        type vlan-bum-action;
+        description
+          "Set the broadcast packets forwarding action";
+      }
+    }
+  }
+  grouping vlan-switched-config {
+    container vlan-config {
+      description
+        "VLAN related configuration that is part of the physical
+        Ethernet interface.";
+      list vlan {
+        key vlan-id;
+        leaf vlan-id {
+          type cmn:vlan-id;
+          description
+            "VLAN identity";
+        }
+        leaf tagging-mode {
+          type enumeration {
+            enum "tagged";
+            enum "untagged";
+          }
+          default "tagged";
+          description
+            "Specifies the type of interface as a vlan member";
+        }
+      }
+    }
+  }
+
+  augment "/if:interfaces/if:interface" {
+    description
+      "Adds addtional vlan specific configuration to
+      interfaces model";
+
+    uses vlan-switched-config {
+      when "if:name[starts-with(text(), 'Lag')] or if:name[starts-with(text(), 'Ethernet')]" {
+        description
+          "Additional interface configuration parameters when
+          the interface type is link-aggregation or Ethernet";
+      }
+    }
+  }
+
+  rpc batch-create-vlan {
+    input {
+      leaf vlan-ranges {
+        type vlan-range;
+        description "Ranges of VLAN IDs, e.g. 100-200,300-400";
+      }
+    }
+  }
+
+  rpc batch-delete-vlan {
+    input {
+      leaf vlan-ranges {
+        type vlan-range;
+        description "Ranges of VLAN IDs, e.g. 100-200,300-400";
+      }
+    }
+    output {
+      leaf result {
+        type string;
+        description "The result of batch delete vlan operation";
+      }
+    }
+  }
+
+  rpc batch-create-vlan-member {
+    input {
+      leaf interface-name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description
+          "The name of the interface.";
+      }
+      leaf vlan-ranges {
+        type vlan-range;
+        description "Ranges of VLAN IDs, e.g. 100-200,300-400";
+      }
+    }
+  }
+  rpc batch-delete-vlan-member {
+    input {
+      leaf interface-name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description
+          "The name of the interface.";
+      }
+      leaf vlan-ranges {
+        type vlan-range;
+        description "Ranges of VLAN IDs, e.g. 100-200,300-400";
+      }
+    }
+  }
+  rpc show-vlan-summary {
+    input {
+      leaf vlan-id {
+        type cmn:vlan-id;
+        description "The specified VLAN ID to show";
+      }
+    }
+    output {
+      list vlan {
+        key "vlan-id";
+        leaf vlan-id {
+          type cmn:vlan-id;
+        }
+        leaf-list ip-address {
+          type string;
+        }
+        list member {
+          key "port";
+          leaf port {
+            type string;
+          }
+          leaf tagging-mode {
+            type string;
+          }
+        }
+        leaf proxy-arp {
+          type string;
+        }
+        leaf description {
+          type string;
+        }
+        leaf-list dhcp-helper-address {
+          type string;
+        }
+      }
+    }
+  }
+  rpc show-vlan {
+    input {
+      leaf vlan-id {
+        type union {
+          type cmn:vlan-id;
+          type string {
+            pattern "all";
+          }
+        }
+        mandatory true;
+        description "The VLAN ID to show";
+      }
+    }
+    output {
+      leaf result {
+        type string;
+        description "A table that shows information of the specified vlan";
+      }
+    }
+  }
+  rpc clear-counters-vlan {
+    description
+      "RPC for clearing vlan counters";
+    output {
+      leaf data {
+        type string;
+        description "the result of clear counters vlan.";
+      }
+    }
+  }
+}

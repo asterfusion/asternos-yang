@@ -1,0 +1,26 @@
+module asternos-system-status {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-system-status";
+  prefix sys-status;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for the system status";
+
+  revision 2026-04-28 {
+    description
+      "Initial revision.";
+  }
+
+  container system-status {
+    leaf status-ok {
+      description "An indicative flag indicating system status, e.g. whether it's safe now to operate configurations.";
+      type boolean;
+    }
+  }
+}

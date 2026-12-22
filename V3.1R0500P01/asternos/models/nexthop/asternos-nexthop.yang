@@ -1,0 +1,273 @@
+module asternos-nexthop {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-nexthop";
+  prefix nexthop;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for static routes nexthops";
+  revision 2024-03-19 {
+    description
+      "Initial revision.";
+  }
+
+
+  /*
+   * Blockhole nexthop type.
+   */
+  typedef blackhole-type {
+    type enumeration {
+      enum "unspec" {
+        description
+          "Generic unreachable.";
+      }
+      enum "null" {
+        description
+          "Null type.";
+      }
+      enum "reject" {
+        description
+          "ICMP unreachable.";
+      }
+      enum "prohibited" {
+        description
+          "ICMP admin-prohibited.";
+      }
+    }
+    default "null";
+    description
+      "Nexthop blackhole types.";
+  }
+
+  grouping nexthop-bfd-attributes {
+    leaf enable {
+      type boolean;
+      default false;
+      description
+        "Nexthop open bfd";
+    }
+
+    leaf multihop {
+      type boolean;
+      when "../enable = 'true'";
+      default false;
+      description
+        "Open bfd multihop mode";
+    }
+
+    leaf local-address {
+      type inet:ip-address-no-zone;
+      when "../enable = 'true' and ../multihop = 'true'";
+      description
+        "The bfd local-address.";
+    }
+  }
+
+  /*
+   * Common nexthop attributes grouping.
+   */
+  grouping ifindex-nexthop-attributes {
+    leaf interface {
+      type union {
+        type cmn:ethernet-port-name;
+        type cmn:sub-ethernet-port-name;
+        type cmn:link-aggregation-name;
+        type cmn:sub-link-aggregation-name;
+        type cmn:vlan-name;
+        type cmn:vsi-interface-name;
+      }
+      description
+        "The nexthop egress interface.";
+    }
+    leaf nh-vrf {
+      type vrf:vrf-ref;
+      description
+        "The nexthop vrf name, if different from the route.";
+    }
+  }
+
+  grouping ip-nexthop-attributes {
+    leaf nh-vrf {
+      type vrf:vrf-ref;
+      description
+        "The nexthop vrf name, if different from the route.";
+    }
+    leaf gateway {
+      type inet:ip-address-no-zone;
+      description
+        "The nexthop gateway address.";
+    }
+  }
+
+  grouping ip-ifindex-nexthop-attributes {
+    leaf gateway {
+      type inet:ip-address-no-zone;
+      description
+        "The nexthop gateway address.";
+    }
+    leaf nh-vrf {
+      type vrf:vrf-ref;
+      description
+        "The nexthop vrf name, if different from the route.";
+    }
+    leaf interface {
+      type union {
+        type cmn:ethernet-port-name;
+        type cmn:sub-ethernet-port-name;
+        type cmn:link-aggregation-name;
+        type cmn:sub-link-aggregation-name;
+        type cmn:vlan-name;
+        type cmn:vsi-interface-name;
+      }
+      description
+        "The nexthop egress interface.";
+    }
+    leaf onlink {
+      type boolean;
+      default "false";
+      description
+        "Treat the nexthop as directly attached to the interface.";
+    }
+  }
+
+  grouping blackhole-nexthop-attributes {
+    leaf bh-type {
+      type blackhole-type;
+      mandatory true;
+      description
+        "A blackhole sub-type, if the nexthop is a blackhole type.";
+    }
+  }
+
+  grouping common-nexthop-attributes {
+    leaf distance {
+      type uint8 {
+        range "1..255";
+      }
+      default 1;
+      description
+        "Admin distance associated with this route.";
+    }
+    leaf tag {
+      type uint32 {
+        range 1..4294967295;
+      }
+      description
+        "Route tag";
+    }
+    leaf description {
+      type cmn:description-type;
+      description
+        "A textual description of the nexthop.
+        Spaces are not permitted in the description.";
+    }
+  }
+
+  grouping operational-nexthop-attributes {
+    container bfd {
+      description
+        "FRR nexthop bfd object.";
+      uses nexthop-bfd-attributes;
+    }
+
+    leaf track {
+      type uint32 {
+        range 1..4294967295;
+      }
+      description
+        "Route track";
+    }
+  }
+
+  grouping nexthop-grouping {
+    choice nexthop {
+      mandatory true;
+      case blackhole {
+        container blackhole-nexthop {
+          uses blackhole-nexthop-attributes;
+          uses common-nexthop-attributes;
+          description
+            "For blackhole type nexthops, there is only one configurable.";
+        }
+      }
+      case non-blackhole {
+        list ifindex-nexthops {
+          key "nh-vrf interface";
+          description
+            "A list of nexthop objects.";
+          uses ifindex-nexthop-attributes;
+          uses common-nexthop-attributes;
+        }
+        list ip-nexthops {
+          key "nh-vrf gateway";
+          description
+            "A list of nexthop objects of type ip4 or ip6.";
+          uses ip-nexthop-attributes;
+          uses common-nexthop-attributes;
+          uses operational-nexthop-attributes;
+        }
+        list ip-ifindex-nexthops {
+          key "nh-vrf gateway interface";
+          description
+            "A list of nexthop objects of type ip4-ifindex or ip6-ifindex.";
+          uses ip-ifindex-nexthop-attributes;
+          uses common-nexthop-attributes;
+          uses operational-nexthop-attributes;
+        }
+      }
+    }
+  }
+
+  /*
+   * Single nexthop grouping.
+   */
+  grouping nexthop {
+    container nexthops {
+      description
+        "nexthop object.";
+      uses nexthop-grouping;
+    }
+  }
+
+
+  /*
+   * Container for nexthop group.
+   */
+  grouping nexthop-group-grouping {
+    list nexthop-groups {
+      key "name";
+      description
+        "List of nexthop groups, each contains group of nexthops";
+      leaf name {
+        type string;
+        description
+          "The nexthop-group name.";
+      }
+
+      uses nexthop;
+    }
+  }
+
+  container nexthop-group {
+    description
+      "A nexthop-group, represented as a list of nexthop objects.";
+    uses nexthop-group-grouping;
+  }
+}

@@ -1,0 +1,54 @@
+module asternos-syslog {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-syslog";
+  prefix syslog;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for System Log";
+
+  container syslog {
+    description "Configuration for the syslog service.";
+    list remote-server{
+      key "ip";
+      leaf ip {
+        type inet:ip-address-no-zone;
+        description
+          "Remote syslog server ip";
+      }
+
+      leaf port {
+        type uint16 {
+          range "1..65535";
+        }
+        default "514";
+        description
+          "Remote syslog server port,default: 514";
+      }
+    }
+
+    leaf source-interface {
+      type union {
+        type cmn:ethernet-port-name;
+        type cmn:sub-ethernet-port-name;
+        type cmn:loopback-interface-name;
+        type cmn:mgmt-interface-name;
+      }
+      description
+        "Syslog server source-interface";
+    }
+  }
+}

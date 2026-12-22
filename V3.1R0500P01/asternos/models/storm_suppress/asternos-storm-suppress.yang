@@ -1,0 +1,91 @@
+module asternos-storm-suppress {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/yang/asternos-storm-suppress";
+  prefix storm-suppress;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "This module defines the YANG model for storm suppression configuration.";
+
+  revision 2024-11-25 {
+    description
+      "Initial revision.";
+  }
+
+  identity bum-pkt-type {
+    description
+      "This identity defines the type of cast.";
+  }
+
+  identity unknown-unicast {
+    base bum-pkt-type;
+    description
+      "This identity defines the unknown unicast cast type.";
+  }
+  
+  identity broadcast {
+    base bum-pkt-type;
+    description
+      "This identity defines the broadcast cast type.";
+  }
+
+  identity unknown-multicast {
+    base bum-pkt-type;
+    description
+      "This identity defines the multicast cast type.";
+  }
+
+  container storm-suppress-policies {
+    description
+      "This container defines the storm suppression configuration.";
+
+    list storm-suppress-policy {
+      key "name pkt-type";
+      description
+        "This list defines the storm suppression configuration for each storm port.";
+
+      leaf name {
+        type cmn:ethernet-port-name;
+        description
+          "This leaf defines the name of the storm port.";
+      }
+
+      leaf pkt-type {
+        type identityref {
+          base bum-pkt-type;
+        }
+        description
+          "This leaf defines the type of cast for the storm port.";
+      }
+
+      leaf meter-type {
+        type cmn:meter-type;
+        mandatory true;
+        description
+          "This leaf defines the meter type for the storm port.";
+      }
+
+      leaf limit-rate {
+        type uint64;
+        mandatory true;
+        description
+          "This leaf defines the limit value for the storm port.";
+      }
+
+      leaf cbs {
+        type uint64;
+        description
+          "Committed burst size bytes/packets based on";
+      }
+    }
+  }
+}

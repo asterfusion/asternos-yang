@@ -1,0 +1,194 @@
+module asternos-prefix-list {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-prefix-list";
+  prefix prefix-list;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for prefix-list.";
+
+  revision 2024-09-25 {
+    description
+      "prefix-list Initial revision.";
+  }
+
+  /*
+   * Types.
+   */
+  typedef prefix-list-name {
+    description "Prefix list name formatting";
+    type string {
+      length 1..128;
+    }
+  }
+
+  typedef prefix-list-sequence {
+    description "Prefix list sequence number";
+    type uint32 {
+      range "1..4294967295";
+    }
+  }
+
+  typedef prefix-list-action {
+    description "Prefix list return action on match";
+    type enumeration {
+      enum deny {
+        description "Deny an entry";
+      }
+      enum permit {
+        description "Accept an entry";
+      }
+    }
+  }
+
+  /*
+   * Configuration data.
+   */
+  container prefix-lists {
+    list prefix-list {
+      description "Prefix list instance";
+
+      key "name";
+
+      leaf name {
+        description "Prefix list name";
+        type prefix-list-name;
+      }
+
+      leaf type {
+        description "Prefix list type";
+        type enumeration {
+          enum IPv4 {
+            description "Internet Protocol address version 4";
+          }
+          enum IPv6 {
+            description "Internet Protocol address version 6";
+          }
+        }
+        mandatory true;
+      }
+
+      leaf description {
+        description "Prefix list user description";
+        type string;
+      }
+
+      container entries {
+        list entry {
+          description "Prefix list entry";
+
+          key "sequence-id";
+
+          leaf sequence-id {
+            description "Prefix list sequence value";
+            type prefix-list-sequence;
+          }
+
+          leaf action {
+            description "Prefix list action on match";
+            type prefix-list-action;
+            mandatory true;
+          }
+
+          choice value {
+            description "Prefix list value to match";
+
+            case ipv4-prefix {
+              when "../../type = 'ipv4'";
+              leaf ipv4-prefix {
+                description "Configure IPv4 prefix to match";
+                type inet:ipv4-prefix;
+                mandatory true;
+              }
+
+              leaf min-ipv4-prefix-length {
+                description
+                  "Specifies if matching prefixes with length greater than
+                  or equal to value";
+                type uint8 {
+                  range "0..32";
+                }
+              }
+
+              leaf max-ipv4-prefix-length {
+                description
+                  "Specifies if matching prefixes with length lesser than
+                  or equal to value";
+                type uint8 {
+                  range "0..32";
+                }
+              }
+            }
+            case ipv6-prefix {
+              when "../../type = 'ipv6'";
+              leaf ipv6-prefix {
+                description "Configure IPv6 prefix to match";
+                type inet:ipv6-prefix;
+                mandatory true;
+              }
+
+              leaf min-ipv6-prefix-length {
+                description
+                  "Specifies if matching prefixes with length greater than
+                  or equal to value";
+                type uint8 {
+                  range "0..128";
+                }
+              }
+
+              leaf max-ipv6-prefix-length {
+                description
+                  "Specifies if matching prefixes with length lesser than
+                  or equal to value";
+                type uint8 {
+                  range "0..128";
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  rpc show-ip-prefix-list-summary-json {
+    input {
+      leaf name {
+        type string;
+        description "Name of a prefix list.";
+      }
+      leaf sequence-id {
+        description "Prefix list sequence value";
+        type prefix-list-sequence;
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ipv6-prefix-list-summary-json {
+    input {
+      leaf name {
+        type string;
+        description "Name of a prefix list.";
+      }
+      leaf sequence-id {
+        description "Prefix list sequence value";
+        type prefix-list-sequence;
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+}

@@ -1,0 +1,209 @@
+module asternos-fdb {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-fdb";
+  prefix fdb;
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  import ietf-inet-types {
+      prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for Forwarding Data Base";
+
+  revision 2024-10-31 {
+    description
+      "Initial revision.";
+  }
+
+  grouping fdb-base {
+    leaf mac-address {
+      type yang:mac-address;
+      description
+        "MAC address for the fdb entry";
+    }
+
+    leaf vlan-id {
+      type cmn:vlan-id;
+      description
+        "VLAN ID for the fdb entry";
+    }
+
+    leaf type {
+      type enumeration {
+        enum static;
+        enum dynamic;
+      }
+      description "The type of fdb";
+    }
+  }
+
+  container fdb {
+    list fdb-entry {
+      key "vlan-id mac-address";
+      uses fdb-base {
+        refine "type" {
+          config false;
+          default "static";
+        }
+      }
+
+      choice outer-if-type {
+        description "Mutually exclusive configuration options for FDB entry.";
+        mandatory true;
+        case port {
+          leaf port {
+            type union {
+              type cmn:ethernet-port-name;
+              type cmn:link-aggregation-name;
+            }
+            description "The name of the port";
+          }
+        }
+
+        case blackhole {
+          leaf blackhole {
+            type boolean;
+            description "Configure blackhole mac address";
+          }
+        }
+
+        case vxlan-tunnel {
+          description "VXLAN configuration options.";
+          leaf vni {
+            type uint32 {
+              range "1..16777215";
+            }
+            description "VXLAN Network Identifier";
+          }
+          leaf peer {
+            type inet:ipv4-address-no-zone;
+            description "Peer VTEP IP";
+          }
+        }
+      }
+    }
+
+    leaf aging-time {
+      type union {
+        type uint16 {
+          range "30..7200";
+        }
+        type string {
+          pattern "^never$";
+        }
+      }
+      default "1800";
+      description
+        "Mac aging time, default is 1800 seconds";
+    }
+  }
+
+  rpc show-mac-address {
+    input {
+      leaf interface-name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type enumeration {
+            enum all;
+          }
+        }
+      }
+    }
+    output {
+      list mac-address-info {
+        uses fdb-base;
+        description "A table that show information of mac address";
+        leaf port {
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:link-aggregation-name;
+            type enumeration {
+              enum blackhole;
+            }
+          }
+          description "The name of the port";
+        }
+
+        leaf index {
+          type uint32;
+        }
+      }
+
+      leaf aging-time {
+        type union {
+          type uint16 {
+            range "30..7200";
+          }
+          type string {
+            pattern "^never$";
+          }
+        }
+        default "1800";
+        description
+          "Mac aging time, default is 1800 seconds";
+      }
+    }
+  }
+  rpc clear-mac-address {
+    description "Clear MAC address table entries based on specified criteria.";
+    input {
+      leaf interface-name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description "Name of the Ethernet or link-aggregation interface.";
+      }
+
+      leaf vlan-id {
+        type cmn:vlan-id;
+      }
+    }
+  }
+
+  rpc show-mac-limit {
+    output {
+      list port-mac-limit {
+        description "A table that show information of mac limit";
+        leaf port {
+          type cmn:ethernet-port-name;
+          description "The name of the port";
+        }
+        leaf mac-limit {
+          // if-feature cmn:platform-marvell;
+          type uint32 {
+            range 1..131072;
+          }
+        }
+      }
+      list vlanid-mac-limit {
+        description "A table that show information of mac limit";
+        leaf vlanid {
+          type cmn:vlan-id;
+          description "The name of the vlan";
+        }
+        leaf mac-limit {
+          // if-feature cmn:platform-marvell;
+          type uint32 {
+            range 1..131072;
+          }
+        }
+      }
+    }
+  }
+}

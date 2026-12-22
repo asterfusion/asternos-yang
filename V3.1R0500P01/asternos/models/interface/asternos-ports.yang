@@ -1,0 +1,127 @@
+module asternos-ports {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-ports";
+  prefix port;
+
+  import asternos-interfaces {
+    prefix if;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for ports.";
+
+  revision 2024-04-29 {
+    description
+      "DataCenter Port Initial revision.";
+  }
+
+  grouping ethernet-interface-config {
+    container ethernet-config {
+      leaf auto-negotiate {
+        description
+          "Set interface speed auto negotiation.";
+        type boolean;
+        default false;
+      }
+
+      leaf port-speed {
+        type identityref {
+          base if:PORT_SPEED;
+        }
+        description
+          "When auto-negotiate is TRUE, this optionally sets the
+          port-speed mode that will be advertised to the peer for
+          negotiation.  If unspecified, it is expected that the
+          interface will select the highest speed available based on
+          negotiation.  When auto-negotiate is set to FALSE, sets the
+          link speed to a fixed value -- supported values are defined
+          by PORT_SPEED identities";
+      }
+
+      leaf fec {
+        type enumeration {
+          enum "rs";
+          enum "fc";
+          enum "none";
+        }
+        default "rs";
+        description
+          "Set interface fec.";
+      }
+
+      leaf startup-delay {
+        type uint16 {
+          range 1..65535;
+        }
+        default 150;
+        units "seconds";
+        description
+          "Set interface startup delay in seconds.";
+      }
+
+      leaf-list advertised-speeds {
+        type union {
+          type string {
+            pattern "all";
+          }
+          type identityref {
+            base if:PORT_SPEED;
+          }
+        }
+        description
+          "Set interface advertised speed list,
+          value can be choosed from 'all' or advertised-speed list{10000,25000,40000,100000}";
+      }
+
+      leaf-list lanes {
+        config false;
+        type uint16;
+        description
+          "lanes of Ethernet.eg: lanes of Ethernet1 is 1";
+      }
+
+      leaf index{
+        config false;
+        type uint16;
+        description
+          "index of Ethernet, eg: index of Ethernet1 is 1";
+      }
+
+      leaf alias{
+        config false;
+        type string;
+        description
+          "alias of Ethernet. eg: alias of Ethernet1 is Y2";
+      }
+
+      leaf mac-limit {
+        type uint32 {
+          range 1..131072;
+        }
+        description
+          "Set interface dynamic MAC quantity limit.";
+      }
+    }
+  }
+
+  // augment statements
+  augment "/if:interfaces/if:interface" {
+    description
+      "Adds addtional Ethernet-specific configuration to
+      interfaces model";
+
+    uses ethernet-interface-config {
+      when "if:name[starts-with(text(), 'Ethernet')]" {
+        description
+          "Additional interface configuration parameters when
+          the interface type is Ethernet";
+      }
+    }
+  }
+}

@@ -1,0 +1,232 @@
+module asternos-transceiver {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-transceiver";
+  prefix transceiver;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import asternos-interfaces {
+    prefix if;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for Transceiver Information.";
+
+  revision 2024-07-12 {
+      description
+        "Initial revision.";
+  }
+
+  grouping transceiver {
+    container transceiver {
+      leaf lpmode {
+        type boolean;
+        default false;
+        description
+          "low-power mode for interface SFP transceiver module.";
+      }
+    }
+  }
+
+  rpc sfp-reset {
+    input {
+      leaf interface {
+        mandatory true;
+        type cmn:ethernet-port-name;
+      }
+    }
+    description
+      "Reset interface SFP transceiver module.";
+  }
+
+  augment "/if:interfaces/if:interface" {
+    description
+      "Adds addtional SFP transceiver configuration to
+      interfaces model";
+
+    uses transceiver {
+      when "if:name[starts-with(text(), 'Ethernet')]" {
+        description
+          "Additional interface configuration parameters when
+          the interface type is Ethernet";
+      }
+    }
+  }
+
+  grouping show-interface-transceiver-common-input {
+    leaf interface {
+      type cmn:ethernet-port-name;
+    }
+  }
+
+  grouping show-interface-transceiver-eeprom-value-list {
+    list item {
+      key "name";
+      leaf name {
+        type string;
+      }
+      leaf value {
+        type string;
+      }
+    }
+  }
+
+  grouping show-interface-transceiver-detail-group-list {
+    list group {
+      key "name";
+      leaf name {
+        type string;
+      }
+      uses show-interface-transceiver-eeprom-value-list;
+    }
+  }
+
+  grouping show-interface-transceiver-eeprom-output {
+    list eeprom {
+      key "interface";
+      leaf interface {
+        type string;
+      }
+      leaf status {
+        type string;
+      }
+      leaf detected {
+        type boolean;
+        description
+          "True if the module is detected according to the
+          CLI status line.";
+      }
+      list attribute {
+        key "name";
+        leaf name {
+          type string;
+        }
+        leaf value {
+          type string;
+        }
+      }
+      list section {
+        key "name";
+        leaf name {
+          type string;
+        }
+        uses show-interface-transceiver-eeprom-value-list;
+      }
+      container monitor-data {
+        description
+          "DOM monitor values grouped by the CLI section name,
+          for example MonitorData, ChannelMonitorValues or
+          ModuleMonitorValues.";
+        uses show-interface-transceiver-detail-group-list;
+      }
+      container threshold-data {
+        description
+          "DOM threshold values grouped by the CLI section name,
+          for example ThresholdData, ChannelThresholdValues or
+          ModuleThresholdValues.";
+        uses show-interface-transceiver-detail-group-list;
+      }
+    }
+    leaf raw-result {
+      type string;
+      description
+        "Original CLI output for compatibility and rendering.";
+    }
+  }
+
+  rpc show-interface-transceiver-error-status {
+    input {
+      uses show-interface-transceiver-common-input;
+    }
+    output {
+      list entry {
+        key "interface";
+        leaf interface {
+          type string;
+        }
+        leaf error-status {
+          type string;
+        }
+      }
+      leaf raw-result {
+        type string;
+        description
+          "Original CLI output for compatibility and rendering.";
+      }
+    }
+    description
+      "Show error status information of SFP transceiver.";
+  }
+
+  rpc show-interface-transceiver-lpmode {
+    input {
+      uses show-interface-transceiver-common-input;
+    }
+    output {
+      list entry {
+        key "interface";
+        leaf interface {
+          type string;
+        }
+        leaf low-power-mode {
+          type string;
+        }
+      }
+      leaf raw-result {
+        type string;
+        description
+          "Original CLI output for compatibility and rendering.";
+      }
+    }
+    description
+      "Show low-power mode information of SFP transceiver.";
+  }
+
+  rpc show-interface-transceiver-presence {
+    input {
+      uses show-interface-transceiver-common-input;
+    }
+    output {
+      list entry {
+        key "interface";
+        leaf interface {
+          type string;
+        }
+        leaf presence {
+          type string;
+        }
+      }
+      leaf raw-result {
+        type string;
+        description
+          "Original CLI output for compatibility and rendering.";
+      }
+    }
+    description
+      "Show presence information of SFP transceiver.";
+  }
+
+  rpc show-interface-transceiver-eeprom {
+    input {
+      uses show-interface-transceiver-common-input;
+      leaf detail {
+        type boolean;
+        description
+          "Digital Optical Monitoring (DOM) data.";
+      }
+    }
+    output {
+      uses show-interface-transceiver-eeprom-output;
+    }
+    description
+      "Show Electrically Erasable Programmable ROM(EEPROM) information of SFP transceiver.";
+  }
+}

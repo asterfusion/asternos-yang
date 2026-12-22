@@ -1,0 +1,902 @@
+module asternos-easy-roce {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/yang/asternos-easy-roce";
+  prefix easy-roce;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import asternos-qos {
+    prefix qos;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "This module defines the YANG model for Easy RoCE configuration.";
+
+  revision 2025-02-24 {
+    description
+      "Initial revision.";
+  }
+
+	typedef incast-level-type {
+    description
+      "Incast level contains three levels to describe the grade of data converge situation";
+
+		type enumeration {
+      enum low {
+        description
+          "Low incast level.";
+      }
+      enum medium {
+        description
+          "Medium incast level.";
+      }
+      enum high {
+        description
+          "High incast level.";
+      }
+		}
+	}
+
+  typedef ethernet-port-range {
+    description
+      "
+      Port range means ports in batches, e.g:
+      Ethernet0-Ethernet64,Ethernet128
+      Ethernet0-Ethernet64,Ethernet62-Ethernet72
+      Ethernet5:1,Ethernet6:2-Ethernet9:4
+      ";
+
+    type string {
+      pattern '^([E][a-zA-Z0-9\-_.:]*|[0][a-zA-Z0-9\-_.:]*)([,]([E][a-zA-Z0-9\-_.:]*|[0][a-zA-Z0-9\-_.:]*))*$';
+    }
+  }
+
+  typedef ethernet-port-all {
+    description
+      "Port all means all the port on the platform, the specific value is 'all'.";
+    
+    type string {
+      pattern "^all$";
+    }
+  }
+
+  typedef roce-profile-name {
+    description
+      "RoCE profile name; The name normally likes 'roce_xxx'.";
+
+    type string {
+      length "1..60";
+      pattern '[a-zA-Z_][a-zA-Z0-9\-_.]*' {
+        error-message "Invalid profile name: {value}";
+      }
+    }
+
+  }
+
+  typedef port-queue-id {
+    description
+      "Traffic queues of ethernet port; from 0 to 7, which corresponds to the internal service level.";
+  
+    type uint8 {
+      range "0..7";
+    }
+  }
+
+  identity traffic-model-type {
+    description
+      "Traffic model base type.";
+  }
+
+  identity throughput {
+    description
+      "Throughput model for traffic.";
+    
+    base traffic-model-type;
+  }
+
+  identity latency {
+    description
+      "Latency model for traffic.";
+    
+    base traffic-model-type;
+  }
+
+  identity balance {
+    description
+      "Balance model for traffic.";
+    
+    base traffic-model-type;
+  }
+
+  identity CABLE_LENGTH {
+    description
+      "Cable length base type.";
+  }
+
+  identity CABLE_5m {
+    base CABLE_LENGTH;
+    description
+      "Five meters cable.";
+  }
+
+  identity CABLE_40m {
+    base CABLE_LENGTH;
+    description
+      "Forty meters cable.";
+  }
+
+  identity CABLE_100m {
+    base CABLE_LENGTH;
+    description
+      "One hundred meters cable.";
+  }
+
+  identity CABLE_300m {
+    base CABLE_LENGTH;
+    description
+      "Four hundreds meters cable.";
+  }
+
+  container roce {
+    container roce-accept {
+      leaf-list interfaces {
+        type cmn:ethernet-port-name;
+
+        description
+          "Accept or not RoCE configuration from specific port";
+      }
+    }
+
+    container roce-profiles {
+      description
+        "Easy RoCE top level container";
+
+      list roce-profile {
+        key "name";
+        description
+          "list for RoCE porfiles";
+        
+        leaf name {
+          description
+            "RoCE profile name; The name normally likes 'roce_xxx' and it would add three parts
+            if 'cable-length', 'incast-level', 'traffic-model' in body.For example, the name will
+            be 'roce_lossless_5m_low_latency' if user configures those three parts in body.";
+
+          type roce-profile-name;
+        }
+
+        leaf mode {
+          description
+            "Trans mode for RoCE profile.";
+
+          type cmn:transfer-mode-type;
+          mandatory true;
+        }
+
+        leaf-list publish-via {
+          description
+            "Publish or not current RoCE configurations via specific ports.";
+
+          type cmn:ethernet-port-name;
+        }
+
+        leaf-list bind-interfaces {
+          description
+            "Apply or not current RoCE configuration on specific ports.";
+
+          type cmn:ethernet-port-name;
+        }
+
+        leaf cable-length {
+          description
+            "Cable length on the link.";
+
+          type identityref {
+            base CABLE_LENGTH;
+          }
+        }
+
+        leaf incast-level {
+          description
+            " Traffic incast level on the link.The Incast phenomenon refers to a situation where
+            multiple source nodes send data packets to a single destination node, causing these
+            packets to converge on one or several intermediate nodes in the network. This results
+            in those nodes or links experiencing excessive traffic pressure. We quantify three possible
+            levels-low, medium, and high-as follows: low => 1:1, medium => 3:1, and high => 10:1.
+            These ratios are then used to calculate the ratio of uplink to downlink ports on the
+            switch, which helps determine the PFC (Priority-based Flow Control) dynamic threshold
+            (dynamic_th). In cases where the actual convergence ratio does not match the quantified
+            results, parameters should be selected based on the lower level.For example, a convergence
+            ratio of 2:1 corresponds to low, while a ratio of 8:1 would correspond to medium.";
+
+          type incast-level-type;
+        }
+
+        leaf traffic-model {
+          description
+            " Traffic model on the link.This parameter offers three options.According to the standard
+            configuration manual, for throughput-sensitive services, it is recommended to set the ECN
+            max_th (maximum threshold for Explicit Congestion Notification) to 10%; for latency-sensitive
+            services, it is suggested to set the ECN max_th to 90%. Using the midpoint of these two values,
+            (10% + 90%) / 2 = 50%, we quantify the traffic model into weights. Consequently, a weight of 0.2
+            is assigned for throughput-sensitive services and a weight of 1.8 for latency-sensitive services.";
+
+          type identityref {
+            base traffic-model-type;
+          }
+        }
+
+        leaf-list class-maps {
+          description
+            "Class-map that profile has bound.";
+
+          type leafref {
+            path "/qos:qos/qos:class-maps/qos:class-map/qos:name";
+          }
+          config false;
+        }
+
+        leaf-list policy-maps {
+          description
+            "Policy-map that profile has bound.";
+
+          type leafref {
+            path "/qos:qos/qos:policy-maps/qos:policy-map/qos:name";
+          }
+          config false;
+        }
+
+        leaf-list wred-profiles {
+          description
+            "Wred-profile that profile has bound.";
+
+          type leafref {
+            path "/qos:qos/qos:profiles/qos:wred-profiles/qos:wred-profile/qos:name";
+          }
+          config false;
+        }
+
+        leaf-list buffer-profiles {
+          description
+            "Buffer-profile that profile has bound.";
+
+            type leafref {
+              path "/qos:qos/qos:profiles/qos:buffer-profiles/qos:buffer-profile/qos:name";
+            }
+            config false;
+        }
+
+        leaf-list diffserv-maps {
+          description
+            "Diffserv-map that profile has bound.";
+
+          type union {
+            type leafref {
+              path "/qos:qos/qos:qos-maps/qos:dscp-tc-maps/qos:dscp-tc-map/qos:name";
+            }
+            type leafref {
+              path "/qos:qos/qos:qos-maps/qos:dot1p-tc-maps/qos:dot1p-tc-map/qos:name";
+            }
+          }
+          config false;
+        }
+      }
+    }
+  }
+
+  rpc qos-roce-accept-from-interface {
+    description
+      "Command 'qos roce accept-from interface' means platform could receive roce configuration
+      from a part of ethernet ports on the platform.";
+
+    input {
+      leaf interfaces {
+        description
+          "Accept RoCE configuration from specific port.";
+
+        type union {
+          type ethernet-port-range;
+          type ethernet-port-all;
+        }
+        mandatory true;
+      }
+    }
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc qos-roce-no-accept-from-interface {
+    description
+      "Command 'no qos roce accept-from interface' means platform could not receive roce configuration
+      from a part of ethernet ports on the platform any more.";
+
+    input {
+      leaf interfaces {
+        description
+          "Accept RoCE configuration from specific port.";
+
+        type union {
+          type ethernet-port-range;
+          type ethernet-port-all;
+        }
+        mandatory true;
+      }
+    }
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc qos-roce-bind-interface {
+    description
+      "Command 'bind interface' means the roce profile under current view would be bound to
+      a part of ethernet ports on the platform.";
+
+    input {
+      leaf name {
+        description
+          "RoCE profile name; The name normally likes 'roce_xxx'.";
+        
+        type roce-profile-name;
+        mandatory true;
+      }
+
+      leaf interfaces {
+        description
+          "Apply current RoCE configuration on specific ports.";
+
+        type union {
+          type ethernet-port-range;
+          type ethernet-port-all;
+        }
+        mandatory true;
+      }
+    }
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc qos-roce-no-bind-interface {
+    description
+      "Command 'bind interface all' means the roce profile under current view would not be bound to
+      a part of ethernet ports on the platform any more.";
+
+    input {
+      leaf name {
+        description
+          "RoCE profile name; The name normally likes 'roce_xxx'.";
+        
+        type roce-profile-name;
+        mandatory true;
+      }
+
+      leaf interfaces {
+        description
+          "Apply current RoCE configuration on specific ports.";
+
+        type union {
+          type ethernet-port-range;
+          type ethernet-port-all;
+        }
+        mandatory true;
+      }
+    }
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc qos-roce-publish-via-interface {
+    description
+      "Command 'publish-via interface' means platform would publish roce profile configuration
+      to all the ethernet ports on the platform.";
+
+    input {
+      leaf name {
+        description
+          "RoCE profile name; The name normally likes 'roce_xxx'.";
+        
+        type roce-profile-name;
+        mandatory true;
+      }
+
+      leaf interfaces {
+        description
+          "Publish or not current RoCE configurations via specific ports.";
+
+        type union {
+          type ethernet-port-range;
+          type ethernet-port-all;
+        }
+        mandatory true;
+      }
+    }
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc qos-roce-no-publish-via-interface {
+    description
+      "Command 'no publish-via interface' means platform would not publish roce profile configuration
+      to all the ethernet ports on the platform.";
+
+    input {
+      leaf name {
+        description
+          "RoCE profile name; The name normally likes 'roce_xxx'.";
+        
+        type roce-profile-name;
+        mandatory true;
+      }
+
+      leaf interfaces {
+        description
+          "Apply current RoCE configuration on specific ports.";
+
+        type union {
+          type ethernet-port-range;
+          type ethernet-port-all;
+        }
+        mandatory true;
+      }
+    }
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-qos-roce-all {
+    description
+      "Show all the RoCE profiles configured on the platform.";
+
+    output {
+      container roce-profiles {
+        list roce-profile {
+          key "name";
+
+          leaf name {
+            type roce-profile-name;
+          }
+
+          leaf mode {
+            type cmn:transfer-mode-type;
+          }
+
+          leaf cable-length {
+            type identityref {
+              base CABLE_LENGTH;
+            }
+          }
+
+          container policy-maps {
+            list policy-map {
+              key "name";
+
+              leaf name {
+                type leafref {
+                  path "/qos:qos/qos:policy-maps/qos:policy-map/qos:name";
+                }
+              }
+
+              leaf diffserv-map-type {
+                type enumeration {
+                  enum dscp;
+                  enum dot1p;
+                }
+              }
+
+              leaf-list bind-interfaces {
+                description
+                  "Bind status is a boolean which means roce profile is binded to ports or not.";
+
+                type cmn:ethernet-port-name;
+              }
+
+              container congestion-control {
+                leaf congestion-mode {
+                  type enumeration {
+                    enum ecn;
+                    enum drop;
+                  }
+                }
+
+                leaf-list enabled-tc {
+                  type port-queue-id;
+                }
+
+                leaf min-threshold {
+                  type uint64;
+                }
+
+                leaf max-threshold {
+                  type uint64;
+                }
+              }
+
+              container priority-flow-control {
+                leaf-list pfc-tc {
+                  type port-queue-id;
+                }
+
+                leaf tx-status {
+                  type boolean;
+                }
+
+                leaf rx-status {
+                  type boolean;
+                }
+              }
+
+              container dscp-tc-mapping {
+                when "../diffserv-map-type = 'dscp'";
+
+                list mapping {
+                  key "dscp";
+
+                  description
+                    "Mapping relationship between dscp value and traffic class";
+
+                  leaf dscp {
+                    type uint8 {
+                      range "0..63";
+                    }
+                    description
+                      "The value of dscp";
+                  }
+
+                  leaf tc {
+                    description
+                      "The value of traffic class";
+                    
+                    type port-queue-id;
+                  }
+                }
+              }
+
+              container dot1-tc-mapping {
+                when "../diffserv-map-type = 'dot1p'";
+
+                list mapping {
+                  key "dot1p";
+
+                  description
+                    "Mapping relationship between dot1p value and traffic class";
+
+                  leaf dot1p {
+                    type uint8 {
+                      range "0..7";
+                    }
+                    description
+                      "The value of dot1p";
+                  }
+
+                  leaf tc {
+                    description
+                      "The value of traffic class";
+                    
+                    type port-queue-id;
+                  }
+                }
+              }
+
+              container queue-schedulers {
+                when "../../../mode = 'lossless'";
+
+                list queue-scheduler {
+                  key "queue-id";
+
+                  leaf queue-id {
+                    type port-queue-id;
+                  }
+
+                  leaf algorithm {
+                    type enumeration {
+                      enum STRICT;
+                      enum DWRR;
+                    }
+                  }
+
+                  leaf weight {
+                    when "../algorithm = 'DWRR'";
+                    type uint8 {
+                      range "0..100";
+                    }
+                  }
+                }
+              }
+
+              container pfc-profiles {
+                list pfc-profile{
+                  key "name";
+
+                  leaf name {
+                    type leafref {
+                      path "/qos:qos/qos:profiles/qos:buffer-profiles/qos:buffer-profile/qos:name";
+                    }
+                  }
+
+                  leaf-list switch-priority {
+                    type port-queue-id;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  rpc show-qos-roce-summary {
+    description
+      "Show summary information of all the RoCE profiles configured on the platform.";
+
+    output {
+      container roce-profiles {
+        list roce-profile {
+          key "name";
+
+          leaf name {
+            type roce-profile-name;
+          }
+
+          leaf mode {
+            type cmn:transfer-mode-type;
+          }
+
+          leaf bind-status {
+            description
+              "Bind status is a boolean which means roce profile is binded to ports or not.";
+
+            type boolean;
+          }
+        }
+      }
+    }
+  }
+
+  rpc show-counters-qos-roce {
+    description
+      "Show QoS RoCE counters";
+
+    input {
+      leaf interface-name {
+        description
+          "Interface name";
+
+        type cmn:ethernet-port-name;
+        mandatory true;
+      }
+
+      leaf queue-id {
+        description
+          "Queue id";
+
+        type port-queue-id;
+        mandatory true;
+      }
+    }
+
+    output {
+      container roce-states {
+        leaf interface-name {
+          description
+            "Ethernet port name";
+
+          type cmn:ethernet-port-name;
+        }
+
+        leaf queue-id {
+          description
+            "Specfic traffic queue of port";
+          
+          type port-queue-id;
+        }
+      }
+
+      container pfc-stats {
+        leaf receive-stats {
+          description
+            "Pause frame statistics that port has recevied.";
+
+          type uint64;
+        }
+
+        leaf transmit-stats {
+          description
+            "Pause frame statistics that port has transmitted.";
+
+          type uint64;
+        }
+
+        container pg-stats {
+          leaf total-packets {
+            description
+              "The total number of packets received by this priority group since the last
+              polling (in packets).";
+
+            type uint64;
+          }
+
+          leaf total-bytes {
+            description
+              "Counter/bytes: The total number of bytes received by this priority group
+              since the last polling (in bytes).";
+
+            type uint64;
+          }
+
+          leaf drop-packets {
+            description
+              "The number of packets dropped by this priority group due to queue overflow or
+              policies (such as RED/PFCWD drop) since the last polling.";
+
+            type uint64;
+          }
+
+          leaf curr-occupancy {
+            description
+              "The current or peak occupancy level of the per PG buffer, in bytes.";
+            
+            type uint64;
+          }
+        }
+      }
+
+      container ecn-stats {
+        leaf ecn-counters {
+          description
+            "Statistics of packets which is marked by wred-ecn function.";
+          
+          type uint64;
+        }
+
+        container ecn-buffer {
+          leaf shared-use-watermark {
+            description
+              "The maximum number of bytes occupied by this priority group in the shared 
+              buffer pool since the last water level reset.";
+            
+            type uint64;
+          }
+
+          leaf total-use-watermark {
+            description
+              "The maximum number of bytes occupied by the priority group in its private
+              or total buffer.";
+
+            type uint64;
+          }
+
+          leaf total-use-count {
+            description
+              "The priority group accumulates (total) the number of bytes read or written
+              from the dedicated buffer during the query cycle.";
+
+            type uint64;
+          }
+        }
+      }
+
+      container queue-stats {
+        leaf counter-packets {
+          description
+            "The total number of successfully joined (or sent) messages in this queue since
+            power on or reset.";
+          
+          type uint64;
+        }
+
+        leaf counter-bytes {
+          description
+            "The corresponding cumulative number of bytes (including frame headers), which
+            is the total number of bytes occupied by these messages.";
+          
+          type uint64;
+        }
+
+        leaf drop-packets {
+          description
+            "The total number of messages that have been discarded in the queue due to congestion,
+            policies (such as WRED, PFC exceeding limits), and other reasons. ";
+
+          type uint64;
+        }
+
+        leaf drop-bytes {
+          description
+            "The cumulative number of bytes corresponding to the discarded message. ";
+          
+          type uint64;
+        }
+
+        leaf counter-rate-packets {
+          description
+            "The number of successfully queued messages per second.";
+
+          type decimal64 {
+            fraction-digits 2;
+            range "0.0..max";
+          }
+        }
+
+        leaf counter-rate-bytes {
+          description
+            "The number of bytes successfully logged in per second.";
+
+          type decimal64 {
+            fraction-digits 2;
+            range "0.0..max";
+          }
+        }
+
+        leaf drop-rate-packets {
+          description
+            "The number of messages discarded per second.";
+
+          type decimal64 {
+            fraction-digits 2;
+            range "0.0..max";
+          }
+        }
+
+        leaf drop-rate-bytes {
+          description
+            "The number of bytes discarded per second.";
+
+          type decimal64 {
+            fraction-digits 2;
+            range "0.0..max";
+          }
+        }
+
+        leaf occupancy-bytes {
+          description
+            "Indicates the size of the local buffer currently in use for the
+            queue (in bytes), which is equivalent to the total size of
+            unprocessed messages in the queue. Buffer occupancy can be considered
+            as buffer occupancy: the amount of data in the queue that has not
+            yet left the queue";
+
+          type uint64;
+        }
+
+        leaf shared-occupancy-bytes {
+          description
+            "When the device uses a shared buffer pool, this field displays the
+            number of bytes occupied by the queue in the shared pool. The shared
+            buffer mechanism allows multiple queues to dynamically request larger
+            memory to cope with sudden traffic";
+
+          type uint64;
+        }
+      }
+    }
+  }
+
+  rpc clear-counters-qos-roce {
+    description
+      "Clear QoS RoCE counters";
+
+    output {
+      anydata data;
+    }
+  }
+}

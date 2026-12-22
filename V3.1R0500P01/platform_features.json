@@ -1,0 +1,4903 @@
+{
+    "paths": [
+        {
+            "path": "/aaa",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/access-list-nexthop-groups/access-list-nexthop-group/{id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/access-list-nexthop-groups/access-list-nexthop-group/{id}/nexthop/{ip-address}/{vrf-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/access-list-user-defined-types/access-list-user-defined-type/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/access-lists/access-list/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/access-lists/access-list/{name}/access-list-entries/access-list-entry/{ruleid}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "fields": {
+                "matches/bth-opcode": {
+                    "supported_platforms": [
+                        "CX532P-NT-AC",
+                        "CX564P-N",
+                        "CX664D-N",
+                        "CX732Q-NT",
+                        "CX864E-NT-AC"
+                    ]
+                },
+                "matches/aeth-syndrome": {
+                    "supported_platforms": [
+                        "CX532P-NT-AC",
+                        "CX564P-N",
+                        "CX664D-N",
+                        "CX732Q-NT",
+                        "CX864E-NT-AC"
+                    ]
+                }
+            },
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/apply-config",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/arp-global",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/arp-global/arp-dynamic-learning",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/arp-to-host/",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/arp-to-host/port-policy/{port-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/arp-to-host/vrf/{vrf-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/arp-to-host/vrf/{vrf-name}/network-policy/{ip-prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ars",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/ars/nexthop/{vrf}/{ip}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ars/object/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ars/port/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/ars/profile/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/as-path-access-lists/as-path-access-list/{name}/{sequence-number}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/batch-create-vlan",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/batch-create-vlan-member",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/batch-delete-vlan",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/batch-delete-vlan-member",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/bfd",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bfd/accelerate-profile/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "CX308P-48Y-N",
+                "CX532P-NF-AC",
+                "CX732Q-NF-V2"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bfd/multi-hop-session/{dest-addr}/{source-addr}/{vrf}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bfd/profile/{profile-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bfd/single-hop-session/{dest-addr}/{vrf}/{interface}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bgp/{vrf-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bgp/{vrf-name}/global/ipv4-unicast/aggregate-route/{prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bgp/{vrf-name}/global/ipv4-unicast/networks/{prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bgp/{vrf-name}/global/ipv4-unicast/redistribution/{route-type}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bgp/{vrf-name}/global/ipv6-unicast/aggregate-route/{prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bgp/{vrf-name}/global/ipv6-unicast/networks/{prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bgp/{vrf-name}/global/ipv6-unicast/redistribution/{route-type}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/bgp/{vrf-name}/global/l2vpn-evpn",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/breakout-modes/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/clear-bfd-counters",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-counters-acl",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-counters-ecn",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/clear-counters-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-counters-priority-flow-control",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-counters-priority-group",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-counters-qos-roce",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX532P-NT-AC",
+                "CX564P-N",
+                "CX664D-N",
+                "CX732Q-NT",
+                "CX864E-NT-AC"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-counters-queue",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-counters-rif",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-counters-vlan",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-ip-mroute",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-ip-ospf",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-ip-pim-bsr-data",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-ip-pim-interface-traffic",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-ip-pim-oil",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-ip-pim-statistics",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-ipv6-ospf6",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-mac-address",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-neighbor",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-router-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clear-vlan-membership",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/clock-datetime",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/community-aliases/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/community-lists/community-list/{name}/{sequence-number}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/copp",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/copp/group/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/crc-detection",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/crm",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/crm/crm-threshold/{resource}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/delete-client",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/dhcp-relay/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/dhcp-relay/{name}/downlink-vlans/{vlan}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/dhcp-server",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/dhcp-server/class/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/dhcp-server/class/{name}/rule/{id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/dhcp-server/failover/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/dhcp-server/interfaces/interface/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/dhcp-server/option-group/{id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/dhcp-server/v4-pool/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/dhcp-server/v4-pool/{name}/class/{class-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/dhcp-server/v6-pool/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/evpn-multihoming",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/evpn-multihoming/ethernet-segment/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/evpn-multihoming/global",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/evpn-multihoming/unique-ip-svi/{vlan-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/export-config",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/extended-community-lists/extended-community-list/{name}/{sequence-number}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/extended-numbered-community-lists/{list-number}/{sequence-number}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/fastcnp",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/fdb",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/fdb/fdb-entry/{vlan-id}/{mac-address}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/features-control/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/global-router-advertisement",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/graceful-restart-prepare-ip-ospf",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/graceful-restart-prepare-ipv6-ospf",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/hash",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "fields": {
+                "enhancement": {
+                    "supported_platforms": [
+                        "CX532P-NT-AC",
+                        "CX564P-N",
+                        "CX664D-N",
+                        "CX732Q-NT",
+                        "CX864E-NT-AC"
+                    ]
+                }
+            },
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/hash/hash-fields/{pkt-type}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "fields": {
+                "pkt-type": {
+                    "valid_values_by_platform": {
+                        "CX308P-48Y-N": [
+                            "NON-IP",
+                            "IPV4",
+                            "IPV6"
+                        ],
+                        "CX532P-NF-AC": [
+                            "NON-IP",
+                            "IPV4",
+                            "IPV6"
+                        ],
+                        "CX732Q-NF-V2": [
+                            "NON-IP",
+                            "IPV4",
+                            "IPV6"
+                        ],
+                        "CX532P-NT-AC": [
+                            "NON-IP",
+                            "IPV4",
+                            "IPV6"
+                        ],
+                        "CX564P-N": [
+                            "NON-IP",
+                            "IPV4",
+                            "IPV6"
+                        ],
+                        "CX664D-N": [
+                            "NON-IP",
+                            "IPV4",
+                            "IPV6"
+                        ],
+                        "CX732Q-NT": [
+                            "NON-IP",
+                            "IPV4",
+                            "IPV6"
+                        ],
+                        "CX864E-NT-AC": [
+                            "NON-IP",
+                            "IPV4",
+                            "IPV6",
+                            "IPV4-RDMA",
+                            "IPV6-RDMA"
+                        ]
+                    }
+                }
+            },
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/igmp-snooping",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/igmp-snooping/static-l2mc-config/{vlan-name}/{port}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/igmp-snooping/static-l2mc-config/{vlan-name}/{port}/l2mc-entry/{source}/{group}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/igmp-snooping/vlan/{vlan-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/image-switch",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/image-upgrade",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/int",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/int/collector/{type}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/int/ipt-instance",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/int/ipt-session",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "fields": {
+                "mac-limit": {
+                    "supported_platforms": [
+                        "CX308P-48Y-N",
+                        "CX532P-NF-AC",
+                        "CX732Q-NF-V2"
+                    ]
+                },
+                "port-speed": {
+                    "valid_values_by_platform": {
+                        "CX532P-NT-AC": [
+                            "SPEED_10G",
+                            "SPEED_25G",
+                            "SPEED_40G",
+                            "SPEED_50G",
+                            "SPEED_100G"
+                        ],
+                        "CX564P-N": [
+                            "SPEED_10G",
+                            "SPEED_25G",
+                            "SPEED_40G",
+                            "SPEED_50G",
+                            "SPEED_100G"
+                        ],
+                        "CX664D-N": [
+                            "SPEED_10G",
+                            "SPEED_25G",
+                            "SPEED_40G",
+                            "SPEED_50G",
+                            "SPEED_100G",
+                            "SPEED_200G"
+                        ],
+                        "CX732Q-NF": [
+                            "SPEED_10G",
+                            "SPEED_25G",
+                            "SPEED_40G",
+                            "SPEED_50G",
+                            "SPEED_100G",
+                            "SPEED_200G",
+                            "SPEED_400G",
+                        ],
+                        "CX732Q-NT": [
+                            "SPEED_10G",
+                            "SPEED_25G",
+                            "SPEED_40G",
+                            "SPEED_50G",
+                            "SPEED_100G",
+                            "SPEED_200G",
+                            "SPEED_400G",
+                        ],
+                        "CX864E-NT-AC": [
+                            "SPEED_10G",
+                            "SPEED_25G",
+                            "SPEED_40G",
+                            "SPEED_50G",
+                            "SPEED_100G",
+                            "SPEED_200G",
+                            "SPEED_400G",
+                            "SPEED_800G"
+                        ],
+                        "CX308P-48Y-N": [
+                            "SPEED_1G",
+                            "SPEED_10G",
+                            "SPEED_25G",
+                            "SPEED_40G",
+                            "SPEED_100G"
+                        ],
+                        "CX532P-NF-AC": [
+                            "SPEED_10G",
+                            "SPEED_25G",
+                            "SPEED_40G",
+                            "SPEED_100G"
+                        ]
+                    }
+                }
+            },
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/arp-dynamic-learning",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ethernet-config",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv4",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv4/address/{ip-prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv4/neighbor/{ip}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv4/vrrps/{vrid}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv4/vrrps/{vrid}/track-interface/{interface}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv6",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv6/address/{ip-prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv6/neighbor/{ip}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv6/router-advertisement",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv6/router-advertisement/prefixes/{prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv6/router-advertisement/rdnsses/{rdnss}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv6/router-advertisement/routes/{route}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv6/vrrps/{vrid}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/ipv6/vrrps/{vrid}/track-interface/{interface}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/statistics",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/transceiver",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/interfaces/interface/{name}/vlan-config/vlan/{vlan-id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/link-aggregations/link-aggregation/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/link-aggregations/link-aggregation/{name}/members/member/{port}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/linux-password-policy",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/linux-user",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/linux-user-policy",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/linux-user/user/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/lldp-global",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/lldp-ports/{ifname}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/loop-detect-interfaces/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/mclag-domains/mclag-domain/{domainid}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/mclag-domains/mclag-domain/{domainid}/members/member/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/mclag-domains/mclag-domain/{domainid}/vlans/vlan/{vlanid}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/mgmt-config",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/mgmt-interfaces/mgmt-interface/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/mgmt-interfaces/mgmt-interface/{name}/address/{ip-prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/mirror",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/mirror/session/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/monitor-link/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/monitor-link/{name}/members/member/{port}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/mstp",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/mstp/global",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/mstp/instances/instance/{id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/mstp/instances/instance/{id}/ports/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/mstp/ports/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ndp-global",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ntp-global",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/ntp-keys/ntp-key/{key-id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ntp-servers/ntp-server/{address}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ntp-synchronize",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/ntp/{server-address}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/numbered-community-lists/numbered-community-list/{list-number}/{sequence-number}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2-interfaces/ospfv2-interface/{name}/{address}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2-interfaces/ospfv2-interface/{name}/{address}/authentication/{key-id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2/{vrf-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2/{vrf-name}/areas/area/{area-id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2/{vrf-name}/areas/area/{area-id}/area-ranges/area-range/{ip-prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2/{vrf-name}/areas/area/{area-id}/virtual-link/{neighbor}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2/{vrf-name}/distribute-route/{protocol}/{direction}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2/{vrf-name}/graceful-restart-helper/{address}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2/{vrf-name}/neighbor/{ip}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2/{vrf-name}/network/{prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2/{vrf-name}/saddress/{address}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv2/{vrf-name}/spf",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/ospfv3-interfaces/ospfv3-interface/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv3/{vrf-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv3/{vrf-name}/areas/area/{area-id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv3/{vrf-name}/areas/area/{area-id}/area-ranges/area-range/{ip-prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv3/{vrf-name}/areas/area/{area-id}/nssa-area-ranges/nssa-area-range/{ip-prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv3/{vrf-name}/distribute-route/{protocol}/{direction}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv3/{vrf-name}/graceful-restart-helper/{address}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ospfv3/{vrf-name}/spf",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/ospfv3/{vrf-name}/summary-address/{summary-prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pbr-maps",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/pbr-maps/nexthop-group/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pbr-maps/nexthop-group/{name}/ifindex-nexthop/{interface}/{vrf}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pbr-maps/nexthop-group/{name}/ip-nexthop/{gateway}/{vrf}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pbr-maps/pbr-map/{name}/{seq}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pfc-wd-set-default",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/pim-interfaces/pim-interface/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pim-interfaces/pim-interface/{name}/mroute/{group-addr}/{source-addr}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pim/{vrf-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pim/{vrf-name}/candidate-bsr",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pim/{vrf-name}/candidate-rp",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pim/{vrf-name}/msdp",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pim/{vrf-name}/msdp-mesh-group/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pim/{vrf-name}/msdp-peer/{peer-address}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/pim/{vrf-name}/static-rp/{rp-address}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/portchannels/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/portchannels/{name}/members/member/{port}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ports/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/prefix-lists/prefix-list/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/prefix-lists/prefix-list/{name}/entries/entry/{sequence-id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ptp",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/ptp/instance/{instance-number}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ptp/instance/{instance-number}/current-ds",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/ptp/instance/{instance-number}/parent-ds",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/ptp/instance/{instance-number}/port-list/{port}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/ptp/instance/{instance-number}/ptp-clock",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/qos",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/qos-roce-accept-from-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX532P-NT-AC",
+                "CX564P-N",
+                "CX664D-N",
+                "CX732Q-NT",
+                "CX864E-NT-AC"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/qos-roce-bind-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX532P-NT-AC",
+                "CX564P-N",
+                "CX664D-N",
+                "CX732Q-NT",
+                "CX864E-NT-AC"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/qos-roce-no-accept-from-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX532P-NT-AC",
+                "CX564P-N",
+                "CX664D-N",
+                "CX732Q-NT",
+                "CX864E-NT-AC"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/qos-roce-no-bind-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX532P-NT-AC",
+                "CX564P-N",
+                "CX664D-N",
+                "CX732Q-NT",
+                "CX864E-NT-AC"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/qos-roce-no-publish-via-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX532P-NT-AC",
+                "CX564P-N",
+                "CX664D-N",
+                "CX732Q-NT",
+                "CX864E-NT-AC"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/qos-roce-publish-via-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX532P-NT-AC",
+                "CX564P-N",
+                "CX664D-N",
+                "CX732Q-NT",
+                "CX864E-NT-AC"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/qos/class-maps/class-map/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/qos/dcbx",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/qos/dcbx/interface/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/qos/interfaces/interface/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/qos/pfc",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/qos/pfc/pfc-watchdog",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/qos/pfc/pfc-watchdog/watchdogs/watchdog/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/qos/policy-maps/policy-map/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/qos/policy-maps/policy-map/{name}/class-profile/{class-map-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/qos/policy-maps/policy-map/{name}/queue-scheduler/{queue}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/qos/profiles/buffer-profiles/buffer-profile/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/qos/profiles/wred-profiles/wred-profile/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/qos/qos-maps",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/qos/qos-maps/dot1p-tc-maps/dot1p-tc-map/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/qos/qos-maps/dscp-tc-maps/dscp-tc-map/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/qos/traffic-behaviors/traffic-behavior/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/radius-servers/radius-server/{ip}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/reboot",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/reload",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/reset",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/roce",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/roce/roce-accept",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/roce/roce-profiles/roce-profile/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/route-maps/route-map/{name}/{sequence-id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/save-config",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/sflow",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/sflow/collector/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/sflow/session/{port}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/sfp-reset",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-acl-rule",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ars-object",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ars-port",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ars-profile",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-bfd-brief",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-bfd-counters",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-bfd-peer",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-bgp-community-list",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-bgp-l2vpn-evpn",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-bgp-neighbors",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-bgp-peer-group",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-bgp-statistics",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-bgp-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-bgp-vrf-all",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-clock",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-counters-acl",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-counters-ecn",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-counters-ecn-buffer",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-counters-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-counters-priority-flow-control",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-counters-priority-group",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-counters-qos-fastcnp",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-counters-qos-roce",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX532P-NT-AC",
+                "CX564P-N",
+                "CX664D-N",
+                "CX732Q-NT",
+                "CX864E-NT-AC"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-counters-queue",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-counters-router-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-crm-resource",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-device-info",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-dhcp-pool-expired",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-dhcp-pool-info",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-dhcp-pool-ip-in-use",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-dhcp-relay",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-evpn-es",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-evpn-vni",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-igmp-snooping",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-igmp-snooping-l2mc-table",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-igmp-snooping-router-port",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-image",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-int-session",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface-description",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface-ecn",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface-errdown",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface-mgmt",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface-priority-flow-control",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface-startup-delay",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface-transceiver-eeprom",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/show-interface-transceiver-error-status",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface-transceiver-lpmode",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-interface-transceiver-presence",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-bgp",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-mroute",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-ospf-database",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-ospf-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-ospf-neighbor",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-ospf-route",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-assert",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-assert-internal",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-assert-metric",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-assert-winner-metric",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-bsrp-info",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-channel",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-group-type",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-join",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-jp-agg",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-local-membership",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-neighbor",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-nexthop",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-nexthop-lookup",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-rp-info",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-rpf",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-secondary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-state",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-statistics",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-upstream",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-upstream-join-desired",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-upstream-rpf",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-pim-vxlan-work",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-prefix-list-summary-json",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ip-route",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ipv4-neighbor-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ipv6-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ipv6-neighbor-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ipv6-ospf6-database",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ipv6-ospf6-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ipv6-ospf6-neighbor",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ipv6-ospf6-route",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ipv6-prefix-list-summary-json",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ipv6-route",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-link-aggregation-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-lldp-dcbx",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-lldp-local-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-lldp-local-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-lldp-neighbor-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-lldp-neighbor-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-login-policy",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-loopback-detect",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mac-address",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mac-limit",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX308P-48Y-N",
+                "CX532P-NF-AC",
+                "CX732Q-NF-V2"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mclag-consistency-check-result",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mclag-state",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mirror",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mstp-bridge",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mstp-brief",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mstp-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mstp-mstconfid",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mstp-status",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mstp-tree",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-mstp-treeport",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-ntp",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-pbr-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-pbr-map",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-pbr-nexthop-groups",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-pfcwd-stats",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-port-isolate-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-qos-roce-all",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX532P-NT-AC",
+                "CX564P-N",
+                "CX664D-N",
+                "CX732Q-NT",
+                "CX864E-NT-AC"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-qos-roce-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "CX532P-NT-AC",
+                "CX564P-N",
+                "CX664D-N",
+                "CX732Q-NT",
+                "CX864E-NT-AC"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-radv-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-resource-info",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-route-map-json",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-sflow-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-sla-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-sub-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-supported-timezones",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-system-users",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-tacacs",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-tcam-profile",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-track-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-user-policy",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-version-info",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-vlan",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-vlan-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-vrf-brief",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-vrf-interface",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-vrrp",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-vrrp-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-vrrp6",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-vrrp6-summary",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-vxlan-remotemac",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/show-vxlan-tunnel",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/slas/sla/{id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/snmp-communities/snmp-community/{community-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/snmp-controls/{mib-object}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/snmp-sources/snmp-source/{source-ip}/{udp-port}/{vrf-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/snmp-traps/snmp-trap/{trap-type}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/snmp-users/snmp-user/{user-name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/static-routes/{vrf}/{prefix}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/static-routes/{vrf}/{prefix}/nexthops/blackhole-nexthop",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/storm-suppress-policies/storm-suppress-policy/{name}/{pkt-type}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "replace": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/syncE/port-list/{port}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/syslog",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/syslog/remote-server/{ip}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/system-config",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/system-info",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/system-info/fan-info/{id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/system-info/hardware-info",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/system-info/psu-info/{id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/system-info/ssd-health",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/system-info/sys-eeprom",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/system-info/temperature/{device-id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/system-show",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/system-status",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/tacacs-global",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/tacacs-servers/tacacs-server/{ip}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/telemetry-client",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true
+            }
+        },
+        {
+            "path": "/telemetry-client/destination-group/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/telemetry-client/destination-group/{name}/destination/{ip}/{port}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/telemetry-client/subscription/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/telemetry-client/subscription/{name}/paths/{sub-path}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "delete": true
+            }
+        },
+        {
+            "path": "/time-ranges/time-range/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/tracks/track/{id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/upload-config",
+            "type": "rpc",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "call": true
+            }
+        },
+        {
+            "path": "/vlans/vlan/{vlanid}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "fields": {
+                "mac-limit": {
+                    "supported_platforms": [
+                        "CX308P-48Y-N",
+                        "CX532P-NF-AC",
+                        "CX732Q-NF-V2"
+                    ]
+                }
+            },
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/vrfs/vrf/{name}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/vxlan",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "merge": true
+            }
+        },
+        {
+            "path": "/vxlan/local-vtep/{id}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/vxlan/map/{vni}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "delete": true
+            }
+        },
+        {
+            "path": "/vxlan/remote-vtep/{vni}/{ip}",
+            "type": "config",
+            "supported_platforms": [
+                "ALL"
+            ],
+            "supported_operations": {
+                "get": true,
+                "create": true,
+                "merge": true,
+                "delete": true
+            }
+        }
+    ]
+}

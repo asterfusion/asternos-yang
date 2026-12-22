@@ -1,0 +1,764 @@
+module asternos-system-information {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-system-information";
+  prefix system-information;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for the System Information";
+
+  revision 2024-12-03 {
+    description
+      "Initial revision.";
+  }
+
+  typedef psu-id {
+    type string;
+  }
+
+  container system-info {
+    config false;
+
+    description
+      "System information.";
+
+    list fan-info {
+      key "id";
+      leaf id {
+        type string;
+        description
+          "Fan ID.";
+      }
+
+      leaf position-in-parent {
+        type uint8;
+        description
+          "The position number of the fan in its parent device.";
+      }
+
+      leaf parent-name {
+        type string;
+        description
+          "The name of the parent device where the fan is located.";
+      }
+
+      leaf direction {
+        type string;
+        description
+          "The rotation direction of the fan.";
+      }
+
+      leaf speed {
+        type string;
+        description
+          "Fan speed.";
+      }
+
+      leaf presence {
+        type boolean;
+        description
+          "The presence status of the fan.";
+      }
+
+      leaf timestamp {
+        type string;
+        description
+          "Last update timestamp.";
+      }
+
+      leaf is-replaceable {
+        type boolean;
+        description
+          "If it is replaceable.";
+      }
+    }
+
+    list psu-info {
+      key "id";
+      leaf id {
+        type psu-id;
+        description
+          "PSU ID.";
+      }
+
+      leaf presence {
+        type boolean;
+        description
+          "Power Supply Unit presence status.";
+      }
+
+      leaf status {
+        type boolean;
+        description
+          "Power Supply Unit Status.";
+      }
+
+      leaf temperature {
+        type string;
+        units "degree Celsius";
+        description
+          "Power Supply Unit temperature information.";
+      }
+
+      leaf voltage-in {
+        type decimal64 {
+          fraction-digits 2;
+        }
+        units "volt";
+        description
+          "Power Supply Unit input voltage.";
+      }
+
+      leaf current-in {
+        type decimal64 {
+          fraction-digits 2;
+        }
+        units "ampere";
+        description
+          "Power Supply Unit input current.";
+      }
+
+      leaf power-in {
+        type decimal64 {
+          fraction-digits 2;
+        }
+        units "Watt";
+        description
+          "Power Supply Unit input power.";
+      }
+
+      leaf voltage-out {
+        type decimal64 {
+          fraction-digits 2;
+        }
+        units "volt";
+        description
+          "Power Supply Unit output voltage.";
+      }
+
+      leaf current-out {
+        type decimal64 {
+          fraction-digits 2;
+        }
+        units "ampere";
+        description
+          "Power Supply Unit output current.";
+      }
+
+      leaf power-out {
+        type decimal64 {
+          fraction-digits 2;
+        }
+        units "Watt";
+        description
+          "Power Supply Unit output power.";
+      }
+
+      leaf direction {
+        type string;
+        description
+          "The airflow direction of the power supply unit.";
+      }
+
+      leaf power-warning {
+        type boolean;
+        description
+          "If there is a power warning.";
+      }
+
+      leaf direction-warning {
+        type boolean;
+        description
+          "If there is a direction warning.";
+      }
+
+      leaf is-replaceable {
+        type boolean;
+        description
+          "If it is replaceable.";
+      }
+
+      leaf position-in-parent {
+        type uint8;
+        description
+          "The position number of the power supply unit in its parent device.";
+      }
+
+      leaf parent-name {
+        type string;
+        description
+          "The name of the parent device where the power supply unit is located.";
+      }
+    }
+
+    container ssd-health {
+      leaf device-model {
+        type string;
+        description
+          "SSD device model.";
+      }
+
+      leaf firmware {
+        type string;
+        description
+          "SSD firmware.";
+      }
+
+      leaf serial-number {
+        type string;
+        description
+          "SSD serial number.";
+      }
+
+      leaf health {
+        type string;
+        description
+          "SSD health.";
+      }
+
+      leaf temperature {
+        type string;
+        units "degree Celsius";
+        description
+          "SSD temperature.";
+      }
+    }
+
+    container hardware-info {
+      leaf platform {
+        type string;
+        description
+          "Hardware platform information.";
+      }
+
+      leaf hwsku {
+        type string;
+        description
+          "Hardware Stock Keeping Unit.";
+      }
+
+      leaf asic {
+        type string;
+        description
+          "ASIC type.";
+      }
+
+      leaf asic-count {
+        type uint8;
+        description
+          "ASIC Count.";
+      }
+
+      leaf serial-number {
+        type string;
+        description
+          "Hardware serial number.";
+      }
+
+      leaf model-number {
+        type string;
+        description
+          "Hardware model number.";
+      }
+
+      leaf hardware-revision {
+        type uint8;
+        description
+          "Hardware revision.";
+      }
+
+      leaf switch-type {
+        type string;
+        description
+          "Hardware switch type.";
+      }
+    }
+
+    container sys-eeprom{
+      list entry {
+        key "code";
+        leaf code {
+          type string;
+          description
+            "System EEPROM code.";
+        }
+
+        leaf name {
+          type string;
+          description
+            "System EEPROM TLV name.";
+        }
+
+        leaf len {
+          type uint8;
+          description
+            "System EEPROM data length.";
+        }
+
+        leaf eeprom-value {
+          type string;
+          description
+            "System EEPROM data value.";
+        }
+      }
+
+      leaf checksum-valid {
+        type boolean;
+        description
+          "Verify the integrity and accuracy of the hardware platform information.";
+      }
+    }
+
+    list temperature {
+      key "device-id";
+      leaf device-id {
+        type string;
+        description
+          "Device ID.";
+      }
+
+      leaf position-in-parent {
+        type uint8;
+        description
+          "The position number of the device in its parent device.";
+      }
+
+      leaf parent-name {
+        type string;
+        description
+          "The name of the parent device where this device is located.";
+      }
+
+      leaf temperature {
+        type decimal64 {
+          fraction-digits 2;
+        }
+        units "degree Celsius";
+        description
+          "The temperature of this device.";
+      }
+
+      leaf high-threshold {
+        type string;
+        description
+          "High threshold of this device.";
+      }
+
+      leaf critical-high-threshold {
+        type string;
+        description
+          "Critical high threshold of this device.";
+      }
+
+      leaf low-threshold {
+        type string;
+        description
+          "Low threshold of this device.";
+      }
+
+      leaf critical-low-threshold {
+        type string;
+        description
+          "Critical low threshold of this device.";
+      }
+
+      leaf warning-status {
+        type boolean;
+        description
+          "Warning status of this device.";
+      }
+
+      leaf timestamp {
+        type string;
+        description
+          "Last update timestamp.";
+      }
+
+      leaf is-replaceable {
+        type boolean;
+        description
+          "If it is replaceable.";
+      }
+    }
+  }
+
+  identity system-cmd {
+    description "Base identity for system show commands";
+  }
+
+  /* === Version / Device === */
+  identity show-version {
+    base system-cmd;
+    description
+      "Show version information.";
+  }
+  identity show-device-info {
+    base system-cmd;
+    description
+      "Show device information.";
+  }
+  identity show-hardware-info {
+    base system-cmd;
+    description
+      "Show hardware information.";
+  }
+
+  /* === Platform === */
+  identity show-platform-fan {
+    base system-cmd;
+    description
+      "Show fan status information.";
+  }
+  identity show-platform-psu-status {
+    base system-cmd;
+    description
+      "Show PSU status information.";
+  }
+  identity show-platform-ssd-health {
+    base system-cmd;
+    description
+      "Show SSD Health information.";
+  }
+  identity show-platform-summary {
+    base system-cmd;
+    description
+      "Show hardware platform information.";
+  }
+  identity show-platform-sys-eeprom {
+    base system-cmd;
+    description
+      "Show system EEPROM information.";
+  }
+  identity show-platform-temperature {
+    base system-cmd;
+    description
+      "Show device temperature information.";
+  }
+
+  /* === Processes === */
+  identity show-system-processes-cpu {
+    base system-cmd;
+    description
+      "Show system processes cpu information.";
+  }
+  identity show-system-processes-memory {
+    base system-cmd;
+    description
+      "Show system processes memory information.";
+  }
+  identity show-system-processes-summary {
+    base system-cmd;
+    description
+      "Show system processes summary information.";
+  }
+
+  /* === System === */
+  identity show-system-users {
+    base system-cmd;
+    description
+      "Show login system users.";
+  }
+  identity show-system-reboot-cause {
+    base system-cmd;
+    description
+      "Show reboot-cause infomation.";
+  }
+  identity show-system-uptime {
+    base system-cmd;
+    description
+      "Show system startup time.";
+  }
+  identity show-system-memory {
+    base system-cmd;
+    description
+      "Show system memory information.";
+  }
+
+  /* === Special Commands === */
+  identity show-clock {
+    base system-cmd;
+    description
+      "Show time now.";
+  }
+  identity show-supported-timezones {
+    base system-cmd;
+    description
+      "Show supported timezones.";
+  }
+  identity show-tcam-profile {
+    base system-cmd;
+    description
+      "Show TCAM profile information.";
+  }
+
+  rpc system-show {
+    input {
+      leaf run-cmd {
+        type identityref {
+          base system-cmd;
+        }
+        mandatory true;
+        description
+          "Run system show cmd";
+      }
+    }
+
+    output {
+      leaf text {
+        type string;
+        description
+          "Result.";
+      }
+    }
+  }
+
+  rpc show-user-policy {
+    description
+      "Show user policy.";
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-login-policy {
+    description
+      "Show login policy.";
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-clock {
+    description
+      "Display time.";
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-version-info {
+    description
+      "Show version information.";
+    
+    output {
+      container version-info {
+
+        leaf software-version {
+          type string;
+        }
+
+        leaf distribution {
+          type string;
+          description
+            "Linux Distribution.";
+        }
+
+        leaf kernel {
+          type string;
+          description
+            "Linux kernel version.";
+        }
+
+        leaf build-commit {
+          type string;
+          description
+            "The commit hash the software was built on.";
+        }
+
+        leaf build-date {
+          type string;
+          description
+            "The build date.";
+        }
+
+        leaf build-author {
+          type string;
+          description
+            "The build user.";
+        }
+
+        leaf model-number {
+          type string;
+          description
+            "Machine model number.";
+        }
+
+        leaf platform {
+          type string;
+          description
+            "Machine platform information.";
+        }
+
+        leaf HwSKU {
+          type string;
+          description
+            "Hardware Stock Keeping Unit.";
+        }
+
+        leaf serial-number {
+          type string;
+          description
+            "Identifier for the device.";
+        }
+
+        leaf asic {
+          type string;
+          description
+            "ASIC type.";
+        }
+
+        leaf hardware-revision {
+          type uint8;
+        }
+      }
+    }
+  }
+
+  rpc show-resource-info {
+    description
+      "Show Resource Usage.";
+    
+    output {
+      container resource-usage {
+        leaf CPU-usage {
+          type string;
+          description
+            "The percentage of CPU Load.";
+        }
+
+        leaf memory-usage {
+          type string;
+          description
+            "The Memory Utilization Rate.";
+        }
+
+        leaf total-memory {
+          type decimal64 {
+            fraction-digits 6;
+          }
+          units "Mbits";
+          description
+            "The Total Physical RAM.";
+        }
+
+        leaf used-memory {
+          type decimal64 {
+            fraction-digits 6;
+          }
+          units "Mbits";
+          description
+            "The amount of RAM currently actively used.";
+        }
+
+        leaf free-memory {
+          type decimal64 {
+            fraction-digits 6;
+          }
+          units "Mbits";
+          description
+            "The amount of completely unused RAM.";
+        }
+
+        leaf cached-memory {
+          type decimal64 {
+            fraction-digits 6;
+          }
+          units "Mbits";
+          description
+            "Memory used for system caching.";
+        }
+
+        leaf disk-used {
+          type string;
+          description
+            "The Disk Usage percentage.";
+        }
+      }
+    }
+  }
+
+  rpc show-device-info {
+    description
+      "Show device infomation.";
+    
+    output {
+      container device-info {
+        leaf software {
+          type string;
+          description
+            "Software version.";
+        }
+
+        leaf device-model {
+          type string;
+        }
+
+        leaf product-id {
+          type string;
+        }
+      }
+    }
+  }
+
+  rpc show-system-users {
+    description
+      "Show system users information.";
+
+    output {
+      container users-info {
+        list user-info {
+          key "terminal-type";
+
+          leaf user-name {
+            type string;
+          }
+
+          leaf terminal-type {
+            type string;
+          }
+
+          leaf login-time {
+            type string;
+          }
+
+          leaf ip {
+            type string;
+          }
+        }
+      }
+    }
+  }
+
+  rpc show-supported-timezones {
+    description
+      "Show supported timezones.";
+    
+    output {
+      container timezones {
+        list timezone {
+          key "time-zone";
+
+          leaf time-zone {
+            type string;
+          }
+        }
+      }
+    }
+  }
+
+  rpc show-tcam-profile {
+    description
+      "SHow tcam-profile information.";
+    
+    output {
+      leaf current-profile-type {
+        type string;
+      }
+    }
+  }
+}

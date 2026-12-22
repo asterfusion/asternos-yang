@@ -1,0 +1,182 @@
+module asternos-ntp {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-ntp";
+  prefix ntp;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "AsterFusion";
+
+  description
+    "AsterNOS Model for NTP(Network Time Protocol)";
+
+  revision 2024-10-17 {
+    description
+      "Initial revision.";
+  }
+
+  typedef key-type {
+    description "NTP key encryption type";
+    type enumeration {
+      enum md5;
+      enum sha1;
+      enum sha256;
+      enum sha384;
+      enum sha512;
+    }
+  }
+
+  container ntp-global {
+    description
+      "Global configuration of ntp";
+    leaf enabled {
+      type boolean;
+      default true;
+      description
+        "The NTP state.";
+    }
+    leaf authentication {
+      type boolean;
+      default false;
+      description
+        "The NTP authentication state.";
+    }
+    leaf fast-jump {
+      type boolean;
+      description
+        "Configure NTP synchronous step mode to fast jump.";
+    }
+    leaf vrf {
+      type string {
+        pattern "mgmt|default";
+      }
+      default "default";
+      description
+        "NTP can be enabled only in one VRF at a time. In this revision,
+        it is either default VRF or Management VRF.";
+    }
+    leaf-list source-interface {
+      type union {
+        type cmn:ethernet-port-name;
+        type cmn:link-aggregation-name;
+        type cmn:loopback-interface-name;
+        type cmn:vlan-name;
+        type cmn:mgmt-interface-name;
+      }
+      description
+        "This is the interface whose IP address is used as the source IP address for
+        generating NTP traffic. User is required to make sure that the NTP server
+        is reachable via this IP address and the same IP address is reachable
+        from the NTP server. The source interface should be in the same VRF as the
+        VRF NTP is enabled in.";
+    }
+  }
+
+  container ntp-servers {
+    list ntp-server {
+      key "address";
+      description
+        "List of address sets of the ntp server";
+      leaf address {
+        type inet:ip-address-no-zone;
+        description
+          "This server address is a simple ntp server address, 
+          It is only used to synchronize the time with the server.";
+      }
+      leaf key-id {
+        type leafref {
+          path "/ntp:ntp-keys/ntp:ntp-key/ntp:key-id";
+        }
+      }
+    }
+  }
+
+  container ntp-keys {
+    description
+      "NTP authentication key configuration";
+    list ntp-key {
+      key "key-id";
+      description
+        "List of ntp authentication key";
+      leaf key-id {
+        type uint32;
+        description
+          "The key-id is used to identify the key, 
+          and the key-id is unique.";
+      }
+      leaf type {
+        type key-type;
+        mandatory true;
+        description
+          "The type is used to store the key encryption type, 
+          and the key encryption type is md5 by default.";
+      }
+      leaf key-value {
+        type string;
+        mandatory true;
+        description
+          "The value is used to store the encrypted key value.";
+      }
+    }
+  }
+
+  rpc ntp-synchronize {
+    description
+      "Synchronize the time with the ntp server.";
+    input {
+      leaf server {
+        type inet:ip-address-no-zone;
+        mandatory true;
+        description
+          "The server address is used to synchronize the time with the server.";
+      }
+      leaf unprivileged {
+        type boolean;
+        default false;
+        description
+          "The unprivileged is used to determine whether the user has the right to synchronize the time.";
+      }
+    }
+    output {
+      leaf text {
+        type string;
+      }
+    }
+  }
+
+  rpc show-ntp {
+    description
+    "Display NTP info.";
+    output {
+      leaf text {
+        type string;
+      }
+    }
+  }
+
+  rpc clock-datetime {
+    description
+      "Set the system clock date and time.";
+    input {
+      leaf YMD {
+        type string;
+        mandatory true;
+      }
+      leaf HMS {
+        type string;
+        mandatory true;
+      }
+    }
+  }
+}
+

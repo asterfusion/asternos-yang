@@ -1,0 +1,390 @@
+module asternos-int {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-int";
+  prefix int;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for in-band network telemetry (INT)";
+
+  revision 2026-03-17 {
+    description
+      "Initial revision.";
+  }
+
+  grouping common-params {
+    leaf sip {
+      type inet:ipv4-address;
+      mandatory true;
+      description
+        "Source IP address for collector";
+    }
+    leaf dip {
+      type inet:ipv4-address;
+      mandatory true;
+      description
+        "Destination IP address for collector";
+    }
+    leaf vrf {
+      type vrf:vrf-ref;
+      description
+        "VRF for collector";
+    }
+    leaf ttl {
+      type uint8 {
+        range "0..255";
+      }
+      default 255;
+      description
+        "TTL value for collector";
+    }
+    leaf dscp {
+      type uint8 {
+        range "0..63";
+      }
+      default 0;
+      description
+        "DSCP value for collector";
+    }
+  }
+
+  grouping collector-params {
+    leaf cos {
+      type string;
+      mandatory true;
+      description
+        "List of cos to monitor, buffer_drop is supported only on lossy cos";
+    }
+    leaf tc {
+      type uint8 {
+        range "0..7";
+      }
+      default 0;
+      description
+        "TC value for collector";
+    }
+    leaf df {
+      type uint8 {
+        range "0..1";
+      }
+      default 0;
+      description
+        "Whether to set DF flag for collector";
+    }
+    leaf sampler-mode {
+      type string {
+        pattern "^(all|probabilistic|microburst)$";
+      }
+      mandatory true;
+      description
+        "Sampler mode for collector, valid values are: all, probabilistic and microburst";
+    }
+    leaf capture-rate {
+      when "../sampler-mode = 'probabilistic'";
+      type uint32 {
+        range "10..16777215";
+      }
+      default 10000;
+      description
+        "Capture rate for probabilistic sampler mode, in packets per second, valid when sampler-mode is probabilistic";
+    }
+    leaf max-packets-rate {
+      when "../sampler-mode = 'microburst'";
+      type uint32 {
+        range "122..100000";
+      }
+      default 8192;
+      description
+        "Max packets rate for microburst sampler mode, in packets per second, valid when sampler-mode is microburst";
+    }
+    leaf max-packets-per-burst {
+      when "../sampler-mode = 'microburst'";
+      type uint32 {
+        range "64..16384";
+      }
+      default 256;
+      description
+        "Max packets per burst for microburst sampler mode, valid when sampler-mode is microburst";
+    }
+    leaf collection-mode {
+      type string {
+        pattern "^(local|remote)$";
+      }
+      mandatory true;
+      description
+        "Collection mode for collector, valid values are: local and remote";
+    }
+    leaf cpu-queue-rate {
+      when "../collection-mode = 'local'";
+      type uint32 {
+        range "122..60000000";
+      }
+      default 1000;
+      description
+        "CPU queue rate for local collection mode, in packets per second, valid when collection-mode is local";
+    }
+    leaf cpu-queue-burst-size {
+      when "../collection-mode = 'local'";
+      type uint32 {
+        range "1..1000000000";
+      }
+      default 512;
+      description
+        "CPU queue burst size for local collection mode, in packets, valid when collection-mode is local";
+    }
+  }
+
+  container int {
+    leaf enabled {
+      type boolean;
+      default false;
+      description
+        "Whether to enable in-band network telemetry (INT)";
+    }
+    leaf switch-id {
+      type string;
+      description
+        "Switch ID to be included in INT packets";
+    }
+
+    list collector {
+      key "type";
+      leaf type {
+        type enumeration {
+          enum buffer-drop;
+          enum high-delay;
+        }
+        description
+          "Type of the collector, e.g. buffer-drop, high-delay";
+      }
+
+      uses common-params;
+      uses collector-params;
+
+      leaf port {
+        when "../type = 'high-delay'";
+        type string;
+        mandatory true;
+        description
+          "List of interfaces, e.g. 0/0-0/32,0/64, use 'all' to enable on all ports";
+      }
+      leaf delay-threshold {
+        when "../type = 'high-delay'";
+        type uint32 {
+          range "100..16000000";
+        }
+        mandatory true;
+        description
+          "Delay threshold for high delay collector, in milliseconds, valid when type is high-delay";
+      }
+    }
+
+    container ipt-session {
+      uses common-params;
+
+      leaf smac {
+      type yang:mac-address;
+      description
+        "Source MAC address for Innovium Path Telemetry packets";
+      }
+      leaf dmac {
+      type yang:mac-address;
+      description
+        "Destination MAC address for Innovium Path Telemetry packets";
+      }
+      leaf vlan {
+      type cmn:vlan-id;
+      description
+        "VLAN ID for Innovium Path Telemetry packets";
+      }
+      leaf port {
+      type string;
+      description
+        "Interface on which IPT packets are output";
+      }
+    }
+    container ipt-instance {
+      leaf node-role {
+      type string {
+        pattern "^(ingress|egress|transit)$";
+      }
+      mandatory true;
+      description
+        "Node role for Innovium Path Telemetry instance, valid values are: ingress, egress, and transit";
+      }
+      leaf probe-marker {
+      type string;
+      mandatory true;
+      description
+        "IPT Probe Marker (64-bit) in hex (0x...) and MSB 2 bytes of the probe marker must be 0";
+      }
+      leaf port {
+      type string;
+      description
+        "List of interfaces, e.g. 0/0-0/32,0/64, use 'all' to enable on all ports";
+      }
+      leaf trigger-type {
+      type string {
+        pattern "^(sampling|dscp)$";
+      }
+      description
+        "Trigger type for Innovium Path Telemetry instance, valid values are: sampling and dscp";
+      }
+      leaf sampling-rate {
+      when "../trigger-type = 'sampling'";
+      type uint32 {
+        range "1..16777215";
+      }
+      description
+        "Sampling rate for Innovium Path Telemetry instance, valid when trigger-type is sampling";
+      }
+      leaf dscp {
+      when "../trigger-type = 'dscp'";
+      type string;
+      mandatory true;
+      description
+        "List of DSCP values to monitor, valid when trigger-type is dscp";
+      }
+    }
+  }
+
+  rpc show-int-session {
+    description
+      "Show all active INT sessions";
+    output {
+      leaf switch-id {
+        type string;
+      }
+      list session {
+        key "type";
+        leaf type {
+          type enumeration {
+            enum buffer-drop;
+            enum high-delay;
+          }
+        }
+        leaf sip {
+          type inet:ipv4-address;
+        }
+        leaf dip {
+          type inet:ipv4-address;
+        }
+        leaf vrf {
+          type vrf:vrf-ref;
+        }
+        leaf ttl {
+          type uint8;
+        }
+        leaf dscp {
+          type uint8;
+        }
+        leaf cos {
+          type string;
+        }
+        leaf tc {
+          type uint8;
+        }
+        leaf df {
+          type uint8;
+        }
+        leaf sampler-mode {
+          type string;
+        }
+        leaf capture-rate {
+          type uint32;
+        }
+        leaf max-packets-rate {
+          type uint32;
+        }
+        leaf max-packets-per-burst {
+          type uint32;
+        }
+        leaf collection-mode {
+          type string;
+        }
+        leaf cpu-queue-rate {
+          type uint32;
+        }
+        leaf cpu-queue-burst-size {
+          type uint32;
+        }
+        leaf port {
+          type string;
+        }
+        leaf delay-threshold {
+          type uint32;
+        }
+      }
+      container ipt-session {
+        leaf sip {
+          type inet:ipv4-address;
+        }
+        leaf dip {
+          type inet:ipv4-address;
+        }
+        leaf vrf {
+          type vrf:vrf-ref;
+        }
+        leaf ttl {
+          type uint8;
+        }
+        leaf dscp {
+          type uint8;
+        }
+        leaf smac {
+          type yang:mac-address;
+        }
+        leaf dmac {
+          type yang:mac-address;
+        }
+        leaf vlan {
+          type cmn:vlan-id;
+        }
+        leaf port {
+          type string;
+        }
+      }
+      container ipt-instance {
+        leaf node-role {
+          type string;
+        }
+        leaf probe-marker {
+          type string;
+        }
+        leaf port {
+          type string;
+        }
+        leaf trigger-type {
+          type string;
+        }
+        leaf sampling-rate {
+          type uint32;
+        }
+        leaf dscp {
+          type string;
+        }
+      }
+    }
+  }
+}

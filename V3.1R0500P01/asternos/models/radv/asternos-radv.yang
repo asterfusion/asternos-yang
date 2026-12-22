@@ -1,0 +1,285 @@
+module asternos-radv {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-radv";
+  prefix radv;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for IPv6 Router Advertisement.";
+
+  reference
+    "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)";
+
+  revision 2024-07-03 {
+      description
+        "Initial revision.";
+  }
+
+  container global-router-advertisement {
+    leaf enable {
+      type boolean;
+      default "false";
+      description
+        "A flag indicating whether or not the router sends periodic Router Advertisements
+         and responds to Router Solicitations.";
+    }
+    leaf commit {
+      type boolean;
+      default "true";
+      description
+        "This is a special leaf to control behavior of server while processing configuration.
+        If set to false, configurations within this block setting to running datastore WOULD NOT be
+        synchronized to operational datastore automatically.
+        If true, configurations will be synchronized to operational datastore automatically.
+        In most cases, this is useless and can be ignored.";
+    }
+  }
+
+  grouping router-advertisement-flag {
+    leaf managed-flag {
+      type boolean;
+      default "false";
+      description
+        "The value to be placed in the 'Managed address
+          configuration' flag field in the Router
+          Advertisement.";
+      reference
+        "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                    - AdvManagedFlag";
+    }
+    leaf other-config-flag {
+      type boolean;
+      default "false";
+      description
+        "The value to be placed in the 'Other configuration'
+          flag field in the Router Advertisement.";
+      reference
+        "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                    - AdvOtherConfigFlag";
+    }
+    leaf link-mtu {
+      type cmn:mtu-type;
+      default 9216;
+      description
+        "The value to be placed in MTU options sent by the
+          router.  A value of zero indicates that no MTU options
+          are sent.";
+      reference
+        "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                    - AdvLinkMTU";
+    }
+    leaf on-link-flag {
+      type boolean;
+      default "true";
+      description
+        "The value to be placed in the on-link flag
+          ('L-bit') field in the Prefix Information
+          option.";
+      reference
+        "RFC 4861: Neighbor Discovery for IP version 6
+                    (IPv6) - AdvOnLinkFlag";
+    }
+    leaf autonomous-flag {
+      type boolean;
+      default "true";
+      description
+        "The value to be placed in the Autonomous Flag
+          field in the Prefix Information option.";
+      reference
+        "RFC 4861: Neighbor Discovery for IP version 6
+                    (IPv6) - AdvAutonomousFlag";
+    }
+    leaf max-ra-interval {
+        type uint16 {
+            range 4..1800;
+        }
+        units second;
+        default 600;
+        description
+            "The maximum time allowed between sending unsolicited
+            multicast router advertisements from the interface, in seconds.
+            Must be no less than 4 seconds and no greater than 1800 seconds.
+            Minimum when using Mobile IPv6 extensions: 0.07.
+            For values less than 0.2 seconds,
+            0.02 seconds is added to account for scheduling granularities as specified in RFC3775.
+            Default: 600 seconds";
+    }
+    leaf min-ra-interval {
+        type uint16 {
+            range 3..1350;
+        }
+        units second;
+        default 200;
+        description
+            "The minimum time allowed between sending unsolicited
+            multicast router advertisements from the interface, in seconds.
+            Must be no less than 3 seconds and no greater than 0.75 * MaxRtrAdvInterval.
+            Minimum when using Mobile IPv6 extensions: 0.03.
+            Default: 0.33 * MaxRtrAdvInterval";
+    }
+  }
+
+  grouping prefixes {
+      description
+        "Support for prefixes to be placed in Prefix
+          Information options in Router Advertisement messages
+          sent from the interface.
+
+          Prefixes that are advertised by default but do not
+          have their entries in the child 'prefix' list are
+          advertised with the default values of all parameters.
+
+          The link-local prefix SHOULD NOT be included in the
+          list of advertised prefixes.";
+      reference
+        "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)
+                    - AdvPrefixList";
+      list prefixes {
+        key "prefix";
+        description
+          "Support for an advertised prefix entry.";
+        leaf prefix {
+          type inet:ipv6-prefix;
+          description
+            "IPv6 address prefix.";
+        }
+        leaf commit {
+          type boolean;
+          default "true";
+          description
+            "This is a special leaf to control behavior of server while processing configuration.
+            If set to false, configurations within this block setting to running datastore WOULD NOT be
+            synchronized to operational datastore automatically.
+            If true, configurations will be synchronized to operational datastore automatically.
+            In most cases, this is useless and can be ignored.";
+        }
+      }
+  }
+
+  grouping rdnsses {
+    description
+      "Recursive DNS Server (RDNSS): A server that provides a recursive
+        DNS resolution service for translating domain names into IP
+        addresses or resolving PTR records as defined in [RFC1034] and
+        [RFC1035].
+
+        Support for RDNSS to be placed inAddresses of IPv6 Recursive DNS Servers options
+        in Router Advertisement messages sent from the interface
+
+        RDNSS Option:An IPv6 RA option to deliver the RDNSS information to IPv6 hosts";
+    reference
+      "RFC 8106: IPv6 Router Advertisement Options for DNS Configuration";
+    list rdnsses {
+      key "rdnss";
+      description
+        "Support for an advertised prefix entry.";
+      leaf rdnss {
+        type inet:ipv6-address-no-zone;
+        description
+          "IPv6 address.";
+      }
+      leaf commit {
+        type boolean;
+        default "true";
+        description
+          "This is a special leaf to control behavior of server while processing configuration.
+          If set to false, configurations within this block setting to running datastore WOULD NOT be
+          synchronized to operational datastore automatically.
+          If true, configurations will be synchronized to operational datastore automatically.
+          In most cases, this is useless and can be ignored.";
+      }
+    }
+  }
+
+  grouping routes {
+    description
+      "The prefix of a route definition should be network prefix;
+        it can be used to advertise more specific routes to the hosts.";
+    reference
+      "RFC 4191: Default Router Preferences and More-Specific Routes.";
+    list routes {
+      key "route";
+      description
+        "Support for an advertised prefix entry.";
+      leaf route {
+        type inet:ipv6-prefix;
+        description
+          "IPv6 address prefix.";
+      }
+      leaf preferred {
+        type enumeration {
+          enum "low";
+          enum "medium";
+          enum "high";
+        }
+        default "medium";
+        description
+          "The value to be placed in the Route Preference in the Route Information option.
+            The preference associated with the default router,
+            as either 'low', 'medium', or 'high'.";
+        reference
+          "RFC 4191: Default Router Preferences and More-Specific Routes.";
+      }
+      leaf commit {
+        type boolean;
+        default "true";
+        description
+          "This is a special leaf to control behavior of server while processing configuration.
+          If set to false, configurations within this block setting to running datastore WOULD NOT be
+          synchronized to operational datastore automatically.
+          If true, configurations will be synchronized to operational datastore automatically.
+          In most cases, this is useless and can be ignored.";
+      }
+    }
+  }
+
+  grouping router-advertisement {
+    description
+      "Augments interface configuration with parameters of IPv6
+       Router Advertisements.";
+    container router-advertisement {
+      description
+        "Support for IPv6 Router Advertisements.";
+
+      uses router-advertisement-flag;
+
+      uses prefixes;
+
+      uses rdnsses;
+
+      uses routes;
+
+      leaf commit {
+        type boolean;
+        default "true";
+        description
+          "This is a special leaf to control behavior of server while processing configuration.
+          If set to false, configurations within this block setting to running datastore WOULD NOT be
+          synchronized to operational datastore automatically.
+          If true, configurations will be synchronized to operational datastore automatically.
+          In most cases, this is useless and can be ignored.";
+      }
+    }
+  }
+  rpc show-radv-summary {
+    output {
+      leaf result {
+        type string;
+        description "A table that shows information of all RADV configurations.";
+      }
+    }
+  }
+}

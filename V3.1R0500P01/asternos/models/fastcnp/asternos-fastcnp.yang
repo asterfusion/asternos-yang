@@ -1,0 +1,106 @@
+module asternos-fastcnp {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-fastcnp";
+  prefix fastcnp;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for Fast Congestion Notification Packet configuration";
+
+  revision 2026-04-17 {
+    description
+      "Initial revision.";
+  }
+
+  container fastcnp {
+    leaf enabled {
+      type boolean;
+      default "false";
+      description
+        "Whether to enable FastCNP";
+    }
+    leaf dscp-value {
+      type uint8 {
+        range "0..63";
+      }
+      default 48;
+      description
+        "DSCP value for FastCNP packets";
+    }
+    leaf flow-limit {
+      type uint32 {
+        range "2..32769";
+      }
+      default 1025;
+      description
+        "Flow limit for FastCNP";
+    }
+    leaf latency-threshold {
+      type uint32 {
+        range "100..1000000";
+      }
+      default 2000;
+      description
+        "Latency threshold for FastCNP";
+    }
+  }
+
+  rpc show-counters-qos-fastcnp {
+    description
+      "Show FastCNP related counters";
+    output {
+      list flow {
+        key "flow-id";
+        leaf flow-id {
+          type string;
+          description
+            "Flow ID for FastCNP counters";
+        }
+        leaf ingress-port {
+          type string;
+          description
+            "Ingress port for FastCNP packets";
+        }
+        leaf egress-port {
+          type string;
+          description
+            "Egress port for FastCNP packets";
+        }
+        leaf source-ip {
+          type inet:ipv4-address;
+          description
+            "Source IP address of FastCNP packets";
+        }
+        leaf destination-ip {
+          type inet:ipv4-address;
+          description
+            "Destination IP address of FastCNP packets";
+        }
+        leaf source-qp {
+          type uint32;
+          description
+            "Source QP for FastCNP packets";
+        }
+        leaf destination-qp {
+          type uint32;
+          description
+            "Destination QP for FastCNP packets";
+        }
+        leaf tx-count {
+          type uint64;
+          description
+            "Counter for FastCNP packets";
+        }
+      }
+    }
+  }
+}

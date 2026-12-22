@@ -1,0 +1,596 @@
+module asternos-copp {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-copp";
+  prefix copp;
+
+  import asternos-qos-traffic-behavior {
+    prefix traffic-behavior;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com";
+
+  description
+    "CoPP yang module for sonic-mgmt-asterfusion";
+
+  revision 2024-10-21 {
+    description
+      "Initial Revision.";
+  }
+
+  identity trap-id-type {
+    description
+      "Base identity for trap ids";
+  }
+
+  identity bgp {
+    base trap-id-type;
+    description
+      "BGP trap id";
+  }
+
+  identity bgpv6 {
+    base trap-id-type;
+    description
+      "BGPv6 trap id";
+  }
+
+  identity bfd {
+    base trap-id-type;
+    description
+      "BFD trap id";
+  }
+
+  identity bfdv6 {
+    base trap-id-type;
+    description
+      "BFDv6 trap id";
+  }
+
+  identity ospf {
+    base trap-id-type;
+    description
+      "OSPF trap id";
+  }
+
+  identity ospfv6 {
+    base trap-id-type;
+    description
+      "OSPFv6 trap id";
+  }
+
+  identity vrrp {
+    base trap-id-type;
+    description
+      "VRRP trap id";
+  }
+
+  identity isis {
+    base trap-id-type;
+    description
+      "ISIS trap id";
+  }
+
+  identity lacp {
+    base trap-id-type;
+    description
+      "LACP trap id";
+  }
+
+  identity stp {
+    base trap-id-type;
+    description
+      "STP trap id";
+  }
+
+  identity arp_req {
+    base trap-id-type;
+    description
+      "ARP trap id";
+  }
+
+  identity arp_resp {
+    base trap-id-type;
+    description
+      "ARP trap id";
+  }
+
+  identity neigh_discovery {
+    base trap-id-type;
+    description
+      "Neighbor Discovery trap id";
+  }
+
+  identity eapol {
+    base trap-id-type;
+    description
+      "MACSec trap id";
+  }
+
+  identity src_nat_miss {
+    base trap-id-type;
+    description
+      "NAT trap id";
+  }
+
+  identity dest_nat_miss {
+    base trap-id-type;
+    description
+      "NAT trap id";
+  }
+
+  identity lldp {
+    base trap-id-type;
+    description
+      "LLDP trap id";
+  }
+
+  identity udld {
+    base trap-id-type;
+    description
+      "UDLD trap id";
+  }
+
+  identity dhcp {
+    base trap-id-type;
+    description
+      "DHCP Relay trap id";
+  }
+
+  identity dhcpv6 {
+    base trap-id-type;
+    description
+      "DHCP Relay trap id";
+  }
+
+  identity ip2me {
+    base trap-id-type;
+    description
+      "IP2ME trap id";
+  }
+
+  identity igmp_query {
+    base trap-id-type;
+    description
+      "IGMP trap id";
+  }
+
+  identity igmp_leave {
+    base trap-id-type;
+    description
+      "IGMP trap id";
+  }
+
+  identity igmp_v1_report {
+    base trap-id-type;
+    description
+      "IGMP trap id";
+  }
+
+  identity igmp_v2_report {
+    base trap-id-type;
+    description
+      "IGMP trap id";
+  }
+
+  identity igmp_v3_report {
+    base trap-id-type;
+    description
+      "IGMP trap id";
+  }
+
+  identity sample_packet {
+    base trap-id-type;
+    description
+      "Sflow trap id";
+  }
+
+  identity static_fdb_move {
+    base trap-id-type;
+    description
+      "Static FDB move trap id";
+  }
+
+  identity ttl_error {
+    base trap-id-type;
+    description
+      "TTL error trap id";
+  }
+
+  identity pim {
+    base trap-id-type;
+    description
+      "PIM trap id";
+  }
+
+  identity ptp {
+    base trap-id-type;
+    description
+      "PTP trap id";
+  }
+
+  identity pvrst {
+    base trap-id-type;
+    description
+      "Pvrst trap id";
+  }
+
+  identity vrrpv6 {
+    base trap-id-type;
+    description
+      "VRRPV6 trap id";
+  }
+
+  identity mld_v1_v2 {
+    base trap-id-type;
+    description
+      "MLD trap id";
+  }
+
+  identity mld_v1_report {
+    base trap-id-type;
+    description
+      "MLD trap id";
+  }
+
+  identity mld_v2_report {
+    base trap-id-type;
+    description
+      "MLD trap id";
+  }
+
+  identity mld_v1_done {
+    base trap-id-type;
+    description
+      "MLD trap id";
+  }
+
+  identity ssh {
+    base trap-id-type;
+    description
+      "SSH trap id";
+  }
+
+  identity l3_mtu_error {
+    base trap-id-type;
+    description
+      "L3_mtu_error trap id";
+  }
+
+  identity snmp {
+    base trap-id-type;
+    description
+      "SNMP trap id";
+  }
+
+  identity ldp {
+    base trap-id-type;
+    description
+      "LDP trap id";
+  }
+
+  typedef copp-packet-action {
+    description
+      "CoPP packet action";
+    type enumeration {
+      enum drop {
+        description
+          "Drop packet";
+      }
+      enum trap {
+        description
+          "Trap packet";
+      }
+      enum copy {
+        description
+          "Copy packet";
+      }
+      enum forward {
+        description
+          "Forward packet";
+      }
+    // Sonic yang models have defined, but not used, the following packet actions:
+    //   enum log {
+    //  description
+    //    "Log packet";
+    //   }
+    //   enum deny {
+    //  description
+    //    "Deny packet";
+    //   }
+    //   enum transit {
+    //  description
+    //    "Transit packet";
+    //   }
+    }
+  }
+
+  typedef copp-system-class {
+    type enumeration {
+      enum copp-system-ttl_err {
+        description
+          "Packet class ttl_error";
+      }
+      enum copp-system-static_fdb_move {
+        description
+          "Packet class static_fdb_move";
+      }
+      enum copp-system-bgp {
+        description
+          "Packet class bgp";
+      }
+      enum copp-system-bfd {
+        description
+          "Packet class bfd";
+      }
+      enum copp-system-ospf {
+        description
+          "Packet class ospf";
+      }
+      enum copp-system-vrrp {
+        description
+          "Packet class vrrp";
+      }
+      enum copp-system-isis {
+        description
+          "Packet class isis";
+      }
+      enum copp-system-lacp {
+        description
+          "Packet class lacp";
+      }
+      enum copp-system-stp {
+        description
+          "Packet class stp";
+      }
+      enum copp-system-arp {
+        description
+          "Packet class arp";
+      }
+      enum copp-system-neigh_discovery {
+        description
+          "Pakcet class neigh_discovery";
+      }
+      enum copp-system-macsec {
+        description
+          "Packet class macsec";
+      }
+      enum copp-system-lldp {
+        description
+          "Packet class lldp";
+      }
+      enum copp-system-igmp {
+        description
+          "Packet class igmp";
+      }
+      enum copp-system-udld {
+        description
+          "Packet class igmp";
+      }
+      enum copp-system-pim {
+        description
+          "Packet class pim";
+      }
+      enum copp-system-dhcp_relay {
+        description
+          "Packet class dhcp_relay";
+      }
+      enum copp-system-sflow {
+        description
+          "Packet class sflow";
+      }
+      enum copp-system-ip2me {
+        description
+          "Packet class ip2me";
+      }
+      enum copp-system-nat {
+        description
+          "Packet class nat";
+      }
+      enum copp-system-ptp {
+        description
+          "Packet class ptp";
+      }
+      enum copp-system-pvrst {
+        description
+          "Packet class pvrst";
+      }
+      enum copp-system-vrrpv6 {
+        description
+          "Packet class vrrpv6";
+      }
+      enum copp-system-mld {
+        description
+          "Packet class mld";
+      }
+      enum copp-system-ssh {
+        description
+          "Packet class ssh";
+      }
+      enum copp-system-snmp {
+        description
+          "Packet class snmp";
+      }
+      enum copp-system-l3_mtu_error {
+        description
+          "Packet class l3_mtu_error";
+      }
+      enum copp-system-ldp {
+        description
+          "Packet class ldp";
+      }
+    }
+  }
+
+  grouping copp-top {
+    description
+      "Top-level grouping for qos CoPP groups";
+
+    list group {
+      key "name";
+      description
+        "List of CoPP group";
+
+      leaf name {
+        //For future support
+        // type string;
+        type copp-system-class;
+        description
+          "CoPP group class name; Current platform support names like 'copp-system-xxx' that define
+          specific class";
+      }
+
+      leaf-list trap-ids {
+        type identityref {
+          base trap-id-type;
+        }
+        description
+          "Value of trap ids does not support to configure; Trap-ids mostly is associated with class-name,
+          for examle: isis is the trap-id of copp-system-isis. Here're some special trap-ids worthy of remark:
+          bgp, bgpv6 -> copp-system-bgp bfd, bfdv6 -> copp-system-bfd ospf, ospfv6 -> copp-system-ospf 
+          arp_req, arp_resp -> copp-system-arp src_nat_miss, dest_nat_miss -> copp-system-nat 
+          igmp_query, igmp_leave, igmg_v1_report, igmp_v2_report, igmp_v3_report -> copp-system-igmp";
+        //Current platform does not support to configure
+        config false;
+      }
+
+      leaf queue {
+        type uint8 {
+          range "0..7";
+        }
+        default "0";
+        description
+          "CPU Rx queue";
+        //Current platform does not support to configure
+        config false;
+      }
+
+      leaf trap-priority {
+        type uint8;
+        description
+          "Trap priority; Normally the same as queue";
+        //Current platform does not support to configure
+        config false;
+      }
+
+      leaf trap-action {
+        type copp-packet-action;
+        description
+          "COPP trap action refers to how a network device responds when it detects 
+          traffic that exceeds the configured limits or matches specific policies";
+        config false;
+      }
+
+      leaf mode {
+        type traffic-behavior:policy-mode;
+        default "sr-tcm";
+        description
+          "Policer mode";
+        //Current platform does not support to configure
+        config false;
+      }
+
+      leaf meter-type {
+        type traffic-behavior:meter-type;
+        default "bytes";
+        description
+          "Policer meter type";
+        //Current platform does not support to configure
+        config false;
+      }
+
+      leaf cbs {
+        type uint64 {
+          range "0 | 1000..400000000000";
+        }
+        description
+          "Committed burst size for the dual-rate token bucket policer. This value represents 
+          the depth of the token bucket. If platform is innovium, the value of cbs must greater
+          than (cir * 128 / 1000000)";
+      }
+
+      leaf cir {
+        type uint64 {
+          range "0 | 1000..400000000000";
+        }
+        description
+          "Committed information rate for the dual-rate token bucket policer.This value 
+          represents the rate at which tokens are added to the primary bucket.";
+      }
+
+      //Sai has definations, but current platform does not support to configure
+      // leaf pir {
+      //   when "../mode = 'tr-tcm'";
+      //   type uint64 {
+      //     range "0 | 1000..400000000000";
+      //   }
+      //   description
+      //     "Peak information rate BPS/PPS based on, It works when the mode is tr-tcm";
+      //   //Current platform does not support to configure
+      // }
+
+      // leaf pbs {
+      //   when "../mode = 'tr-tcm'";
+      //   type uint64 {
+      //     range "0 | 1000..400000000000";
+      //   }
+      //   description
+      //     "Peak burst size bytes/packets based on, It works when the mode is tr-tcm";
+      //   //Current platform does not support to configure
+      // }
+
+      leaf red-packet-action {
+        type copp-packet-action;
+        default "drop";
+        description
+          "Red packet action refers to a specific action taken when packets that are deemed 
+          critical or potentially harmful are detected"; 
+        config false;
+      }
+
+      leaf green-packet-action {
+        type copp-packet-action;
+        description
+          "Green packet action refers to handling packets that are considered safe and fall
+          within acceptable limits.";
+        config false;
+      }
+
+      leaf yellow-packet-action {
+        type copp-packet-action;
+        description
+          "Yellow packet action refers to how a network device handles packets that are 
+          classified as potentially problematic but not immediately harmful";
+        config false;
+      }
+
+      // leaf genetlink-name {
+      //   when "../name = 'copp-system-sflow'";
+      //   type string {
+      //     pattern "^psample$";
+      //   }
+      //   description
+      //     "Genetlink_name, optional 'psample' for sFlow";
+      //   config false;
+      // }
+
+      // leaf genetlink-mcgrp-name {
+      //   when "../name = 'copp-system-sflow'";
+      //   type traffic-behavior:meter-type;
+      //   default "packets";
+      //   description
+      //     "Multicast group name, optional 'packets' for sFlow";
+      //   config false;
+      // }
+    }
+  }
+
+  container copp {
+    description
+      "CoPP group configuration";
+    uses copp-top;
+  }
+}

@@ -1,0 +1,75 @@
+module asternos-mgmt-interface {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-mgmt-interface";
+  prefix mgmtintf;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  description
+    "AsterNOS Model for mgmt interface groups";
+
+  revision 2023-10-17 {
+    description
+      "Initial revision";
+  }
+
+  //feature if-mgmt-vrf {
+  //    description
+  //      "This feature indicates that the device implements
+  //        the mgmt vrf.";
+  //}
+
+  container mgmt-interfaces {
+    description
+      "The mgmt-interfaces struct containing all attributes of mgmt-interfaces data set.";
+    list mgmt-interface {
+      key "name";
+      leaf name {
+        type cmn:mgmt-interface-name;
+      }
+      list address {
+        key "ip-prefix";
+        leaf ip-prefix {
+          must "(contains(current(), ':') and contains(../gwaddr, ':')) or (contains(current(), '.') and contains(../gwaddr, '.'))";
+          type inet:ip-prefix;
+        }
+        leaf gwaddr {
+          must "(contains(current(), ':') and contains(../ip-prefix, ':')) or (contains(current(), '.') and contains(../ip-prefix, '.'))";
+          type inet:ip-address-no-zone;
+        }
+        description
+          "The type of ip-prefix must be same as the type of gw.";
+      }
+      leaf vrf-enable {
+        //if-feature if-mgmt-vrf;
+        type boolean;
+        default "false";
+      }
+    }
+  }
+
+  rpc show-interface-mgmt {
+    description
+      "Show mgmt interface";
+    input {
+      leaf vrf {
+        type boolean;
+        description
+          "If true, show mgmt interface in VRF mode.";
+      }
+    }
+    output {
+      leaf result {
+        type string;
+        description
+          "A text that shows information of mgmt interface";
+      }
+    }
+  }
+}

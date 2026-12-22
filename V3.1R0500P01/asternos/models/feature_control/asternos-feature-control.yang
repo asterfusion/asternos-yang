@@ -1,0 +1,160 @@
+module asternos-feature-control {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-feature-control";
+  prefix feature-control;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for Feature control.";
+
+  revision 2024-12-17 {
+    description
+      "Initial revision.";
+  }
+
+  identity feature-name {
+    description "configurable feature's name";
+  }
+
+  identity dhcp {
+    base feature-name;
+    description "dhcp feature container";
+  }
+
+  identity macsec {
+    base feature-name;
+    description "macsec feature container";
+  }
+
+  identity nat {
+    base feature-name;
+    description "nat feature container";
+  }
+
+  identity snmp {
+    base feature-name;
+    description "snmp feature container";
+  }
+
+  identity telemetry {
+    base feature-name;
+    description "telemetry feature container";
+  }
+
+  identity lldp {
+    base feature-name;
+    description "lldp feature container";
+  }
+
+  identity exporter {
+    base feature-name;
+    description "exporter feature container";
+  }
+
+  identity mux {
+    base feature-name;
+    description "mux feature container";
+  }
+
+  identity eventd {
+    base feature-name;
+    description "eventd feature container";
+  }
+
+  identity l2mcd {
+    base feature-name;
+    description "l2mcd feature container";
+  }
+
+  identity cluster {
+    base feature-name;
+    description "cluster feature container";
+  }
+
+  typedef feature-state {
+      description
+        "configuration to set the feature admin state";
+      type enumeration{
+        enum disable;
+        enum enable;
+      }
+  }
+
+  typedef feature-status {
+      description
+        "feature running status";
+      type enumeration{
+        enum enabled;
+        enum disabled;
+        enum failed;
+      }
+  }
+
+  container features-control {
+
+    list feature {
+      key "name";
+
+      leaf name {
+        description
+          "configurable feature's name(key of FEATURE table)";
+        type identityref {
+          base feature-control:feature-name;
+        }
+      }
+
+      leaf admin-state {
+        description
+          "state of the feature";
+        type feature-state;
+      }
+
+      leaf auto-restart {
+        description
+          "auto restart after exiting";
+        type feature-state;
+      }
+
+//    leaf high_mem_alert {
+//      description 
+//        "This configuration controls the trigger to generate alert on high memory utilization";
+//      config false;
+//      type feature-state;
+//    }
+
+//    leaf owner {
+//      description
+//        "This configuration set the feature owner is kubernetes or local";
+//        type feature-owner;
+//    }
+
+//    leaf fallback_to_local {
+//      description
+//        "When owner is kube, it could fallback to local image, when/where kube deployment is not active";
+//      type boolean;
+//    }
+
+//    leaf support_syslog_rate_limit {
+//      description
+//        "This configuration indicates the feature support configuring syslog rate limit";
+//      config false;
+//      type boolean;
+//    }
+
+      // show feature state
+      leaf running-status {
+        config false;
+        type feature-status;
+        description
+          "feture container running state";
+        default "failed";
+      }
+    }
+  }
+/* end of container feature-control */
+}

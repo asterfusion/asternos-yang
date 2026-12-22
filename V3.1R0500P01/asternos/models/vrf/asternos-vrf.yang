@@ -1,0 +1,101 @@
+module asternos-vrf {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-vrf";
+  prefix asternos-vrf;
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  revision 2024-03-19 {
+    description
+      "Initial revision.";
+  }
+
+  typedef vrf-ref {
+    type leafref {
+      path "/asternos-vrf:vrfs/asternos-vrf:vrf/asternos-vrf:name";
+      require-instance false;
+    }
+    description
+      "Reference to a VRF";
+  }
+
+  container vrfs {
+    list vrf {
+      key "name";
+      leaf name {
+        type cmn:vrf-name;
+      }
+
+      leaf mac {
+        type yang:mac-address;
+        description
+          "Router MAC of the VRF";
+      }
+
+      leaf unknown-multicast-trap {
+        type boolean;
+        default "false";
+        description
+          "Whether to trap unknown multicast packets to CPU";
+      }
+    }
+  }
+
+  rpc show-vrf-interface {
+    description
+      "Show slave interfaces of VRFs";
+    output {
+      list vrf {
+        key "name";
+
+        leaf name {
+          type vrf-ref;
+          description
+            "Name of the VRF";
+        }
+
+        leaf-list interfaces {
+          type string;
+          description
+            "Slave interfaces";
+        }
+      }
+    }
+  }
+
+  rpc show-vrf-brief {
+    description
+      "Show all configurations of VRFs";
+    output {
+      list vrf {
+        key "name";
+
+        leaf name {
+          type vrf-ref;
+          description
+            "Name of the VRF";
+        }
+
+        leaf vni {
+          type uint32 {
+            range 1..16777215;
+          }
+          description
+            "Bound VNI of the VRF";
+        }
+
+        leaf mac {
+          type yang:mac-address;
+          description
+            "Router MAC of the VRF";
+        }
+      }
+    }
+  }
+}

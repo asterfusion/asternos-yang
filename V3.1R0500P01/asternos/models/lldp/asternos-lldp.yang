@@ -1,0 +1,519 @@
+module asternos-lldp {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-lldp";
+  prefix lldp;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import asternos-mgmt-interface {
+    prefix mgmtintf;
+  }
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for LLDP(Link Layer Discovery Protocol).";
+
+  revision 2024-09-12 {
+    description
+    "LLDP Initial revision.";
+  }
+
+  container lldp-ports {
+    description
+    "LLDP parameters.";
+
+    list lldp-port {
+      key "ifname";
+      description "The list of port on the device.";
+
+      leaf ifname {
+        type union{
+          type cmn:ethernet-port-name;
+          type cmn:mgmt-interface-name;
+        }
+        description "Port name of current port.";
+      }
+
+      leaf local-portid {
+        type string;
+        config false;
+        description "Alias of current port.";
+      }
+
+      leaf status {
+        type enumeration {
+          enum tx-only {
+            description
+            "Transmit LLDP frames only.";
+          }
+          enum rx-only {
+            description
+            "Receive LLDP frames only.";
+          }
+          enum rx-and-tx {
+            description
+            "Transmit and Receive LLDP frames.";
+          }
+          enum disabled {
+            description
+            "Do Not Transmit or Receive LLDP frames.";
+          }
+        }
+        default "rx-and-tx";
+        description "Administrative status of the local LLDP agent.";
+      }
+
+      leaf portid-subtype {
+        type enumeration {
+          enum ifname;
+          enum macaddress;
+          // FIXME(Zhang Xiaoyu): "local" is originally not here
+          //     This temporarily fixes a (possibly broken) unit test after the framework imposes stricter validation.
+          //     See: test_cli_change_lldp_global_port_id_2_local_cmd
+          enum local;
+        }
+        config false;
+        description "Type of portid.";
+      }
+    } //end of port-cfg
+  }
+
+  container lldp-global {
+    leaf include-vlan {
+      type boolean;
+      default true;
+      description "Carry the VLAN ID of the interface in the message.";
+    }
+
+    leaf global-portid-subtype {
+      type enumeration {
+        enum local;
+        enum ifname;
+        enum macaddress;
+      }
+      default "local";
+      description "Type of portid.";
+    }
+
+    leaf message-tx-interval {
+      type uint16{
+        range "5..32768";
+      }
+      units "millisecond";
+      default 30;
+      description "Time interval in timer ticks between transmissions during normal
+        transmission periods (i.e., txFast is zero).";
+    }
+
+    leaf message-tx-hold-multiplier {
+      type uint32 {
+        range "2..10";
+      }
+      default "4";
+      units "second";
+      description
+      "Multiplier of msg-tx-interval.";
+    }
+    leaf management-address-advertisement {
+      type boolean;
+      default true;
+      description "LLDP management address advertisement.";
+    }
+
+    leaf capabilities-advertisement {
+      type boolean;
+      default true;
+      description "lldp capabilities advertisement.";
+    }
+
+    leaf admin-status {
+      type boolean;
+      default true;
+      description "Administrative status of all port.";
+    }
+  }
+
+  rpc show-lldp-local-summary {
+    description
+    "Show LLDP summary configuration.";
+    output {
+      container lldp-local-summary {
+        description "LLDP local summary configuration information.";
+        
+        leaf tx-delay {
+          type string;
+          description "Transmit delay in seconds.";
+        }
+        
+        leaf tx-delay-ms {
+          type string;
+          description "Transmit delay in milliseconds.";
+        }
+        
+        leaf tx-hold {
+          type string;
+          description "Transmit hold multiplier.";
+        }
+        
+        leaf max-neighbors {
+          type string;
+          description "Maximum number of neighbors to store.";
+        }
+        
+        leaf rx-only {
+          type string;
+          description "Whether receive-only mode is enabled.";
+        }
+        
+        leaf mgmt-pattern {
+          type string;
+          description "Pattern for management addresses.";
+        }
+        
+        leaf iface-pattern {
+          type string;
+          description "Interface pattern for LLDP enabled ports.";
+        }
+        
+        leaf perm-iface-pattern {
+          type string;
+          description "Permanent interface pattern.";
+        }
+        
+        leaf cid-pattern {
+          type string;
+          description "Interface pattern for chassis ID.";
+        }
+        
+        leaf cid-string {
+          type string;
+          description "Override chassis ID value.";
+        }
+        
+        leaf description {
+          type string;
+          description "Override system description.";
+        }
+        
+        leaf platform {
+          type string;
+          description "Override platform information.";
+        }
+        
+        leaf hostname {
+          type string;
+          description "Override system name (hostname).";
+        }
+        
+        leaf advertise-version {
+          type string;
+          description "Whether to advertise software version.";
+        }
+        
+        leaf ifdescr-update {
+          type string;
+          description "Whether to update interface descriptions.";
+        }
+        
+        leaf iface-promisc {
+          type string;
+          description "Whether promiscuous mode is enabled on managed interfaces.";
+        }
+        
+        leaf lldpmed-no-inventory {
+          type string;
+          description "Whether LLDP-MED inventory is disabled.";
+        }
+        
+        leaf lldpmed-faststart {
+          type string;
+          description "Whether LLDP-MED fast start mechanism is enabled.";
+        }
+        
+        leaf lldpmed-faststart-interval {
+          type string;
+          description "LLDP-MED fast start interval.";
+        }
+        
+        leaf bond-slave-src-mac-type {
+          type string;
+          description "Source MAC type for LLDP frames on bond slaves.";
+        }
+        
+        leaf lldp-portid-type {
+          type string;
+          description "Port ID TLV subtype for LLDP frames.";
+        }
+        
+        leaf lldp-agent-type {
+          type string;
+          description "LLDP agent type.";
+        }
+      }
+    }
+  }
+
+  rpc show-lldp-local-interface {
+    description
+    "Show LLDP configuration of specific interface.";
+    input {
+      leaf port {
+        type union{
+          type cmn:ethernet-port-name;
+          type cmn:mgmt-interface-name;
+        }
+        description "The name of the port.";
+      }
+    }
+    output {
+      list lldp-local-interface {
+        key "local-port";
+        description
+          "Local port LLDP interface information.";
+
+        leaf local-port {
+          type string;
+          description "Local interface name.";
+        }
+
+        leaf via {
+          type string;
+          description "Protocol via which information was learned (e.g., LLDP).";
+        }
+
+        leaf age {
+          type string;
+          description "Age of the connection information.";
+        }
+
+        leaf device {
+          type string;
+          description "Device system name.";
+        }
+
+        leaf device-id {
+          type string;
+          description "Device chassis ID.";
+        }
+
+        leaf device-descr {
+          type string;
+          description "Device system description.";
+        }
+
+        leaf device-mgmt-ip {
+          type string;
+          description "Device management IP address.";
+        }
+
+        leaf device-mgmt-iface {
+          type string;
+          description "Device management interface index.";
+        }
+
+        leaf port-id {
+          type string;
+          description "Port ID or name.";
+        }
+
+        leaf port-id-type {
+          type string;
+          description "Type of port ID (e.g., ifname, local).";
+        }
+
+        leaf port-descr {
+          type string;
+          description "Port description.";
+        }
+
+        leaf port-ttl {
+          type string;
+          description "Port time-to-live.";
+        }
+
+        list capability {
+          key "type";
+          description "List of device capabilities with their enabled status.";
+          
+          leaf type {
+            type string;
+            description "Capability type (e.g., Bridge, Router, Wlan, Station).";
+          }
+          
+          leaf enabled {
+            type boolean;
+            description "Whether this capability is enabled.";
+          }
+        }
+      }
+    }
+  }
+
+  rpc show-lldp-neighbor-summary {
+    description
+    "Show LLDP neighbor summary information.";
+    output {
+      list lldp-neighbor-summary {
+        key "local-port";
+        description
+          "Local port for learning LLDP information.";
+
+        leaf local-port {
+          type string;
+          description "Local interface name.";
+        }
+
+        leaf remote-device {
+          type string;
+          description "Remote device system name.";
+        }
+
+        leaf remote-port-id {
+          type string;
+          description "Remote port ID or name.";
+        }
+
+        leaf capability {
+          type string;
+          description "Remote device capability summary.";
+        }
+
+        leaf remote-port-descr {
+          type string;
+          description "Remote port description.";
+        }
+
+        leaf remote-device-mgmt-ip {
+          type string;
+          description "Remote device management IP address.";
+        }
+      }
+    }
+  }
+
+  rpc show-lldp-neighbor-interface {
+    description
+    "Show LLDP neighbor information of specific interface.";
+    input {
+      leaf port {
+        type union{
+          type cmn:ethernet-port-name;
+          type cmn:mgmt-interface-name;
+        }
+        description "The name of the port.";
+      }
+    }
+    output {
+      list lldp-neighbor-interface {
+        key "local-port";
+        description
+          "Local port for learning LLDP neighbor information.";
+
+        leaf local-port {
+          type string;
+          description "Local interface name.";
+        }
+
+        leaf via {
+          type string;
+          description "Protocol via which information was learned (e.g., LLDP).";
+        }
+
+        leaf rid {
+          type string;
+          description "Remote identifier.";
+        }
+
+        leaf age {
+          type string;
+          description "Age of the connection information.";
+        }
+
+        leaf remote-device {
+          type string;
+          description "Remote device system name.";
+        }
+
+        leaf remote-device-id {
+          type string;
+          description "Remote device chassis ID.";
+        }
+
+        leaf remote-device-descr {
+          type string;
+          description "Remote device system description.";
+        }
+
+        leaf remote-device-mgmt-ip {
+          type string;
+          description "Remote device management IP address.";
+        }
+
+        leaf remote-device-mgmt-iface {
+          type string;
+          description "Remote device management interface index.";
+        }
+
+        leaf remote-port-id {
+          type string;
+          description "Remote port ID or name.";
+        }
+
+        leaf remote-port-id-type {
+          type string;
+          description "Type of remote port ID (e.g., ifname, local).";
+        }
+
+        leaf remote-port-descr {
+          type string;
+          description "Remote port description.";
+        }
+
+        leaf remote-port-ttl {
+          type string;
+          description "Remote port time-to-live.";
+        }
+
+        list capability {
+          key "type";
+          description "List of device capabilities with their enabled status.";
+          
+          leaf type {
+            type string;
+            description "Capability type (e.g., Bridge, Router, Wlan, Station).";
+          }
+          
+          leaf enabled {
+            type boolean;
+            description "Whether this capability is enabled.";
+          }
+        }
+
+        list vlan-list {
+          description "List of VLANs advertised by remote device. Can be a single VLAN or multiple VLANs.";
+          
+          leaf vlan-id {
+            type string;
+            description "VLAN ID advertised by remote device.";
+          }
+
+          leaf value {
+            type string;
+            description "VLAN name advertised by remote device.";
+          }
+
+          leaf pvid {
+            type boolean;
+            description "Whether this is the PVID (Primary VLAN ID).";
+          }
+        }
+      }
+    }
+  }
+}

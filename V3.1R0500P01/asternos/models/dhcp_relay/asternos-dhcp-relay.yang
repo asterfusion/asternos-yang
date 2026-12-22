@@ -1,0 +1,122 @@
+module asternos-dhcp-relay {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-dhcp-relay";
+  prefix dhcp-relay;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for dhcp relay.";
+
+  revision 2025-02-12 {
+      description
+        "Initial revision.";
+  }
+
+  container dhcp-relay {
+    description
+    "DHCP relay.";
+
+    list dhcp-relay-agent {
+      key "name";
+      description "The list of dhcp relay agent.";
+
+      leaf name {
+        type string {
+          pattern '^([^_]|_([^_]))*$';
+        }
+        description "DHCP relay name.";
+      }
+
+      leaf type {
+        type enumeration{
+          enum v4 {
+            description "IPv4 address family.";
+          }
+          enum v6 {
+            description "IPv6 address family.";
+          }
+        }
+        default "v4";
+      }
+
+      leaf vrf {
+        type vrf:vrf-ref;
+        description "Set DHCP relay VRF.";
+      }
+
+      list downlink-vlans
+      {
+        key "vlan";
+
+        leaf vlan {
+          type cmn:vlan-name;
+          description "Downlink vlan";
+        }
+
+        leaf gateway-ip-address {
+          type inet:ipv4-address-no-zone;
+          default "0.0.0.0";
+          description "IP address of DHCP relay agent.";
+        }
+
+        leaf option82-sub5 {
+          type inet:ip-address-no-zone;
+          default "0.0.0.0";
+          description "One IP address of downlink vlan.";
+        }
+
+        leaf rfc6939_support {
+          description "Set rfc6939 for the relay";
+          type boolean;
+          default false;
+        }
+      }
+
+      leaf-list uplink-interfaces
+      {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:vlan-name;
+        }
+        description "Uplink interface";
+      }
+
+      leaf gateway-interface {
+        type cmn:loopback-interface-name;
+        description "Set loopback interface as DHCP relay gateway";
+      }
+
+      leaf-list server-ips {
+        type inet:ip-address-no-zone;
+        description "The IP address of DHCP server.";
+      }
+    }
+  }
+
+  rpc show-dhcp-relay {
+    description
+    "Show DHCP relay info.";
+    output {
+      anydata data;
+    }
+  }
+
+}

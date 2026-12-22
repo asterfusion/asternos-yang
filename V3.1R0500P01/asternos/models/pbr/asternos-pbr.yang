@@ -1,0 +1,246 @@
+module asternos-pbr {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-pbr";
+  prefix pbr;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "This module describes a YANG model for Policy Based Routing configuration";
+
+  revision 2024-07-09 {
+    description
+      "Initial revision.";
+  }
+
+  grouping match-condition {
+    container match-condition {
+      description "pbr map match conditions.";
+      leaf src-port {
+        type uint16 {
+          range 1..65535;
+        }
+        description
+          "Choose the source port to use.";
+      }
+      leaf src-ip {
+        type inet:ip-prefix;
+        description
+          "Choose the src ip or ipv6 prefix to use.";
+      }
+      leaf dst-port {
+        type uint16 {
+          range 1..65535;
+        }
+        description
+          "Choose the destination port to use.";
+      }
+      leaf dst-ip {
+        type inet:ip-prefix;
+        description
+          "Choose the destination ip or ipv6 prefix to use.";
+      }
+      leaf ip-protocol {
+        type enumeration {
+          enum udp;
+          enum tcp;
+        }
+        description
+          "Choose an ip-protocol.";
+      }
+    }
+  }
+
+  grouping set-action {
+    container set-action {
+      description "pbr map set actions.";
+      leaf action {
+        type enumeration {
+          enum nexthop-group;
+          enum nexthop;
+        }
+      }
+      leaf nexthop-group {
+        type string;
+        when "../action = 'nexthop-group'";
+        description
+          "Set nexthop-group to use";
+      }
+      leaf nexthop {
+        type inet:ip-address-no-zone;
+        when "../action = 'nexthop'";
+        description
+          "Choose the nexthop ip or ipv6 without zone to use.";
+      }
+    }
+  }
+
+  grouping common-nexthop-attributes {
+    leaf-list labels {
+      type uint32 {
+        range "16..1048575";
+      }
+    }
+    leaf-list backup-idxs {
+      type uint32 {
+        range "0..254";
+      }
+    }
+    leaf weight {
+      type uint32 {
+        range "1..255";
+      }
+    }
+  }
+
+  container pbr-maps {
+    list pbr-map {
+      key "name seq";
+      leaf name {
+        type string;
+        description
+          "Name of pbr map.";
+      }
+      leaf seq {
+        type uint16 {
+          range 1..700;
+        }
+        description
+          "Sequence of pbr map entry.";
+      }
+      uses match-condition;
+      uses set-action;
+    }
+    list nexthop-group {
+      key "name";
+      leaf name {
+        type string;
+        description
+          "Name of nexthop group.";
+      }
+      list ifindex-nexthop {
+        key "vrf interface";
+        description
+          "A list of nexthop objects.";
+        leaf interface {
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:sub-ethernet-port-name;
+            type cmn:link-aggregation-name;
+            type cmn:sub-link-aggregation-name;
+            type cmn:vlan-name;
+          }
+          description
+            "The nexthop egress interface.";
+        }
+        leaf vrf {
+          type vrf:vrf-ref;
+          description
+            "The nexthop vrf name, if different from the route.";
+        }
+        uses common-nexthop-attributes;
+      }
+      list ip-nexthop {
+        key "vrf gateway";
+        description
+          "A list of nexthop objects of type ip4 or ip6.";
+        leaf gateway {
+          type inet:ip-address-no-zone;
+          description
+            "The nexthop gateway address.";
+        }
+        leaf vrf {
+          type vrf:vrf-ref;
+          description
+            "The nexthop vrf name, if different from the route.";
+        }
+        uses common-nexthop-attributes;
+      }
+      list ip-ifindex-nexthop {
+        key "vrf gateway interface";
+        description
+          "A list of nexthop objects of type ip4-ifindex or ip6-ifindex.";
+        leaf gateway {
+          type inet:ip-address-no-zone;
+          description
+            "The nexthop gateway address.";
+        }
+        leaf interface {
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:sub-ethernet-port-name;
+            type cmn:link-aggregation-name;
+            type cmn:sub-link-aggregation-name;
+            type cmn:vlan-name;
+          }
+          description
+            "The nexthop egress interface.";
+        }
+        leaf vrf {
+          type vrf:vrf-ref;
+          description
+            "The nexthop vrf name, if different from the route.";
+        }
+        leaf onlink {
+          type boolean;
+        }
+        uses common-nexthop-attributes;
+      }
+    }
+  }
+
+  rpc show-pbr-map {
+    input {
+      leaf name{
+        type string;
+        description "pbr map name.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-pbr-interface {
+    input {
+      leaf interface-name{
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description "interface name of ethernet or link-aggregation.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-pbr-nexthop-groups {
+    input {
+      leaf name{
+        type string;
+        description "nexthop-groups name.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+}

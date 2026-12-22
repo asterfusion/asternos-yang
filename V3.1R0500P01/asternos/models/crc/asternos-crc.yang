@@ -1,0 +1,55 @@
+module asternos-crc {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-crc";
+  prefix crc;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for Cyclic Redundancy Check(CRC) Information.";
+
+  revision 2024-07-12 {
+      description
+        "Initial revision.";
+  }
+
+  grouping crc-threshold {
+    description
+      "Threshold of CRC error packets.";
+    leaf period {
+      type uint8 {
+        range 2..60;
+      }
+      default 10;
+      units "second";
+      description
+        "Time period for receiving CRC error packets.";
+    }
+    leaf count {
+      type uint16 {
+        range 1..65535;
+      }
+      default 100;
+      description
+        "Number of CRC error packets received.";
+    }
+  }
+  container crc-detection {
+    description
+      "CRC error packets detection.";
+    leaf enable {
+      type boolean;
+      default false;
+      description
+        "A flag indicating whether or not enable Cyclic Redundancy Check detection.
+        True -- Sends a SNMP trap message and sets the port to 'error-down' when
+            the received CRC error packets exceed the count in threshold within the period in threshold.
+        False -- do nothing.";
+    }
+    uses crc-threshold;
+  }
+}

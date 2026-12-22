@@ -1,0 +1,354 @@
+module asternos-ars {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-ars";
+  prefix ars;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "YANG model that describes available configuration and state on Adaptive Routing and Switching.";
+  
+  revision 2026-03-06 {
+    description
+      "Initial revision.";
+  }
+
+  container ars {
+
+    list profile {
+      description "Global ARS configurations which binds to the switch. At most one profile can be created for now.";
+      key "name";
+      max-elements 1;
+
+      leaf name {
+        description "Name of ARS profile. The only supported name is 'DEFAULT'.";
+        type string {
+          length 1..64;
+        }
+      }
+
+      leaf algorithm {
+        description "ARS quality algorithm.";
+        type enumeration {
+          enum "EWMA" {
+            description "Exponentially Weighted Moving Average algorithm.";
+          }
+        }
+        default "EWMA";
+        config false;
+      }
+
+      // leaf sampling-interval {
+      //   description "Sampling interval in microseconds for quality measure computation.";
+      //   type uint32;
+      //   units "microseconds";
+      //   default 16;
+      //   config false;
+      // }
+
+      leaf max-flows {
+        description "Maximum number of flows that can be maintained per ARS profile.";
+        type uint32 {
+          range 1..8128;
+        }
+        default 8128;
+      }
+
+      leaf ipv4-enabled {
+        description "Whether ARS is enabled over IPv4 packets.";
+        type boolean;
+        default "true";
+        config false;
+      }
+
+      leaf ipv6-enabled {
+        description "Whether ARS is enabled over IPv6 packets.";
+        type boolean;
+        default "true";
+        config false;
+      }
+
+      // leaf past-load-weight {
+      //   description "Weight of the past load used in EWMA calculations.";
+      //   when "../algorithm = 'EWMA'";
+      //   type uint8;
+      //   default 16;
+      //   config false;
+      // }
+
+      leaf past-load-min-value {
+        description "Minimum past load threshold value for ARS quantization process.";
+        type uint16;
+        default 0;
+        config false;
+      }
+
+      leaf past-load-max-value {
+        description "Maximum past load threshold value for ARS quantization process.";
+        type uint16{
+          range 0..10000;
+        }
+        default 4096;
+      }
+
+      // leaf future-load-weight {
+      //   description "Weight of the future load used in EWMA calculations.";
+      //   when "../algorithm = 'EWMA'";
+      //   type uint8;
+      //   default 16;
+      //   config false;
+      // }
+
+      // leaf future-load-min-value {
+      //   description "Minimum future load threshold value for ARS quantization process.";
+      //   type uint16;
+      //   default 0;
+      //   config false;
+      // }
+
+      // leaf future-load-max-value {
+      //   description "Maximum future load threshold value for ARS quantization process.";
+      //   type uint16;
+      //   default 4096;
+      //   config false;
+      // }
+
+      // leaf current-load-min-value {
+      //   description "Minimum current load threshold value for ARS quantization process.";
+      //   type uint16;
+      //   default 0;
+      //   config false;
+      // }
+
+      // leaf current-load-max-value {
+      //   description "Maximum current load threshold value for ARS quantization process.";
+      //   type uint16;
+      //   default 4096;
+      //   config false;
+      // }
+    }
+
+    list object {
+      description "Defines a behavior of path selection.";
+      key "name";
+
+      leaf name {
+        description "ARS object name";
+        type string {
+          length 1..64;
+        }
+      }
+
+      leaf assign-mode {
+        type enumeration {
+          enum per_flowlet_quality {
+            description "Per flowlet quality based path (re)assignment";
+          }
+          enum per_packet_quality {
+            description "Per packet quality based path (re)assignment";
+          }
+        }
+        default "per_flowlet_quality";
+      }
+
+      leaf flowlet-idle-time {
+        description "Duration to classifying a flow-let in a macro flow.";
+        when '../assign-mode = "per_flowlet_quality"';
+        type uint16 {
+          range 1..1018;
+        }
+        units "microseconds";
+        default 256;
+      }
+
+      leaf max-flows {
+        description "Maximum number of flow states that can be maintained per ARS object.";
+        when '../assign-mode = "per_flowlet_quality"';
+        type uint16 {
+          range "32 | 64 | 128 | 256 | 512 | 1024 | 2048";
+        }
+        default 512;
+      }
+    }
+
+    list nexthop {
+      description "Nexthop IPs for identifying ARS-enabled NHG";
+      key "vrf ip";
+      unique "ars-object-name";
+
+      leaf vrf {
+        type vrf:vrf-ref;
+      }
+
+      leaf ip {
+        description "Nexthop-IP which is a member if nexthop group for which ARS behavior is desired.";
+        type inet:ip-prefix;
+      }
+
+      leaf ars-object-name {
+        type leafref {
+          path "/ars:ars/ars:object/ars:name";
+        }
+        mandatory true;
+      }
+    }
+
+    list port {
+      description "ARS configurations associated with port.";
+      key "name";
+
+      leaf name {
+        description "Port name.";
+        type cmn:ethernet-port-name;
+      }
+
+      leaf enabled {
+        description "Whether ARS enabled on the port.";
+        type boolean;
+        default "false";
+      }
+    }
+  }
+
+  rpc show-ars-profile {
+    description "Show ARS profile configurations.";
+    output {
+      list profile {
+        key "name";
+        max-elements 1;
+
+        leaf name {
+          description "Name of ARS profile.";
+          type string;
+        }
+
+        leaf algorithm {
+          description "ARS quality algorithm.";
+          type string;
+        }
+
+        leaf ipv4-enabled {
+          description "Whether ARS is enabled over IPv4 packets.";
+          type boolean;
+        }
+
+        leaf ipv6-enabled {
+          description "Whether ARS is enabled over IPv6 packets.";
+          type boolean;
+        }
+
+        leaf min-past-load {
+          description "Minimum past load threshold value for ARS quantization process.";
+          type uint16;
+        }
+
+        leaf max-past-load {
+          description "Maximum past load threshold value for ARS quantization process.";
+          type uint16;
+        }
+
+        leaf max-flows {
+          description "Maximum number of flows that can be maintained per ARS profile.";
+          type uint16;
+        }
+
+        leaf remaining-flows {
+          description "Number of remaining flows that can be allocated to max-flows of ARS object.";
+          type uint16;
+        }
+      }
+    }
+  }
+
+  rpc show-ars-object {
+    description "Show ARS objects configurations.";
+    output {
+      list object {
+        key "name";
+
+        leaf name {
+          description "ARS object name";
+          type string;
+        }
+
+        leaf assign-mode {
+          type string;
+        }
+
+        leaf flowlet-idle-time {
+          description "Duration to classifying a flow-let in a macro flow.";
+          type uint16;
+          units "microseconds";
+        }
+
+        leaf max-flows {
+          description "Maximum number of flow states that can be maintained per ARS object.";
+          type uint16;
+        }
+
+        list bond-nexthop {
+          key "vrf ip";
+
+          leaf vrf {
+            type vrf:vrf-ref;
+          }
+
+          leaf ip {
+            description "Nexthop-IP which is a member if nexthop group for which ARS behavior is desired.";
+            type inet:ip-prefix;
+          }
+        }
+
+        leaf-list working-nexthops {
+          description "Nexthops that are currently used for traffic forwarding.";
+          type string;
+        }
+      }
+    }
+  }
+
+  rpc show-ars-port {
+    description "Show ARS port configurations.";
+    output {
+      list port {
+        key "name";
+
+        leaf name {
+          description "Port name.";
+          type cmn:ethernet-port-name;
+        }
+
+        leaf enabled {
+          description "Whether ARS enabled on the port.";
+          type boolean;
+        }
+
+        leaf scaling-factor {
+          description "Scaling factor used for ARS weight calculation on the port.";
+          type uint16;
+        }
+
+        leaf load-weight {
+          description "Weight for allocating load to the port according to its speed.";
+          type uint8;
+        }
+      }
+    }
+  }
+}

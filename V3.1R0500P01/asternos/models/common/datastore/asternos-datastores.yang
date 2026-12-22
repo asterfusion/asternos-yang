@@ -1,0 +1,44 @@
+module asternos-datastores {
+	yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-datastores";
+	prefix ds;
+
+	organization
+		"AsterNOS";
+
+	contact
+		"AsterFusion";
+
+	description
+		"AsterNOS datastore operations";
+
+	revision 2023-11-21 {
+		description
+			"Initial revision.";
+	}
+  
+  rpc copy-config {
+    description
+      "Equivalent to NETCONF copy-config operation.
+      This rpc endpoint provides datastore operations for RESTCONF.";
+
+    input {
+      leaf source {
+        type enumeration {
+          enum "startup";
+          enum "running";
+          enum "candidate";
+        }
+        mandatory true;
+      }
+
+      leaf target {
+        type enumeration {
+          enum "startup";
+          enum "candidate";
+        }
+        mandatory true;
+      }
+    }
+  }
+}

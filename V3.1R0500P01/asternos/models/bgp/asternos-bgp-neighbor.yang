@@ -1,0 +1,337 @@
+module asternos-bgp-neighbor {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-bgp-neighbor";
+  prefix bgp-neighbor;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-bgp-common {
+    prefix bgpcommon;
+  }
+
+  import asternos-interfaces {
+    prefix if;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "This module describes a YANG model for BGP protocol
+    configuration.It is a limited subset of all of the configuration
+    parameters available in the variety of vendor implementations,
+    hence it is expected that it would be augmented with vendor-
+    specific configuration data as needed. Additional modules or
+    submodules to handle other aspects of BGP configuration,
+    including policy, VRFs, VPNs, and additional address families
+    are also expected.";
+
+  revision 2024-07-09 {
+    description
+      "Initial revision.";
+  }
+
+  grouping neighbor-update-source {
+    leaf local-address {
+      type union {
+        type inet:ip-address;
+        type cmn:ethernet-port-name;
+        type cmn:sub-ethernet-port-name;
+        type cmn:link-aggregation-name;
+        type cmn:sub-link-aggregation-name;
+        type cmn:loopback-interface-name;
+        type cmn:vlan-name;
+      }
+      description
+        "Local address for the BGP connection.";
+    }
+  }
+
+  grouping structure-neighbor-group-ebgp-multihop {
+    description
+      "Structural grouping used to include EBGP multi-hop
+       configuration for both BGP neighbors and peer groups.";
+    container ebgp-multihop {
+      description
+        "EBGP multi-hop parameters for the BGP group.";
+      leaf enabled {
+        type boolean;
+        default "false";
+        description
+          "When enabled the referenced group or neighbors are
+          permitted to be indirectly connected - including cases
+          where the TTL can be decremented between the BGP peers.";
+      }
+
+      leaf multihop-ttl {
+        type uint8 {
+          range "1..255";
+        }
+        description
+          "Time-to-live value to use when packets are sent to the
+          referenced group or neighbors and ebgp-multihop is
+          enabled.";
+      }
+
+      leaf disable-connected-check {
+        type boolean;
+        default "false";
+        description
+          "When set to 'true' it enforces EBGP neighbors perform multihop.";
+      }
+    }
+  }
+
+  grouping neighbor-bfd-options {
+    container bfd {
+      leaf enable {
+        type boolean;
+        default "false";
+        description
+          "BFD support.";
+      }
+
+      leaf check-ctrlplane-failure {
+        when "../enable = 'true'";
+        type boolean;
+        default "false";
+        description
+          "Link dataplane status with BGP control plane.";
+      }
+
+      leaf profile {
+        when "../enable = 'true'";
+        type string;
+        description
+          "BFD profile name.";
+      }
+    }
+  }
+  grouping structure-neighbor-group-admin-shutdown {
+    description
+      "Structural grouping used to include admin-shutdown
+       configuration for both BGP neighbors and peer groups.";
+    leaf admin-status {
+      type boolean;
+      description
+        "When set to 'true', BGP shutdown communication is enabled.";
+    }
+
+    leaf admin-shutdown-message {
+      when "../admin-status = 'true'";
+      type string;
+      description
+        "Shutdown message.";
+      reference
+        "draft-ietf-idr-shutdown-06";
+    }
+  }
+
+  grouping structure-neighbor-group-graceful-restart {
+    description
+      "Structural grouping used to include graceful-restart
+       configuration for both BGP neighbors and peer groups.";
+    leaf graceful-restart {
+      type boolean;
+      default "false";
+      description
+        "Enable or disable the graceful-restart capability.
+         Setting this value to 'true' enables the graceful-restart
+         and helper both at peer level. Setting this value to 'false'
+         disables graceful restart and helper mode. The peer will inherit
+         global configuration.";
+    }
+
+    leaf graceful-restart-helper {
+      type boolean;
+      default "false";
+      description
+        "Setting this value to 'true' enables helper mode for the peer
+         Setting this value to 'false' disables the helper mode. The
+         peer will inherit global configuration.";
+    }
+  }
+
+  grouping neighbor-parameters {
+    leaf local-as {
+      type uint32 {
+        range "1..4294967295";
+      }
+      description
+        "The local autonomous system number that is to be used when
+           establishing sessions with the remote peer or peer group, if
+           this differs from the global BGP router autonomous system
+           number.";
+    }
+
+    leaf no-prepend {
+      when "../local-as != 0";
+      type boolean;
+      default "false";
+      description
+        "Do not prepend local-as to updates from EBGP peers. When
+          set to 'true' it will not prepend local-as to updates. When
+          set to 'false' it will prepend local-as to updates.";
+    }
+
+    leaf replace-as {
+      type boolean;
+      default "false";
+      description
+        "Do not prepend local-as to updates from IBGP peers.";
+    }
+
+    leaf description {
+      type string {
+        length "1..254";
+      }
+      description
+        "Description of the neighbor.";
+    }
+
+    leaf password {
+      type cmn:credential-string;
+      description
+        "Actual password.";
+    }
+
+    leaf solo {
+      type boolean;
+      default "false";
+      description
+        "Solo peer - part of its own update group.";
+    }
+
+    leaf as-path-loop-detect {
+      type boolean;
+      default "false";
+      description
+        "AS_PATH loop detection.";
+    }
+
+    leaf tcp-mss {
+      type uint16;
+      description
+        "TCP MSS value.";
+    }
+
+    uses neighbor-update-source;
+
+    uses structure-neighbor-group-ebgp-multihop;
+
+    uses neighbor-bfd-options;
+
+    uses structure-neighbor-group-admin-shutdown;
+
+    uses structure-neighbor-group-graceful-restart;
+
+    uses bgpcommon:mp-all-afi-safi-list-contents;
+  }
+
+  grouping structure-neighbor-group-as-path-options {
+    description
+      "Structural grouping used to include AS_PATH manipulation
+       configuration both BGP neighbors and peer groups.";
+    leaf allow-own-as {
+        type boolean;
+        default "false";
+        description
+          "When set to 'true' only accept my AS in the as-path.";
+    }
+
+    leaf allow-own-as-count {
+      type uint8 {
+        range "1..10";
+      }
+      description
+        "Specify the number of occurrences of the local BGP
+         speaker's AS that can occur within the AS_PATH before it
+         is rejected.";
+    }
+
+    leaf allow-own-origin-as {
+      type boolean;
+      default "false";
+      description
+        "When set to 'true' only accept my AS in the as-path
+         if the route was originated in my AS. This is mutually exclusive with allow-own-as-count.";
+    }
+  }
+
+  grouping structure-neighbor-default-originate-options {
+    description
+      "Structural grouping used to include default-originate
+       configuration for both BGP neighbors and peer groups.";
+    leaf default-originate {
+      type boolean;
+      default "false";
+      description
+        "If set to 'true', send the default-route to the neighbour(s).";
+    }
+
+    leaf default-originate-route-map {
+      type string;
+      description
+        "Route-map to specify criteria to originate default.";
+    }
+  }
+
+  grouping structure-neighbor-nexthop-self {
+
+    leaf next-hop-self {
+      type boolean;
+      default "false";
+      description
+        "When set to 'true', EBGP learned routes are announced with the
+        local speaker's nexthop.";
+    }
+
+    leaf next-hop-self-force {
+      type boolean;
+      default "false";
+      description
+        "When set to 'true', EBGP learned routes are announced with the
+        local speaker's nexthop.";
+    }
+  }
+
+  grouping structure-neighbor-route-reflector {
+    leaf route-reflector-client {
+      type boolean;
+      default "false";
+      description
+        "Configure a neighbor as route reflector client.";
+    }
+  }
+
+  grouping structure-neighbor-group-soft-reconfiguration {
+    description
+      "Structural grouping used to include soft-reconfiguration
+       configuration for both BGP neighbors and peer groups.";
+    leaf soft-reconfiguration {
+      type boolean;
+      default "false";
+      description
+        "Allow inbound soft reconfiguration for this neighbor.";
+    }
+  }
+
+  grouping neighbor-as-override {
+    leaf as-override {
+      type boolean;
+      default "false";
+      description
+        "When set to 'true' it will override the AS number in the
+         received BGP update with the local AS number.";
+    }
+  }
+}

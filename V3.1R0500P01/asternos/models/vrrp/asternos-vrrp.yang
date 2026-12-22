@@ -1,0 +1,284 @@
+module asternos-vrrp {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-vrrp";
+  prefix vrrp;
+
+  import asternos-interfaces {
+    prefix if;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "YANG model for Virtual Router Redundancy Protocol.";
+
+  revision 2025-06-09 {
+    description
+      "Initial revision.";
+  }
+
+  grouping ip-vrrp-config {
+    description
+      "Configuration data for VRRP on IP interfaces";
+    leaf vrid {
+      type uint8 {
+        range "0..255";
+      }
+      description
+        "Set the virtual router id for use by the VRRP group. 
+        This usually also determines the virtual MAC address that is
+        generated for the VRRP group.";
+    }
+
+    leaf priority {
+      type uint8 {
+        range "1..254";
+      }
+      default "100";
+      description
+        "Specifies the sending VRRP interface's priority
+         for the virtual router. Higher values equal higher
+         priority";
+    }
+
+    list track-interface {
+      key "interface";
+      description
+        "tracking interface.";
+
+      max-elements 8;
+
+      leaf interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:sub-link-aggregation-name;
+          type cmn:loopback-interface-name;
+          type cmn:vlan-name;
+        }
+        description
+          "Configure one or more tracking interfaces for the
+          VRRP group";
+      }
+
+      leaf priority-decrement {
+        type uint8 {
+          range "10..50";
+        }
+        default "20";
+        description
+          "Specifies how much to decrement the priority
+          of the VRRP instance if the tracking interface
+          goes down";
+      }
+    }
+
+    leaf preempt {
+      type boolean;
+      default "true";
+      description
+        "When set to true, enables preemption by a higher
+         priority backup router of a lower priority master router";
+    }
+
+    leaf advertisement-interval {
+      type uint16 {
+        range "10..40950";
+      }
+      units "milliseconds";
+      default "1000";
+      description
+        "Sets the interval between successive VRRP advertisements;
+         For Version 3 the value must be multiple of 10;
+         For Version 2 the value must be multiple of 1000;";
+    }
+
+    leaf admin-status {
+      type boolean;
+      default "true";
+      description
+        "Administrative status for this VRRP group.";
+    }
+  }
+
+  grouping vrrp-bfd-group {
+    container bfd-monitoring {
+      leaf dest-addr {
+        mandatory true;
+        type inet:ipv4-address;
+         description
+            "Configure BFD destination IPv4 addresses for the
+             VRRP group";
+      }
+      leaf profile {
+        type string {
+          length "1..64";
+        }
+        description
+          "Let BFD use a pre-configured profile.";
+      }
+    }
+  }
+
+  grouping vrrp6-bfd-group {
+    container bfd-monitoring {
+      leaf dest-addr {
+        mandatory true;
+        type inet:ipv6-address;
+         description
+            "Configure BFD destination IPv6 addresses for the
+             VRRP group";
+      }
+      leaf profile {
+        type string {
+          length "1..64";
+        }
+        description
+          "Let BFD use a pre-configured profile.";
+      }
+    }
+  }
+
+  grouping vrrp6-group {
+    container vrrps {
+      list vrrp {
+        key "vrid";
+        description
+          "List of VRRP groups, keyed by virtual router id";
+        uses ip-vrrp-config;
+        uses vrrp6-bfd-group;
+
+        leaf-list virtual-address {
+          type inet:ipv6-prefix;
+          min-elements 1;
+          max-elements 4;
+          description
+            "Configure one or more IPv6 virtual addresses for the
+              VRRP group";
+        }
+      }
+    }
+  }
+
+  grouping vrrp4-group {
+    container vrrps {
+      description
+        "Enclosing container for VRRP groups handled by this
+         IP interface";
+      reference
+        "RFC 5798 - Virtual Router Redundancy Protocol
+         (VRRP) Version 3 for IPv4 and IPv6";
+      list vrrp {
+        key "vrid";
+        max-elements 16;
+        description
+          "List of VRRP groups, keyed by virtual router id";
+        uses ip-vrrp-config;
+
+        leaf version {
+          type enumeration {
+            enum v2 {
+              description
+                "VRRP version 2.";
+            }
+            enum v3 {
+              description
+                "VRRP version 3.";
+            }
+          }
+          default v3;
+        }
+        leaf checksum-with-ipv4-pseudoheader {
+          when "../version = 'v3'";
+          type boolean;
+          default "true";
+          description
+            "Enabled if VRRPv3 checksum for IPv4 involves pseudoheader";
+        }
+        uses vrrp-bfd-group;
+
+        leaf-list virtual-address {
+          type inet:ipv4-prefix;
+          min-elements 1;
+          max-elements 4;
+          description
+            "Configure one or more IPv4 virtual addresses for the
+              VRRP group";
+        }
+      }
+    }
+  }
+  rpc show-vrrp {
+    description
+      "Show VRRP instance information.";
+    input {
+      leaf interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:sub-link-aggregation-name;
+          type cmn:vlan-name;
+        }
+      }
+      leaf vrid {
+        type uint8 {
+          range 0..255;
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+  rpc show-vrrp6 {
+    description
+      "Show VRRP6 instance information.";
+    input {
+      leaf interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:sub-link-aggregation-name;
+          type cmn:vlan-name;
+        }
+      }
+      leaf vrid {
+        type uint8 {
+          range 0..255;
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+  rpc show-vrrp-summary {
+    description
+      "Show VRRP summary.";
+    output {
+      anydata data;
+    }
+  }
+  rpc show-vrrp6-summary {
+    description
+      "Show VRRP6 summary.";
+    output {
+      anydata data;
+    }
+  }
+}

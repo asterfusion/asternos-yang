@@ -1,0 +1,164 @@
+module asternos-system-config {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-system-config";
+  prefix system-config;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  import asternos-mgmt-interface {
+    prefix mgmtintf;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for the System config";
+
+  revision 2024-12-03 {
+    description
+      "Initial revision.";
+  }
+
+  typedef source-interface {
+    type union{
+      type vrf:vrf-ref;
+      type cmn:ethernet-port-name;
+      type cmn:link-aggregation-name;
+      type cmn:vlan-id;
+      type cmn:mgmt-interface-name;
+    }
+    description
+      "Source interface name.";
+  }
+
+  container system-config {
+    description
+      "System level configurations.";
+
+    leaf router-type {
+      type enumeration {
+        enum leaf;
+        enum spine;
+      }
+      description
+        "Router type.";
+    }
+
+    leaf hostname {
+      type string {
+        pattern "[A-Za-z0-9-.]{1,63}";
+      }
+      description
+        "This system's network name";
+    }
+
+    leaf cmis-manager-enabled {
+      type boolean;
+      default false;
+      description
+        "Device cmis manager ability state.";
+    }
+
+    leaf tcam-profile {
+      type enumeration {
+        enum default;
+        enum host;
+        enum lpm;
+        enum vrf;
+        enum multicast;
+      }
+      description
+        "TCAM profile information, only available when device asic_type is innovium.";
+    }
+
+    leaf telnet-server-enabled {
+      type boolean;
+      default false;
+      description
+        "telnet server state.";
+    }
+
+    leaf ssh-server-enabled {
+      type boolean;
+      default true;
+      description
+        "SSH server state.";
+    }
+
+    leaf ftp-server-enabled {
+      type boolean;
+      default false;
+      description
+        "FTP server state.";
+    }
+
+    leaf ftp-server-source {
+      type union{
+        type cmn:ethernet-port-name;
+        type cmn:link-aggregation-name;
+        type cmn:sub-ethernet-port-name;
+        type cmn:sub-link-aggregation-name;
+        type cmn:vlan-name;
+        type cmn:mgmt-interface-name;
+        type vrf:vrf-ref;
+      }
+      description
+        "FTP server source which is vrf or interface.";
+    }
+
+    leaf tftp-server-enabled {
+      type boolean;
+      default false;
+      description
+        "TFTP server state.";
+    }
+
+    leaf tftp-server-source {
+      type union{
+        type cmn:ethernet-port-name;
+        type cmn:link-aggregation-name;
+        type cmn:sub-ethernet-port-name;
+        type cmn:sub-link-aggregation-name;
+        type cmn:vlan-name;
+        type cmn:mgmt-interface-name;
+        type vrf:vrf-ref;
+      }
+      description
+        "TFTP server source which is vrf or interface..";
+    }
+
+    leaf bridge-mac {
+      type yang:mac-address;
+      description
+        "Bridge mac.";
+    }
+
+    leaf portupdelay {
+      type uint8 {
+        range "0 | 2..60";
+      }
+      description
+        "Link delay time.";
+    }
+
+    leaf timezone {
+      type string;
+      description
+        "System timezone.";
+    }
+  }
+}

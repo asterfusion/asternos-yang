@@ -1,0 +1,378 @@
+module asternos-igmp-snooping {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-igmp-snooping";
+  prefix igmp-snooping;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for IGMP-Snooping.";
+
+  revision 2025-11-14 {
+    description
+    "IGMP-Snooping Initial revision.";
+  }
+
+  typedef igmp-version {
+      type uint8 {
+          range 1..3;
+      }
+      description
+        "IGMP Version.";
+      reference "v1 = RFC1112, v2 = RFC2236, v3 = RFC3376";
+  }
+
+  typedef igmp-interval-type {
+      type uint16 {
+        range 1..1024;
+      }
+      units "seconds";
+      description
+        "Interval at which the router sends the IGMP query message toward
+        the upstream neighbor.";
+      reference "RFC3376 8.2 Page 40";
+  }
+
+  grouping admin-config {
+    description
+      "Re-usable grouping to enable or disable a particular feature.";
+
+    leaf enabled {
+      type boolean;
+      default false;
+      description
+        "When set to true, the functionality within which this
+        leaf is defined is enabled, when set to false it is
+        explicitly disabled.";
+    }
+  }
+
+  container igmp-snooping {
+    description
+    "IGMP-Snooping parameters.";
+
+    list vlan {
+      key "vlan-name";
+      description "The list of vlan with IGMP Snooping enabled.";
+
+      leaf vlan-name {
+        type cmn:vlan-name;
+        description "VLAN identity";
+      }
+
+      uses admin-config;
+
+      leaf version {
+        type igmp-version;
+        default 3;
+        description
+        "IGMP Version.";
+      }
+
+      leaf querier-enabled {
+        type boolean;
+        default false;
+        description "Enable the querier function of IGMP Snooping";
+      }
+
+      leaf query-interval {
+        type igmp-interval-type;
+        default 125;
+        units "seconds";
+        description
+          "Interval at which the router sends the IGMP membership queries.";
+      }
+
+      leaf querier-last-member-interval {
+        type uint16 {
+          range "1..25";
+        }
+        default 1;
+        units "seconds";
+        description "Time for final membership verification before pruning a multicast group";
+      }
+
+      leaf querier-max-response-time {
+        type uint16 {
+          range "1..25";
+        }
+        default 10;
+        units "seconds";
+        description "The maximum time interval (in seconds) that a multicast receiver (end device) can delay
+         sending an IGMP Report/Response message after receiving an IGMP Query from the IGMP Snooping querier.";
+      }
+
+      leaf querier-source {
+        type inet:ipv4-address-no-zone;
+        default "0.0.0.0";
+        description "Source IP address of the query message";
+      }
+
+      leaf proxy-enabled {
+        type boolean;
+        default false;
+        description "Enable the proxy function of IGMP Snooping";
+      }
+
+      leaf prompt-leave {
+        type boolean;
+        default false;
+        description "Enables switches to immediately prune multicast traffic for a group from a port upon
+        receiving an IGMP Leave message, without sending final member queries (speeds up multicast stream
+        termination for single-receiver ports).";
+      }
+
+      leaf robustness {
+        type uint16 {
+          range "1..255";
+        }
+        default 2;
+        description "A configurable integer that defines the number of IGMP Query retransmissions or IGMP Leave message
+        confirmations, enhancing multicast membership stability against packet loss.";
+      }
+    }
+
+    list static-l2mc-config {
+      key "vlan-name port";
+
+      leaf vlan-name {
+        type cmn:vlan-name;
+        description "VLAN identity";
+      }
+
+      leaf port {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description "Port name; it must be a VLAN member.";
+      }
+
+      leaf role {
+        type enumeration {
+          enum router-port;
+          enum member-port;
+        }
+        description "Configure statically whether this interface acts as a static member interface or a
+        router interface in the VLAN.";
+      }
+
+      leaf prompt-leave {
+        when "../role = 'member-port'";
+        type boolean;
+        default false;
+        description "The local configuration under an interface has higher priority than the global configuration
+        under a VLAN.";
+      }
+
+      leaf group-limit {
+        when "../role = 'member-port'";
+        type uint16 {
+          range "1..4095";
+        }
+        default 4095;
+        description "A configurable value that restricts the maximum number of multicast groups an interface or
+        VLAN can join, preventing excessive multicast traffic and resource exhaustion.";
+      }
+
+      list l2mc-entry {
+        key "source group";
+        when "../role = 'member-port'";
+
+        leaf source {
+          type inet:ipv4-address-no-zone;
+          description "Source address of multicast.";
+        }
+
+        leaf group {
+          type inet:ipv4-address-no-zone;
+          description "Multicast address.";
+        }
+
+        leaf mode {
+          type enumeration {
+            enum forward;
+            enum blocked;
+          }
+          mandatory true;
+          description "If it is set to 'forward', traffic that meets the requirements will be forwarded;
+          if it is set to 'blocked', traffic that meets the requirements will be discarded.";
+        }
+      }
+
+    }
+  }
+
+  rpc show-igmp-snooping-l2mc-table {
+    input {
+      leaf vlan-name {
+        type cmn:vlan-name;
+        description "VLAN identity";
+      }
+    }
+
+    output {
+      list l2mc-entry { 
+        key "vlan-name port source group";
+
+        leaf vlan-name {
+          type cmn:vlan-name;
+          description "VLAN identity";
+        }
+
+        leaf port {
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:link-aggregation-name;
+          }
+          description "Port name; it must be a VLAN member.";
+        }
+        leaf source {
+          type inet:ipv4-address-no-zone;
+          description "Source address of multicast.";
+        }
+
+        leaf group {
+          type inet:ipv4-address-no-zone;
+          description "Multicast address.";
+        }
+
+        leaf mode {
+          type enumeration {
+            enum forward;
+            enum blocked;
+          }
+          mandatory true;
+          description "If it is set to 'forward', traffic that meets the requirements will be forwarded;
+          if it is set to 'blocked', traffic that meets the requirements will be discarded.";
+        }
+
+        leaf l2mc-entry-type {
+          type enumeration {
+            enum static;
+            enum dynamic;
+          }
+          description "Indicates whether the entry is statically configured or dynamically learned.";
+        }
+      }
+    }
+  }
+
+  rpc show-igmp-snooping-router-port {
+    input {
+      leaf vlan-name {
+        type cmn:vlan-name;
+        description "VLAN identity";
+      }
+    }
+
+    output {
+      list router-port { 
+        key "vlan-name port";
+        leaf vlan-name {
+          type cmn:vlan-name;
+          description "VLAN identity";
+        }
+        leaf port {
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:link-aggregation-name;
+          }
+          description "Port name; it must be a VLAN member.";
+        }
+        leaf router-port-type {
+          type enumeration {
+            enum static;
+            enum dynamic;
+          }
+          description "Indicates whether the entry is statically configured or dynamically learned.";
+        }
+      }
+    }
+  }
+
+  rpc show-igmp-snooping {
+    input {
+      leaf vlan-name {
+        type cmn:vlan-name;
+        description "VLAN identity";
+      }
+    }
+
+    output {
+      list igmp-snooping-entry { 
+        key "vlan-name";
+
+        leaf vlan-name {
+          type cmn:vlan-name;
+          description "VLAN identity";
+        }
+
+        leaf version {
+          type uint8 {
+            range "1..3";
+          }
+          description "IGMP version.";
+        }
+        leaf igmp-snooping-enabled {
+          type boolean;
+          description "If it is set to 'true', IGMP snooping is enabled.";
+        }
+
+        leaf prompt-leave {
+          type boolean;
+          description "If it is set to 'true', the router sends a leave message when the last member leaves a group.";
+        }
+        leaf robustness {
+          type uint16;
+          description "The robustness variable is used to detect and recover from malfunctions in the IGMP
+          implementation.";
+        }
+
+        leaf proxy-enabled {
+          type boolean;
+          description "If it is set to 'true', the router acts as a proxy.";
+        }
+        leaf querier-enabled {
+          type boolean;
+          description "If it is set to 'true', the router is a querier.";
+        }
+        leaf query-interval {
+          type uint16 {
+            range "1..65535";
+          }
+          description "The time interval between sending IGMP Queries.";
+        }
+
+        leaf last-member-query-interval {
+          type uint16 {
+            range "1..65535";
+          }
+        }
+        leaf query-max-response-time {
+          type uint16 {
+            range "1..255";
+          }
+          description "The maximum time allowed for a response to an IGMP Query.";
+        }
+        leaf querier-source {
+          type inet:ipv4-address-no-zone;
+          description "Source address of querier.";
+        }
+      }
+    }
+  }
+}
+

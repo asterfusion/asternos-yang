@@ -1,0 +1,397 @@
+module asternos-bgp-common {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-bgp-common";
+  prefix bgp-common;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "This module describes a YANG model for BGP protocol
+    configuration.It is a limited subset of all of the configuration
+    parameters available in the variety of vendor implementations,
+    hence it is expected that it would be augmented with vendor-
+    specific configuration data as needed. Additional modules or
+    submodules to handle other aspects of BGP configuration,
+    including policy, VRFs, VPNs, and additional address families
+    are also expected.";
+
+  revision 2024-07-09 {
+    description
+      "Initial revision.";
+  }
+
+  identity afi-safi-type {
+    description
+      "Base type for AFI/SAFI types.";
+  }
+
+  identity ipv4-unicast {
+    base afi-safi-type;
+    description
+      "IPv4 address family.";
+  }
+
+  identity ipv6-unicast {
+    base afi-safi-type;
+    description
+      "IPv6 address family.";
+  }
+
+  identity l2vpn-evpn {
+    base afi-safi-type;
+    description
+      "L2VPN address family.";
+  }
+
+  typedef route-types {
+    type enumeration {
+      enum "kernel";
+
+      enum "connected";
+
+      enum "static";
+
+      enum "rip";
+
+      enum "ospf";
+
+      enum "isis";
+
+      enum "eigrp";
+
+      enum "nhrp";
+
+      enum "table";
+
+      enum "vnc";
+
+      enum "vnc-direct";
+
+      enum "babel";
+
+      enum "openfabric";
+
+      enum "default-route";
+
+      enum "ripng";
+
+      enum "ospf6";
+    }
+  }
+
+  grouping route-selection {
+    container route-selection {
+      description
+        "Grouping for route selection configuration";
+
+      leaf multipath-relax {
+        type boolean;
+        default false;
+        description
+            "Allow load sharing across routes that have different AS paths.";
+      }
+
+      leaf multi-path-as-set {
+        when "../multipath-relax = 'true'";
+        type boolean;
+        default "false";
+        description
+            "Multi-path with AS-SET, When set to 'true' it adds AS set
+            information for aggregate routes, When set to 'false' it
+            prevents AS set generation.";
+      }
+    }
+  }
+
+  grouping med-config {
+    description
+      "Configuration relating to MED.";
+    container med-config {
+      leaf max-med-onstart-up-time {
+        type uint32 {
+          range "5..86400";
+        }
+        units "seconds";
+        description
+          "Tells the router to announce routes with MED value,
+           This MED value is applicable for this duration during
+           start-up.";
+      }
+      leaf max-med-onstart-up-value {
+        type uint32;
+        default "4294967294";
+        description
+          "Tells the router to announce routes with this MED value
+           This MED value is applicable for start-up time.";
+      }
+    }
+  }
+
+  grouping global-group-use-multiple-paths {
+    description
+      "Common grouping used for both global and groups which provides
+       configuration parameters relating to use of multiple paths.";
+    leaf ebgp-maximum-paths {
+      type uint16;
+      default "256";
+      description
+        "Maximum number of parallel paths to consider when using
+         BGP multi-path for EBGP. The default is to use a single path.";
+    }
+
+    leaf ibgp-maximum-paths {
+      type uint16;
+      default "256";
+      description
+        "Maximum number of parallel paths to consider when using
+         BGP multi-path for IBGP. The default is to use a single path.";
+    }
+
+    leaf ibgp-cluster-length-list {
+      when "../ibgp-maximum-paths != 0";
+      type boolean;
+      default "false";
+      description
+        "When set to 'true' route with the shortest cluster-list
+         length is used. The cluster-list reflects the IBGP
+         reflection path the route has taken. It's the part
+         of route selection algo.";
+    }
+  }
+
+  grouping global-redistribute {
+    description
+      "List of route redistribution per AFI.";
+    list redistribution {
+      key "route-type";
+      leaf route-type {
+        type route-types;     //引用frr-rt-type:frr-route-types  枚举类型kernel/static/connected/ospf/rip/isis/bgp等
+        description
+          "Protocol route type.";
+      }
+
+      leaf metric {
+        type uint32;
+        description
+          "Metric for redistributed routes.";
+      }
+
+      leaf route-map-import {
+        type string;
+      }
+    }
+  }
+
+  grouping distances-config {
+    description
+      "Configuration relating to BGP administrative distances.";
+    container distance {
+      leaf ebgp-distance {
+        type uint8 {
+          range "1..255";
+        }
+        description
+          "Administrative distance for EBGP routes.";
+      }
+
+      leaf ibgp-distance {
+        type uint8 {
+          range "1..255";
+        }
+        description
+          "Administrative distance for IBGP routes.";
+      }
+
+      leaf local-distance {
+        type uint8 {
+          range "1..255";
+        }
+        description
+          "Administrative distance for locally originated routes.";
+      }
+    }
+  }
+
+  grouping mp-afi-safi-agg-route-config {
+    leaf as-set {
+      type boolean;
+      default "false";
+      description
+        "When set to 'true' AS set path information is generated
+         for aggregate address. When set to 'false' AS set path
+         information is not generated.";
+    }
+
+    leaf summary-only {
+      type boolean;
+      default "false";
+      description
+        "When set to 'true' it advertise only the aggregate route
+         and suppress the advertisement of all the component routes.
+         When set to 'false' all more-specific routes summarized
+         by the aggregate route are advertised.";
+    }
+
+    leaf route-map-export {
+      type string;
+      description
+        "Route map to apply to aggregate route.";
+    }
+
+    leaf origin {
+      type enumeration {
+        enum "igp" {
+          value 0;
+          description
+            "Local IGP.";
+        }
+        enum "egp" {
+          value 1;
+          description
+            "Remote EGP.";
+        }
+        enum "incomplete" {
+          value 2;
+          description
+            "Unknown heritage.";
+        }
+        enum "unspecified" {
+          value 255;
+          description
+            "Unspecified.";
+        }
+      }
+      default "unspecified";
+      description
+        "BGP origin type.";
+    }
+
+    leaf match-med {
+      type boolean;
+      default "false";
+      description
+        "When set to 'true' aggregate-route matches only
+         med.";
+    }
+
+    leaf suppress-map {
+      type string;
+      description
+        "Suppress more specific routes specified in route-map.";
+    }
+  }
+
+  grouping global-graceful-shutdown {
+    description
+      "Structural grouping used to include graceful-shutdown
+       configuration for both BGP neighbors and peer groups.";
+    leaf graceful-shutdown {
+      type boolean;
+      default "false";
+      description
+        "Enable graceful-shutdown feature.";
+    }
+  }
+
+  grouping global-bgp-config {
+
+    leaf default-shutdown {
+      type boolean;
+      default "false";
+      description
+        "Apply administrative shutdown to newly configured peers.";
+    }
+
+    leaf ebgp-requires-policy {
+      type boolean;
+      default "true";
+      description
+        "When set to 'true' BGP speaker requires in and out policy
+         for EBGP peers (RFC8212).";
+    }
+
+    leaf always-compare-med {
+      type boolean;
+      default "false";
+      description
+        "When set to 'true' BGP always compares MED attribute
+         across different neighboring ASes.";
+    }
+  }
+
+  grouping mp-all-afi-safi-list-contents {
+    description
+      "A common grouping used for contents of the list that is used
+       for AFI-SAFI entries.";
+    container ipv4-unicast {
+      description
+        "IPv4 unicast configuration options.";
+    }
+
+    container ipv6-unicast {
+      description
+        "IPv6 unicast configuration options.";
+    }
+    container l2vpn-evpn {
+      description
+        "BGP EVPN configuration options.";
+    }
+  }
+
+  grouping mp-afi-safi-config {
+    description
+      "Configuration parameters used for all BGP AFI-SAFIs.";
+    leaf type {
+      type identityref {
+        base afi-safi-type;
+      }
+      description
+        "AFI, SAFI.";
+    }
+  }
+
+  grouping neighbor-remote-as {
+    leaf remote-as-type {
+      type enumeration {
+        enum "internal" {
+          description
+            "Internal BGP peer.";
+        }
+        enum "external" {
+          description
+            "External BGP peer.";
+        }
+      }
+    }
+
+    leaf remote-as {
+      type inet:as-number;
+      description
+        "The remote autonomous system number received in
+         the BGP OPEN message.";
+      reference
+        "RFC 4271";
+    }
+  }
+
+  grouping structure-neighbor-group-filter-config {
+    description
+      "Structural grouping used to include filter
+       configuration for both BGP neighbors and peer groups.";
+    leaf route-map-import {
+      type string;
+    }
+
+    leaf route-map-export {
+      type string;
+    }
+  }
+}

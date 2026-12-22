@@ -1,0 +1,1127 @@
+module asternos-bgp {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-bgp";
+  prefix bgp;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  import asternos-interfaces {
+    prefix if;
+  }
+
+  import asternos-bgp-common {
+    prefix bgpcommon;
+  }
+
+  import asternos-bgp-neighbor {
+    prefix bgpnb;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "This module describes a YANG model for BGP protocol
+    configuration.It is a limited subset of all of the configuration
+    parameters available in the variety of vendor implementations,
+    hence it is expected that it would be augmented with vendor-
+    specific configuration data as needed. Additional modules or
+    submodules to handle other aspects of BGP configuration,
+    including policy, VRFs, VPNs, and additional address families
+    are also expected.";
+
+  revision 2024-07-09 {
+    description
+      "Initial revision.";
+  }
+
+  typedef set-types {
+    type enumeration {
+      enum "STANDARD";
+
+      enum "EXPANDED";
+    }
+  }
+
+  typedef action-types {
+    type enumeration {
+      enum "deny";
+
+      enum "permit";
+    }
+  }
+
+  grouping mp-afi-unicast-common {
+    uses bgpcommon:global-group-use-multiple-paths;
+
+    uses bgpcommon:global-redistribute;
+
+    uses bgpcommon:distances-config;
+  }
+
+  container bgp {
+    description
+      "Top-level configuration for the BGP router.";
+    list bgp-instance {
+      key "vrf-name";
+      leaf vrf-name {
+        type vrf:vrf-ref;
+        description
+          "Name of the VRF instance.";
+      }
+      container global {
+        leaf as-number {
+          type inet:as-number;
+          description
+            "Local autonomous system number.";
+          mandatory true;
+        }
+        leaf router-id {
+          type yang:dotted-quad;
+          description
+            "Router id of the BGP router.";
+        }
+
+        uses bgpcommon:med-config;
+
+        uses bgpcommon:route-selection;
+
+        uses bgpcommon:global-graceful-shutdown;
+
+        uses bgpcommon:global-bgp-config;
+
+        leaf dynamic-neighbors-limit {
+          type uint32 {
+            range "1..65535";
+          }
+          description
+            "Maximum number of BGP Dynamic Neighbors that can be created.";
+        }
+
+        leaf reject-as-sets {
+          type boolean;
+          default "false";
+          description
+            "Reject AS-SET in BGP updates.";
+        }
+
+        leaf admin-shutdown {
+          type boolean;
+          default "false";
+          description
+            "Shutdown BGP.";
+        }
+
+        leaf admin-shutdown-message {
+          type string;
+          description
+            "Shutdown message.";
+        }
+
+        leaf route-map-delay-time {
+          type uint16 {
+            range "0..600";
+          }
+          units "seconds";
+          default "5";
+          description
+            "Route map delay.";
+        }
+
+        leaf graceful-restart {
+          type boolean;
+          default "false";
+          description
+            "Enable BGP graceful restart.";
+        }
+
+        leaf graceful-restart-restart-time {
+          type uint32 {
+            range "0..4095";
+          }
+          units "seconds";
+          default "120";
+          description
+            "Time to wait before restarting the BGP session.";
+        }
+
+        leaf default-ipv4-unicast {
+          type boolean;
+          default "true";
+        }
+
+        leaf default-ipv6-unicast {
+          type boolean;
+          default "false";
+        }
+
+        leaf default-l2vpn-evpn {
+          type boolean;
+          default "false";
+        }
+
+        uses bgpcommon:mp-all-afi-safi-list-contents;
+      }
+      container neighbors {
+        list neighbor {
+          key "address-or-interface";
+          leaf address-or-interface {
+            type union {
+              type inet:ip-address;
+              type cmn:ethernet-port-name;
+              type cmn:sub-ethernet-port-name;
+              type cmn:link-aggregation-name;
+              type cmn:sub-link-aggregation-name;
+              type cmn:loopback-interface-name;
+              type cmn:vlan-name;
+            }
+            description
+              "Neighbor's address or interface name.";
+          }
+
+          leaf peer-group-name {
+            type leafref {
+              path "../../../peer-groups/peer-group/name";
+            }
+            description
+              "Peer group of the BGP neighbor.";
+          }
+
+          uses bgpcommon:neighbor-remote-as;
+
+          uses bgpnb:neighbor-parameters;
+
+        }
+      }
+      container peer-groups {
+        list peer-group {
+          key "name";
+          leaf name {
+            type string;
+            description
+              "Name of the BGP peer group.";
+          }
+          leaf-list ipv4-listen-range {
+            type inet:ipv4-prefix;
+            description
+              "Configure BGP dynamic neighbors listen range.";
+          }
+
+          leaf-list ipv6-listen-range {
+            type inet:ipv6-prefix;
+            description
+              "Configure BGP dynamic neighbors listen range.";
+          }
+
+          uses bgpcommon:neighbor-remote-as;
+
+          uses bgpnb:neighbor-parameters;
+
+        }
+      }
+    }
+  }
+
+  augment "/bgp/bgp-instance/global/ipv4-unicast" {
+    list networks {
+      key "prefix";
+      description
+        "A list of network routes.";
+      leaf prefix {
+        type inet:ipv4-prefix;
+        description
+          "IPv4 destination prefix.";
+      }
+
+      leaf backdoor {
+        type boolean;
+        default "false";
+        description
+          "Specify a BGP backdoor route.";
+      }
+
+      leaf route-map {
+        type string;
+        description
+          "Route map to apply to network route.";
+      }
+    }
+
+    list aggregate-route {
+      key "prefix";
+      description
+        "A list of aggregated routes.";
+      leaf prefix {
+        type inet:ipv4-prefix;
+        description
+          "IPv4 destination prefix.";
+      }
+
+      uses bgpcommon:mp-afi-safi-agg-route-config;
+    }
+
+    uses mp-afi-unicast-common;
+
+    leaf route-map-export {
+      type string;
+      description
+        "Route map for route advertisement.";
+    }
+
+    leaf-list import-vrf {
+      type vrf:vrf-ref;
+      description
+        "Import VRF for the address family.";
+    }
+
+    leaf import-vrf-route-map {
+      type string;
+      description
+        "Import VRF route map for the address family.";
+    }
+  }
+
+  augment "/bgp/bgp-instance/global/ipv6-unicast" {
+    list networks {
+      key "prefix";
+      description
+        "A list of network routes.";
+      leaf prefix {
+        type inet:ipv6-prefix;
+        description
+          "IPv6 destination prefix.";
+      }
+
+      leaf backdoor {
+        type boolean;
+        default "false";
+        description
+          "Specify a BGP backdoor route.";
+      }
+
+      leaf route-map {
+        type string;
+        description
+          "Route map to apply to network route.";
+      }
+    }
+
+    list aggregate-route {
+      key "prefix";
+      description
+        "A list of aggregated routes.";
+      leaf prefix {
+        type inet:ipv6-prefix;
+        description
+          "IPv6 destination prefix.";
+      }
+
+      uses bgpcommon:mp-afi-safi-agg-route-config;
+    }
+
+    uses mp-afi-unicast-common;
+
+    leaf route-map-export {
+      type string;
+      description
+        "Route map for route advertisement.";
+    }
+
+    leaf-list import-vrf {
+      type vrf:vrf-ref;
+      description
+        "Import VRF for the address family.";
+    }
+
+    leaf import-vrf-route-map {
+      type string;
+      description
+        "Import VRF route map for the address family.";
+    }
+  }
+
+  augment "/bgp/bgp-instance/global/l2vpn-evpn" {
+    leaf advertise-all-vni {
+      type boolean;
+       default false;
+      description
+        "Advertise all VNI.";
+    }
+
+    leaf advertise-default-gateway {
+      type boolean;
+      default false;
+      description
+        "Advertise default gateway.";
+    }
+
+    leaf advertise-svi-ip {
+      type boolean;
+      default false;
+      description
+        "Advertise SVI IP. Note that you should not enable both the advertise-svi-ip 
+        and the advertise-default-gw at the same time.";
+    }
+
+    leaf advertise-pip {
+      type boolean;
+      default true;
+      description
+        "Advertise PIP.";
+    }
+
+    leaf advertise-pip-ip {
+      type inet:ipv4-address;
+    }
+
+    leaf advertise-pip-mac {
+      type yang:mac-address;
+    }
+
+    leaf default-originate-ipv4 {
+      type boolean;
+      default false;
+      description
+        "Advertise default route.";
+    }
+
+    leaf default-originate-ipv6 {
+      type boolean;
+      default false;
+      description
+        "Advertise default route.";
+    }
+
+    leaf advertise-ipv4-unicast {
+       type boolean;
+       default false;
+       description
+        "Advertise IPv4 unicast.";
+    }
+
+    leaf advertise-ipv6-unicast {
+      type boolean;
+      default false;
+      description
+        "Advertise IPv6 unicast.";
+    }
+
+    leaf route-distinguisher {
+      type string;
+      description
+        "Route distinguisher.";
+    }
+
+    leaf-list rt-import-list {
+      type string;
+      description
+        "Route target import list.";
+    }
+
+    leaf-list rt-export-list {
+      type string;
+      description
+        "Route target export list.";
+    }
+  }
+
+  augment "/bgp/bgp-instance/neighbors/neighbor/ipv4-unicast" {
+    leaf enable {
+      type boolean;
+      default "true";
+      description
+        "Enable the neighbor.";
+    }
+
+    leaf default-enable {
+      type boolean;
+      default "true";
+      description
+        "Enable default ipv4 unicast.";
+    }
+
+    uses bgpnb:structure-neighbor-group-as-path-options;
+
+    uses bgpnb:structure-neighbor-default-originate-options;
+
+    uses bgpnb:structure-neighbor-nexthop-self;
+
+    uses bgpnb:structure-neighbor-route-reflector;
+
+    uses bgpnb:structure-neighbor-group-soft-reconfiguration;
+
+    uses bgpcommon:structure-neighbor-group-filter-config;
+
+    uses bgpnb:neighbor-as-override;
+  }
+
+  augment "/bgp/bgp-instance/neighbors/neighbor/ipv6-unicast" {
+    leaf enable {
+      type boolean;
+      default "false";
+      description
+        "Enable the neighbor.";
+    }
+
+    leaf default-enable {
+      type boolean;
+      default "false";
+      description
+        "Enable default ipv6 unicast.";
+    }
+
+    uses bgpnb:structure-neighbor-group-as-path-options;
+
+    uses bgpnb:structure-neighbor-default-originate-options;
+
+    uses bgpnb:structure-neighbor-nexthop-self;
+
+    uses bgpnb:structure-neighbor-route-reflector;
+
+    uses bgpnb:structure-neighbor-group-soft-reconfiguration;
+
+    uses bgpcommon:structure-neighbor-group-filter-config;
+
+    uses bgpnb:neighbor-as-override;
+  }
+
+  augment "/bgp/bgp-instance/neighbors/neighbor/l2vpn-evpn" {
+    leaf enable {
+      type boolean;
+      default "false";
+      description
+        "Enable the neighbor.";
+    }
+
+    leaf default-enable {
+      type boolean;
+      default "false";
+      description
+        "Enable default l2vpn evpn.";
+    }
+
+    uses bgpnb:structure-neighbor-group-as-path-options;
+
+    uses bgpnb:structure-neighbor-nexthop-self;
+
+    uses bgpnb:structure-neighbor-route-reflector;
+
+    uses bgpnb:structure-neighbor-group-soft-reconfiguration;
+
+    uses bgpcommon:structure-neighbor-group-filter-config;
+  }
+
+  augment "/bgp/bgp-instance/peer-groups/peer-group/ipv4-unicast" {
+    leaf enable {
+      type boolean;
+      default "true";
+      description
+        "Enable the neighbor.";
+    }
+
+    leaf default-enable {
+      type boolean;
+      default "true";
+      description
+        "Enable default ipv4 unicast.";
+    }
+
+    uses bgpnb:structure-neighbor-group-as-path-options;
+
+    uses bgpnb:structure-neighbor-default-originate-options;
+
+    uses bgpnb:structure-neighbor-nexthop-self;
+
+    uses bgpnb:structure-neighbor-route-reflector;
+
+    uses bgpnb:structure-neighbor-group-soft-reconfiguration;
+
+    uses bgpcommon:structure-neighbor-group-filter-config;
+
+    uses bgpnb:neighbor-as-override;
+  }
+
+  augment "/bgp/bgp-instance/peer-groups/peer-group/ipv6-unicast" {
+    leaf enable {
+      type boolean;
+      default "false";
+      description
+        "Enable the neighbor.";
+    }
+
+    leaf default-enable {
+      type boolean;
+      default "false";
+      description
+        "Enable default ipv6 unicast.";
+    }
+
+    uses bgpnb:structure-neighbor-group-as-path-options;
+
+    uses bgpnb:structure-neighbor-default-originate-options;
+
+    uses bgpnb:structure-neighbor-nexthop-self;
+
+    uses bgpnb:structure-neighbor-route-reflector;
+
+    uses bgpnb:structure-neighbor-group-soft-reconfiguration;
+
+    uses bgpcommon:structure-neighbor-group-filter-config;
+
+    uses bgpnb:neighbor-as-override;
+  }
+
+  augment "/bgp/bgp-instance/peer-groups/peer-group/l2vpn-evpn" {
+    leaf enable {
+      type boolean;
+      default "false";
+      description
+        "Enable the neighbor.";
+    }
+
+    leaf default-enable {
+      type boolean;
+      default "false";
+      description
+        "Enable default l2vpn evpn.";
+    }
+
+    uses bgpnb:structure-neighbor-group-as-path-options;
+
+    uses bgpnb:structure-neighbor-nexthop-self;
+
+    uses bgpnb:structure-neighbor-route-reflector;
+
+    uses bgpnb:structure-neighbor-group-soft-reconfiguration;
+
+    uses bgpcommon:structure-neighbor-group-filter-config;
+  }
+
+  rpc show-bgp-summary {
+    description
+      "Show BGP summary information.";
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+      }
+
+      choice established-failed {
+        case established {
+          leaf established {
+            type empty;
+            description
+              "Display established neighbors.";
+          }
+        }
+        case failed {
+          leaf failed {
+            type empty;
+            description
+              "Display failed neighbors.";
+          }
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-bgp-neighbors {
+    description
+      "Show BGP neighbors information.";
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+      }
+
+      leaf address {
+        type inet:ip-address;
+        description
+          "Neighbor's address.";
+      }
+      choice info-options {
+        case prefix-counts {
+          leaf prefix-counts {
+            type empty;
+            description
+              "Display detailed prefix count information.";
+          }
+        }
+        case advertised-routes {
+          leaf advertised-routes {
+            type empty;
+            description
+              "Display advertised routes.";
+          }
+          leaf advertised-route-map {
+            type string;
+            description
+              "Route-map to modify the attributes.";
+          }
+        }
+        case received-routes {
+          leaf received-routes {
+            type empty;
+            description
+              "Display received routes.";
+          }
+          leaf received-route-map {
+            type string;
+            description
+              "Route-map to modify the attributes.";
+          }
+        }
+        case filtered-routes {
+          leaf filtered-routes {
+            type empty;
+            description
+              "Display filtered routes.";
+          }
+          leaf filtered-route-map {
+            type string;
+            description
+              "Route-map to modify the attributes.";
+          }
+        }
+        case bestpath-routes {
+          leaf bestpath-routes {
+            type empty;
+            description
+              "Display bestpath routes.";
+          }
+        }
+        case received-prefix-filter {
+          leaf received-prefix-filter {
+            type empty;
+            description
+              "Prefix filter to display.";
+          }
+        }
+        case flap-statistics {
+          leaf flap-statistics {
+            type empty;
+            description
+              "Display flap statistics.";
+          }
+        }
+        case dampened-routes {
+          leaf dampened-routes {
+            type empty;
+            description
+              "Display dampened routes.";
+          }
+        }
+        case routes {
+          leaf routes {
+            type empty;
+            description
+              "Display routes.";
+          }
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-bgp {
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+      }
+
+      leaf address {
+        type inet:ip-address;
+        description
+          "Neighbor's address.";
+      }
+      choice path-options {
+        case bestpath {
+          leaf bestpath {
+            type empty;
+            description
+              "Display bestpath information.";
+          }
+        }
+        case multipath {
+          leaf multipath {
+            type empty;
+            description
+              "Display multipath information.";
+          }
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-bgp-community-list {
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+      }
+
+      choice community-list {
+        case number {
+          leaf number {
+            type uint32;
+            description
+              "Community list number.";
+          }
+        }
+        case name {
+          leaf name {
+            type string;
+            description
+              "Community list name.";
+          }
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-bgp-peer-group {
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+      }
+
+      leaf name {
+        type string;
+        description
+          "Peer group name.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-bgp-statistics {
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+      }
+    }
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-bgp-l2vpn-evpn {
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Name of VRF instance.";
+      }
+    }
+
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-evpn-vni {
+    input {
+      leaf vni {
+        type uint32;
+        description
+          "VNI number.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-bgp-vrf-all {
+    output {
+      anydata data;
+    }
+  }
+
+  container extended-community-lists {
+    list extended-community-list {
+      key "name sequence-number";
+      leaf name {
+        type string;
+        description
+          "Name of extended community.";
+      }
+
+      leaf sequence-number {
+        type union {
+          type uint32 {
+            range "0..4294967295";
+          }
+          type enumeration {
+            enum "auto";
+          }
+        }
+        description
+          "The sequence number of the extcommunity-list entry, 
+          'auto' will automatically fill in the missing seq.";
+      }
+
+      leaf set-type {
+        type set-types;
+        description
+          "It tells the parser whether the community strings 
+          that follow are simple exact values (standard) or regex patterns (expanded).";
+        mandatory true;
+      }
+
+      leaf match-action {
+        type action-types;
+        default "permit";
+        description
+          "It sets the action for this entry: permit lets the route through, deny drops it.";
+      }
+
+      leaf community-member {
+        type string;
+        description
+          "Literal extended-community string(s) to be matched or denied.";
+      }
+    }
+  }
+
+  container extended-numbered-community-lists {
+    list extended-numbered-community-list {
+      key "list-number sequence-number";
+
+      leaf list-number {
+        type uint32 {
+          range "1..500";
+        }
+        description
+          "Numeric identifier (1-500) that can be assign to an extended-community list";
+      }
+
+      leaf sequence-number {
+        type union {
+          type uint32 {
+            range "0..4294967295";
+          }
+          type enumeration {
+            enum "auto";
+          }
+        }
+        description
+          "The sequence number of the extcommunity-list entry, 
+          'auto' will automatically fill in the missing seq.";
+      }
+
+      leaf set-type {
+        type set-types;
+        description
+          "It tells the parser whether the community strings 
+          that follow are simple exact values (standard) or regex patterns (expanded).";
+      }
+
+      leaf match-action {
+        type action-types;
+        default "permit";
+        description
+          "It sets the action for this entry: permit lets the route through, deny drops it.";
+      }
+
+      leaf community-member {
+        type string;
+        description
+          "Literal extended-community string(s) to be matched or denied.";
+      }
+    }
+  }
+
+  container community-lists {
+    list community-list {
+      key "name sequence-number";
+      leaf name {
+        type string;
+        description
+          "Name of community-list.";
+      }
+
+      leaf sequence-number {
+        type union {
+          type uint32 {
+            range "0..4294967295";
+          }
+          type enumeration {
+            enum "auto";
+          }
+        }
+        description
+          "The sequence number of the community-list entry, 
+          'auto' will automatically fill in the missing seq.";
+      }
+
+      leaf set-type {
+        type set-types;
+        description
+          "It tells the parser whether the community strings 
+          that follow are simple exact values (standard) or regex patterns (expanded).";
+        mandatory true;
+      }
+
+      leaf match-action {
+        type action-types;
+        default "permit";
+        description
+          "It sets the action for this entry: permit lets the route through, deny drops it.";
+      }
+
+      leaf community-member {
+        type string;
+        description
+          "Literal community string(s) to be matched or denied.";
+      }
+    }
+  }
+
+  container numbered-community-lists {
+    list numbered-community-list {
+      key "list-number sequence-number";
+
+      leaf list-number {
+        type uint32 {
+          range "1..500";
+        }
+        description
+          "Numeric identifier (1-500) that can be assign to an community list";
+      }
+
+      leaf sequence-number {
+        type union {
+          type uint32 {
+            range "0..4294967295";
+          }
+          type enumeration {
+            enum "auto";
+          }
+        }
+        description
+          "The sequence number of the community-list entry, 
+          'auto' will automatically fill in the missing seq.";
+      }
+
+      leaf set-type {
+        type set-types;
+        description
+          "It tells the parser whether the community strings 
+          that follow are simple exact values (standard) or regex patterns (expanded).";
+      }
+
+      leaf match-action {
+        type action-types;
+        default "permit";
+        description
+          "It sets the action for this entry: permit lets the route through, deny drops it.";
+      }
+
+      leaf community-member {
+        type string;
+        description
+          "Literal community string(s) to be matched or denied.";
+      }
+    }
+  }
+
+  container community-aliases {
+    list community-alias {
+      key "name";
+
+      leaf name {
+        type string;
+        description
+          "Official community value that BGP will recognise in packets.";
+      }
+
+      leaf alias {
+        type string;
+        description
+          "Short mnemonic word created to represent that value inside configuration commands,
+           making scripts easier to read and maintain.";
+        mandatory true;
+      }
+    }
+  }
+
+  container as-path-access-lists {
+    list as-path-access-list {
+      key "name sequence-number";
+
+      leaf name {
+        type string;
+        description
+          "Human-readable string that uniquely identifies an AS-path filter instance.";
+      }
+
+      leaf sequence-number {
+        type union {
+          type uint32 {
+            range "0..4294967295";
+          }
+          type enumeration {
+            enum "auto";
+          }
+        }
+        description
+          "The sequence number of the as-path access-list entry, 
+          'auto' will automatically fill in the missing seq.";
+      }
+
+      leaf match-action {
+        type action-types;
+        default "permit";
+        description
+          "Decides whether a route whose AS-path matches the entry is accepted or discarded.";
+      }
+
+      leaf as-path-set-member {
+        type string;
+        description
+          "The regular-expression pattern that the implementation applies against the received as-path string.";
+      }
+    }
+  }
+}

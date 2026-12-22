@@ -1,0 +1,228 @@
+module asternos-mclag {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-mclag";
+  prefix mclag;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS Model for Multi Chassis Link Aggregation Group";
+
+  revision 2024-10-09 {
+    description
+      "Initial revision.";
+  }
+
+  container mclag-domains {
+    list mclag-domain {
+      key "domainid";
+      description
+        "List of MCLAGs domain";
+
+      leaf domainid {
+        type uint16 {
+          range "1..4095";
+        }
+        description
+          "MCLAG domain ID";
+      }
+      leaf peer-ip {
+        type inet:ip-address;
+        description
+          "Peer IP of the MC-LAG control link";
+      }
+      leaf source-ip {
+        type inet:ip-address;
+        description
+          "Local IP of the MC-LAG control link";
+      }
+      leaf peer-link {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description
+          "The peer-link port name, which is used to connect to the remote MC-LAG";
+      }
+      leaf keepalive-interval {
+        type uint8 {
+          range "1..60";
+        }
+        units "seconds";
+        default 1;
+        description
+          "MC-LAG keepalive message sending interval in seconds.
+          The Keepalive message interval value should be less than 1/3 of 
+          the session timeout time; the session timeout time should be a 
+          multiple of the Keepalive message interval
+          Default 1 seconds";
+      }
+      leaf session-timeout {
+        type uint16 {
+          range "3..3600";
+        }
+        units "seconds";
+        default 15;
+        description
+          "MC-LAG session timeout in seconds.
+          Default 15 seconds";
+      }
+
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "VRF name, MC-LAG keepalive session belongs to the VRF that specifies the VRF of the routing port to which
+          the local-address belongs";
+      }
+      leaf consistency-check {
+        type enumeration {
+          enum "default";
+          enum "graceful";
+          enum "idle";
+        }
+        default "idle";
+        description
+          "MC-LAG consistency check action, the default action is the idle mode.
+          default mode: if the consistency check fails, the master and standby devices admin down the failed member
+            ports at the same time.
+          graceful mode: if the consistency check fails, only the Standby role device admin down the failed member
+            ports, and the active device stays up.
+          idle mode, the consistency check only displays the relevant results and does not take any corresponding
+            action.";
+      }
+      leaf backup-channel {
+        type cmn:vlan-id;
+        description
+          "MC-LAG ICCP alternate pathway vlanid";
+      }
+      leaf dad-source-ip {
+        type inet:ip-address;
+        description
+          "MC-LAG DAD link local IP";
+      }
+      leaf dad-peer-ip {
+        type inet:ip-address;
+        description
+          "MC-LAG DAD link peer IP";
+      }
+      leaf detection-delay {
+        type uint16 {
+          range "0..512";
+        }
+        units "seconds";
+        default 15;
+        description
+          "MC-LAG DAD detection delay in seconds.
+          Default 15 seconds";
+      }
+      leaf member-recover-delay {
+        type uint16 {
+          range "0..1000";
+        }
+        default 60;
+        description
+          "MC-LAG standby side mlag port error-down state recovery delay time
+          Default 60 seconds";
+      }
+      leaf orphan-recover-delay {
+        type uint16 {
+          range "0..1000";
+        }
+        units "seconds";
+        default 0;     
+        description
+          "MC-LAG standby side non-mlag port error-down state recovery delay time
+          Default 0 seconds";
+      }
+      leaf dad-vrf {
+        type vrf:vrf-ref;
+        description
+          "VRF name, MC-LAG DAD keepalive session belongs to the VRF that specifies the VRF of the routing port to which
+          the local-address belongs";
+      }
+      leaf commit {
+        type boolean;
+        default "true";
+        description
+          "This is a special leaf to control behavior of server on processing running configuration.
+          If set to false, configurations within its ancestor setting to running datastore WOULD NOT be
+          transferred to operational datastore automatically, until a request containing this leaf with
+          value 'true' comes. Normally this leaf can be ignored.";
+      }      
+
+      container members {
+        list member {
+          key "name";
+          
+          leaf name {
+            type cmn:link-aggregation-name;
+          }
+        }
+      }
+
+      container vlans {
+        list vlan {
+          key "vlanid";
+          leaf vlanid {
+            type cmn:vlan-id;
+          }
+          description
+            "Unique ip VLAN ID";
+
+          leaf mode {
+            type enumeration {
+              enum "diff-mac";
+              enum "same-mac";
+            }
+            default "diff-mac";
+            description
+              "Unique VLAN mode, the default mode is diff_mac mode.
+              diff_mac: The VLAN ID of the local and remote devices must be different.
+              same_mac: The VLAN ID of the local and remote devices must be the same.";
+          }
+
+          leaf unique-ip {
+            type boolean;
+            default false;
+            description
+              "Whether to enable the unique IP function.
+              Default: false";
+          }
+        }
+      }
+
+    }
+  }
+
+  rpc show-mclag-state {
+    description
+    "Show MCLAG state.";
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-mclag-consistency-check-result {
+    description
+    "Show MCLAG consistency check result.";
+    output {
+      anydata data;
+    }
+  }
+}

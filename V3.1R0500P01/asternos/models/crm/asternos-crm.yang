@@ -1,0 +1,210 @@
+module asternos-crm {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-crm";
+  prefix crm;
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for Critical Resource Monitoring.";
+
+  revision 2024-07-12 {
+      description
+        "Initial revision.";
+  }
+
+  typedef crm-resource-type{
+    type enumeration {
+      enum ipv4-route;
+      enum ipv4-neighbor;
+      enum ipv4-nexthop;
+      enum ipv6-route;
+      enum ipv6-neighbor;
+      enum ipv6-nexthop;
+      enum mpls-inseg;
+      enum mpls-nexthop;
+      enum nexthop-group-object;
+      enum nexthop-group-member;
+      enum acl-table;
+      enum acl-group;
+      enum acl-group-entry;
+      enum acl-group-counter;
+      enum fdb;
+      enum ipmc;
+      enum snat;
+      enum dnat;
+      enum srv6-nexthop;
+      enum srv6-my-sid-entry;
+    }
+    description
+      "Crm resource type.";
+  }
+
+  container crm {
+    description
+      "Critical Resource Monitoring for devices.";
+    list crm-threshold{
+      key "resource";
+
+      leaf resource {
+        type crm-resource-type;
+        description
+          "Resource select.";
+      }
+
+      leaf type {
+        type enumeration {
+          enum used-percentage;
+          enum used-count;
+          enum free-count;
+        }
+        default used-percentage;
+        description
+          "Type of crm threshold.";
+      }
+
+      leaf low {
+        type uint16 {
+          range 1..65535;
+        }
+        default 70;
+        description
+          "Lowest warning of crm threshold. 
+            If type is used-percentage or used-counts, when device counters lower than low threshold, 
+              crm will stop to warning. 
+            If type is free-counts, when device counters lower than low threshold, crm will start to warning.
+            If type is used-percentage, this value range is 1..100";
+      }
+
+      leaf high {
+        type uint16 {
+          range 1..65535;
+        }
+        default 85;
+        description
+          "Highest warning of crm threshold. 
+            If type is used-percentage or used-counts, when device counters higher than low threshold, 
+              crm will start to warning. 
+            If type is free-counts, when device counters higher than low threshold, crm will stop to warning.
+            If type is used-percentage, this value range is 1..100";
+      }
+    }
+
+    leaf polling-interval {
+      description
+        "crm polling interval.";
+      type uint16 {
+        range 1..9999;
+      }
+      default 300;
+      units "second";
+    }
+  }
+
+  rpc show-crm-resource {
+    description
+      "Display statistics about CRM resource(s)";
+    input {
+      leaf resource {
+        type crm-resource-type;
+        description
+          "Specify which crm resource to display. If not given, display information about all resources.";
+      }
+    }
+    output {
+      list crm-stats {
+        key "resource";
+        description "This list exists when resource is not specified or not acl related.";
+
+        leaf resource {
+          type crm-resource-type;
+          description
+            "Resource select.";
+        }
+
+        leaf used {
+          type uint64;
+          description
+            "Resource used count.";
+        }
+
+        leaf available {
+          type uint64;
+          description
+            "Resource available count.";
+        }
+      }
+
+      list acl-table-stats {
+        key "table-id resource";
+        description "This list exists when resource is not specified or one of acl table, acl entry and acl counter";
+
+        leaf table-id{
+          type string;
+        }
+
+        leaf resource {
+          type crm-resource-type;
+          description
+            "Resource select.";
+        }
+
+        leaf used {
+          type uint64;
+          description
+            "Resource used count.";
+        }
+
+        leaf available {
+          type uint64;
+          description
+            "Resource available count.";
+        }
+      }
+
+      list acl-stats {
+        key "stage bind-point resource";
+        description "This list exists when resource is not specified or acl group";
+
+        leaf stage{
+          type enumeration {
+            enum INGRESS;
+            enum EGRESS;
+          }
+        }
+
+        leaf bind-point{
+          type enumeration {
+            enum PORT;
+            enum LAG;
+            enum VLAN;
+            enum RIF;
+            enum SWITCH;
+          }
+        }
+
+        leaf resource {
+          type crm-resource-type;
+          description
+            "Resource select.";
+        }
+
+        leaf used {
+          type uint64;
+          description
+            "Resource used count.";
+        }
+
+        leaf available {
+          type uint64;
+          description
+            "Resource available count.";
+        }
+      }
+    }
+  }
+}

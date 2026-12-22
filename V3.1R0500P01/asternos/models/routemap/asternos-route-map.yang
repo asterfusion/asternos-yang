@@ -1,0 +1,711 @@
+module asternos-route-map {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-route-map";
+  prefix route-map;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-prefix-list {
+    prefix filter;
+  }
+
+  import asternos-interfaces {
+    prefix if;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for route-map.";
+
+  revision 2024-09-25 {
+    description
+      "Route map Initial revision.";
+  }
+
+  /*
+   * Types.
+   */
+  typedef route-map-sequence {
+    type uint16 {
+      range "1..65535";
+    }
+    description
+      "Route map valid sequence numbers.";
+  }
+
+  typedef route-map-name {
+    type string;
+    description
+      "Route map name format.";
+  }
+
+  typedef route-map-ref {
+    type leafref {
+      path "/route-map:route-maps/route-map:route-map/route-map:name";
+      require-instance false;
+    }
+    description
+      "Reference to a route-map.";
+  }
+
+  grouping match-bgp {
+    leaf as-path {
+      type string; // as-path access-list AS_PATH_FILTER_NAME
+      description "Match BGP AS path list.";
+    }
+    leaf alias {
+      type string;
+      description "Match BGP community alias name.";
+    }
+    leaf community {
+      type string;
+      description "Match BGP community list.
+          Value in (1-99) For Standard Community-list number
+          or Value in (100-500) Expanded Communitly-list number
+          or Value of Community-list name";
+    }
+    leaf extended-community {
+      type string;
+      description "Match BGP/VPN extended community list.
+          Value in (1-99) For Standard Extended Community-list number
+          or Value in (100-500) Expanded Extended Communitly-list number
+          or Value of Extended Community-list name";
+    }
+    leaf large-community {
+      type string;
+      description "Match BGP large community list.
+          Value in (1-99) For Standard Large Community-list number
+          or Value in (100-500) Expanded Large Communitly-list number
+          or Value of Large Community-list name";
+    }
+    leaf local-preference {
+      type uint32 {
+        range 0..4294967295;
+      }
+      description "Match BGP local-preference of route.";
+    }
+    leaf origin {
+      type enumeration {
+        enum egp {
+          description "remote EGP.";
+        }
+        enum igp {
+          description "local IGP.";
+        }
+        enum incomplete {
+          description "unknown heritage.";
+        }
+      }
+      description "Match BGP origin code.";
+    }
+  }
+
+  grouping match-evpn {
+    leaf default-route {
+      type boolean;
+      description "default EVPN type-5 route.";
+    }
+    leaf route-distinguisher {
+      type string;
+      description "Route Distinguisher, ASN:XX or A.B.C.D:XX.";
+    }
+    leaf route-type {
+      type enumeration {
+        enum macip {
+          description "MAC-IP (Type-2) route;";
+        }
+        enum multicast {
+          description "Multicast (Type-3) route.";
+        }
+        enum prefix {
+          description "Prefix (Type-5) route.";
+        }
+      }
+      description "Specify Route type.";
+    }
+    leaf vni {
+      description "Match VNI.";
+      type uint32 {
+        range 1..16777215;
+      }
+    }
+  }
+
+  grouping match-interface {
+    leaf interface {
+      description "Match first hop interface of route.";
+      type union {
+        type cmn:ethernet-port-name;
+        type cmn:sub-ethernet-port-name;
+        type cmn:link-aggregation-name;
+        type cmn:sub-link-aggregation-name;
+        type cmn:loopback-interface-name;
+        type cmn:vlan-name;
+      }
+    }
+  }
+
+  grouping match-ipv4 {
+    leaf ipv4-prefix-list {
+      type filter:prefix-list-name;
+      description "Match an IPv4 prefix-list.";
+    }
+    leaf ipv4-prefix-len {
+      type uint8 {
+        range 0..32;
+      }
+      description "Match prefix length of IP address.";
+    }
+    leaf ipv4-next-hop-address {
+      type inet:ipv4-address-no-zone;
+      description "Match an IPv4 next-hop address.";
+    }
+    leaf ipv4-next-hop-prefix-list {
+      type filter:prefix-list-name;
+      description "Match an IPv4 next-hop prefix list.";
+    }
+    leaf ipv4-next-hop-type {
+      type enumeration {
+        enum blackhole;
+      }
+      description "Match an IPv4 next-hop type.";
+    }
+    leaf ipv4-next-hop-prefix-len {
+      type uint8 {
+        range 0..32;
+      }
+      description "Match IPv4 prefixlen of given nexthop.";
+    }
+    leaf ipv4-route-source-prefix-list {
+      type filter:prefix-list-name;
+      description "Match advertising source IPv4 address of route.";
+    }
+  }
+
+  grouping match-ipv6 {
+    leaf ipv6-prefix-list {
+      type filter:prefix-list-name;
+      description "Match an IPv6 prefix-list.";
+    }
+    leaf ipv6-prefix-len {
+      type uint8 {
+        range 0..128;
+      }
+      description "Match prefix length of IPv6 address.";
+    }
+    leaf ipv6-next-hop-address {
+      type inet:ipv6-address-no-zone;
+      description "Match an IPv6 next-hop address.";
+    }
+    leaf ipv6-next-hop-prefix-list {
+      type filter:prefix-list-name;
+      description "Match an IPv6 next-hop prefix list.";
+    }
+
+    leaf ipv6-next-hop-type {
+      type enumeration {
+        enum blackhole;
+      }
+      description "Match an IPv6 next-hop type.";
+    }
+  }
+
+  grouping match-peer {
+    choice peer-value {
+      description "Match peer address.";
+      case peer-ipv4-address {
+        leaf peer-ipv4-address {
+          type inet:ipv4-address-no-zone;
+          description "IPv4 address of peer.";
+        }
+      }
+      case peer-ipv6-address {
+        leaf peer-ipv6-address {
+          type inet:ipv6-address-no-zone;
+          description "IPv6 address of peer.";
+        }
+      }
+      case peer-interface {
+        leaf peer-interface {
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:sub-ethernet-port-name;
+            type cmn:link-aggregation-name;
+            type cmn:sub-link-aggregation-name;
+            type cmn:loopback-interface-name;
+            type cmn:vlan-name;
+          }
+          description "Interface name of peer.";
+        }
+      }
+      case peer-local {
+        leaf peer-local {
+          type boolean;
+          description "Static or Redistributed routes.";
+        }
+      }
+    }
+  }
+
+  grouping match-route {
+    leaf metric {
+      type uint32 {
+        range 1..4294967295;
+      }
+      description "Match a route metric.";
+    }
+    leaf probability {
+      type uint8 {
+        range 0..100;
+      }
+      description "Match portion of routes defined by percentage value.";
+    }
+    leaf tag {
+      type uint32 {
+        range 1..4294967295;
+      }
+      description "Match a route tag.";
+    }
+  }
+
+  grouping match-condition {
+    container match-condition {
+      description "Route map match conditions.";
+      uses match-bgp;
+      uses match-evpn;
+      uses match-interface;
+      uses match-ipv4;
+      uses match-ipv6;
+      uses match-peer;
+      uses match-route;
+    }
+  }
+
+  grouping set-aggregator {
+    description "Set BGP aggregator attribute.";
+    leaf aggregator-as-number {
+      description "Set AS number of aggregator.";
+      type uint32 {
+        range 1..4294967295;
+      }
+      mandatory true;
+    }
+    leaf aggregator-ip-address {
+      description "Set IP address of aggregator.";
+      type inet:ipv4-address-no-zone;
+      mandatory true;
+    }
+  }
+
+  grouping set-as-path {
+    description "Transform BGP AS-path attribute.";
+    leaf-list exclude-as {
+      type uint32 {
+        range 1..4294967295;
+      }
+      description "Exclude from the as-path.";
+    }
+    choice prepend {
+      description "prepend to the as-path.";
+      case prepend-as {
+        leaf-list prepend-as {
+          type uint32 {
+            range 1..4294967295;
+          }
+          description "AS number to prepend.";
+        }
+      }
+      case prepend-last-as {
+        description "Use the last AS-number in the as-path.";
+        leaf prepend-last-as {
+          type uint8 {
+            range 1..10;
+          }
+          description "Number of times to insert last-as.";
+        }
+      }
+    }
+  }
+
+  grouping set-bgp {
+    leaf atomic-aggregate {
+      description "Set BGP atomic aggregate attribute.";
+      type boolean;
+    }
+
+    leaf-list community {
+      type string;
+      description "Set BGP community attribute.
+          Community number in AA:NN format (where AA and NN are (0-65535))
+          or local-AS|no-advertise|no-export|internet|graceful-shutdown|accept-own-nexthop|accept-own
+          |route-filter-translated-v4|route-filter-v4|route-filter-translated-v6|route-filter-v6
+          |llgr-stale|no-llgr|blackhole|no-peer or additive";
+    }
+    leaf delete-community-list {
+      type string;
+      description "set BGP community list (for deletion).
+          Value in (1-99) For Standard Community-list number
+          or Value in (100-500) Expanded Communitly-list number
+          or Value of Community-list name";
+    }
+    leaf distance {
+      description "Set BGP Administrative Distance to use.";
+      type uint8;
+    }
+    leaf local-preference {
+      type uint32 {
+        range 0..4294967295;
+      }
+      description "Set BGP local-preference of route.";
+    }
+    leaf origin {
+      type enumeration {
+        enum egp {
+          description "remote EGP.";
+        }
+        enum igp {
+          description "local IGP.";
+        }
+        enum incomplete {
+          description "unknown heritage.";
+        }
+      }
+      description "Match BGP origin code.";
+    }
+    leaf originator-id {
+      type inet:ipv4-address-no-zone;
+      description "Set BGP originator ID attribute.";
+    }
+    leaf sr-te-color {
+      description "Set Color of the SR-TE Policies to match with.";
+      type uint32 {
+        range 1..4294967295;
+      }
+    }
+    leaf weight {
+      description "Set BGP weight for routing table.";
+      type uint32 {
+        range 0..4294967295;
+      }
+    }
+  }
+
+  grouping set-evpn {
+
+    description "Set Ethernet Virtual Private Network.";
+    leaf ipv4-gateway {
+      description "Set IPv4 gateway for prefix advertisement route.";
+      type inet:ipv4-address-no-zone;
+    }
+    leaf ipv6-gateway {
+      description "Set IPv6 gateway for prefix advertisement route.";
+      type inet:ipv6-address-no-zone;
+    }
+  }
+  grouping set-extended-community-bandwidth {
+    choice bandwidth {
+      mandatory true;
+      description "Set Link bandwidth extended community.";
+      case bandwidth {
+        description "Set Bandwidth value in Mbps.";
+        leaf bandwidth-value {
+          type uint16 {
+            range 1..25600;
+          }
+        }
+      }
+      case bandwidth-cumulative {
+        leaf bandwidth-cumulative {
+          description "Cumulative bandwidth of all multipaths (outbound-only).";
+          type boolean;
+        }
+      }
+      case bandwidth-num-multipaths {
+        leaf bandwidth-num-multipaths {
+          description "Internally computed bandwidth based on number of multipaths (outbound-only).";
+          type boolean;
+        }
+      }
+    }
+    leaf bandwidth-non-transitive {
+      description "Attribute is set as non-transitive.";
+      type boolean;
+    }
+  }
+  grouping set-extended-community {
+    description "Set BGP extended community attribute.";
+    uses set-extended-community-bandwidth;
+    leaf-list route-target {
+      description "Route Target extended community in ASN:NN or IP-ADDRESS:NN format
+          (where ASN (0-4294967295), NN (0-65535))";
+      type string;
+    }
+    leaf-list site-of-origin {
+      description "Site-of-Origin extended community in ASN:NN or IP-ADDRESS:NN format
+          (where ASN (0-4294967295), NN (0-65535))";
+      type string;
+    }
+  }
+
+  grouping set-ipv4 {
+    choice next-hop {
+      case ipv4-next-hop-address {
+        description "Set IP address of next hop.";
+        leaf ipv4-next-hop-address {
+          type inet:ipv4-address-no-zone;
+        }
+      }
+      case ipv4-next-hop-peer-address {
+        description "Use peer address (for BGP only).";
+        leaf ipv4-next-hop-peer-address {
+          type boolean;
+        }
+      }
+      case ipv4-next-hop-unchanged {
+        description "Set Don't modify existing Next hop address.";
+        leaf ipv4-next-hop-unchanged {
+          type boolean;
+        }
+      }
+    }
+    leaf ipv4-vpn-next-hop-address {
+      description "Set IPv4 VPN next-hop address.";
+      type inet:ipv4-address-no-zone;
+    }
+  }
+
+  grouping set-ipv6 {
+    leaf ipv6-forwarding-address {
+      description "IPv6 Forwarding Address.";
+      type inet:ipv6-address-no-zone;
+    }
+    leaf ipv6-next-hop-global-address {
+      type inet:ipv6-address-no-zone;
+      description "Set IPv6 global address of next hop.";
+    }
+    leaf ipv6-next-hop-local-address {
+      description "Set IPv6 local address of next hop.";
+      type inet:ipv6-address-no-zone;
+    }
+    leaf ipv6-next-hop-prefer-global {
+      description "Prefer global over link-local if both exist.";
+      type boolean;
+    }
+    leaf ipv6-next-hop-prefer-peer {
+      description "Use peer address (for BGP only).";
+      type boolean;
+    }
+    leaf ipv6-vpn-next-hop-address {
+      description "Set IPv6 VPN next-hop address.";
+      type inet:ipv6-address-no-zone;
+    }
+  }
+
+  grouping set-label-index {
+    leaf label-index {
+      description "Set Label index to associate with the prefix.";
+      type uint32 {
+        range 0..1048560;
+      }
+    }
+  }
+
+  grouping set-large-community {
+    leaf-list large-community {
+      type string;
+      description "Large Community number in aa:bb:cc(where aa, bb anc cc are (0-4294967295)) format or additive.";
+    }
+    leaf delete-large-community-list {
+      description "set BGP large community list (for deletion).
+          Value in (1-99) For Standard Large Community-list number
+          or Value in (100-500) Expanded Large Communitly-list number
+          or Value of Large Community-list name";
+      type string;
+    }
+  }
+
+  grouping set-metric {
+    leaf metric-type {
+      description "Set type of metric";
+      type enumeration {
+        enum type-1 {
+          description "OSPF6 external type 1 metric.";
+        }
+        enum type-2 {
+          description "OSPF6 external type 2 metric.";
+        }
+      }
+    }
+    choice value {
+      description "Metric to set or use.";
+      case set-metric {
+        leaf set-metric {
+          description "Use the following metric value.";
+          type uint32 {
+            range "0..4294967295";
+          }
+        }
+      }
+      case add-metric {
+        leaf add-metric {
+          description "Add value to metric.";
+          type uint32 {
+            range "0..4294967295";
+          }
+        }
+      }
+      case subtract-metric {
+        leaf subtract-metric {
+          description "Subtract value from metric.";
+          type uint32 {
+            range "0..4294967295";
+          }
+        }
+      }
+      case use-round-trip-time {
+        leaf use-round-trip-time {
+          description "Use the round trip time as metric.";
+          type boolean;
+        }
+      }
+
+      case add-round-trip-time {
+        leaf add-round-trip-time {
+          description "Add round trip time to metric.";
+          type boolean;
+        }
+      }
+
+      case subtract-round-trip-time {
+        leaf subtract-round-trip-time {
+          description "Subtract round trip time to metric.";
+          type boolean;
+        }
+      }
+    }
+  }
+
+  grouping set-source {
+    choice source-address {
+      description "Set source address for route.";
+      case ipv4-source-address {
+        leaf ipv4-source-address {
+          type inet:ipv4-address-no-zone;
+        }
+      }
+      case ipv6-source-address {
+        leaf ipv6-source-address {
+          type inet:ipv6-address-no-zone;
+        }
+      }
+    }
+  }
+
+  grouping set-table {
+    description "Set export route to non-main kernel table.";
+    leaf table {
+      description "Kernel routing table id.";
+      type uint32 {
+        range "1..4294967295";
+      }
+    }
+  }
+
+  grouping set-tag {
+
+    leaf tag {
+      description "Tag value.";
+      type uint32 {
+        range "0..4294967295";
+      }
+    }
+  }
+
+  grouping set-action {
+    container set-action {
+      description "Route map set actions.";
+      uses set-aggregator;
+      uses set-as-path;
+      uses set-bgp;
+      uses set-evpn;
+      uses set-extended-community;
+      uses set-ipv4;
+      uses set-ipv6;
+      uses set-label-index;
+      uses set-large-community;
+      uses set-metric;
+      uses set-source;
+      uses set-table;
+      uses set-tag;
+    }
+  }
+
+  container route-maps {
+    list route-map {
+      key "name sequence-id";
+      description
+        "Route map instance.";
+      leaf name {
+        type route-map-name;
+        description
+          "Route map instance name.";
+      }
+      leaf sequence-id {
+        description
+          "Route map instance priority (low number means higher priority).";
+        type route-map-sequence;
+      }
+
+      leaf description {
+        description "Route map description.";
+        type string;
+      }
+
+      leaf action {
+        description
+          "Route map actions: permit (executes action), deny (quits evaluation).";
+        mandatory true;
+        type enumeration {
+          enum permit {
+            description
+              "Executes configured action and permits the prefix/route
+              if the conditions matched. An alternative exit action can
+              be configured to continue processing the route map list
+              or jump to process another route map.";
+          }
+          enum deny {
+            description
+              "If all conditions are met the prefix/route is denied and
+              route map processing stops.";
+          }
+        }
+      }
+      uses match-condition;
+      uses set-action;
+    }
+  }
+  rpc show-route-map-json {
+    description
+      "Show route-map information.";
+    input {
+      leaf name {
+        type string;
+        description "Name of a route-map.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+}

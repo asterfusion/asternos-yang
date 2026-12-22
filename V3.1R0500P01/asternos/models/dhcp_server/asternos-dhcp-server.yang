@@ -1,0 +1,393 @@
+module asternos-dhcp-server {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-dhcp-server";
+  prefix dhcp-server;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for dhcp server.";
+
+  revision 2025-02-12 {
+    description
+      "Initial revision.";
+  }
+
+grouping bootfile-attributes {
+  leaf bootfile-name {
+    type string;
+    description "The location of the boot file used by the client to start the system.";
+  }
+
+  leaf force {
+    type boolean;
+    default false;
+    description "Force send this option to client.";
+  }
+}
+
+grouping vendor-specific-information-attributes {
+  leaf vendor-specific-information {
+    type string {
+      pattern "^(0[xX][0-9a-fA-F]+|[0-9a-fA-F]+)$";
+    }
+    description "The value of option43 is usually in hexadecimal.";
+  }
+
+  leaf force {
+    type boolean;
+    default false;
+    description "Force send this option to client.";
+  }
+}
+
+
+  grouping dhcp-server-option {
+    container bootfile-name {
+      description "The location of the boot file used by the client to start the system.";
+      uses bootfile-attributes;
+    }
+
+    leaf capwap-ac-address {
+      type inet:ipv4-address-no-zone;
+      description "IP address of ac.";
+    }
+
+    container vendor-specific-information {
+      description "Set option43.";
+      uses vendor-specific-information-attributes;
+    }
+
+    leaf default-gateway {
+      type inet:ipv4-address-no-zone;
+      description "Specify the IP address of the default gateway.";
+    }
+
+    leaf tftp-server {
+      type string;
+      description "Specify the IP address or domain name of the tftp server.";
+    }
+  }
+
+  grouping dhcp-server-cmn-cfg {
+    leaf default-lease-time {
+      type uint32 {
+        range 300..100000000;
+      }
+      default 604800;
+      units "second";
+      description "Default lease time.";
+    }
+
+    leaf max-lease-time {
+      type uint32 {
+        range 300..100000000;
+      }
+      default 2592000;
+      units "second";
+      description "Maximum lease time.";
+    }
+
+    leaf vlan {
+      type cmn:vlan-name;
+    }
+  }
+
+  container dhcp-server {
+
+    list class {
+      key "name";
+      description "class of dhcp server";
+
+      leaf name {
+        type string;
+      }
+
+      list rule {
+        key "id";
+
+        leaf id {
+          type uint8 {
+            range 1..16;
+          }
+          description "DHCP server class rule id.";
+        }
+
+        leaf option {
+          type enumeration {
+            enum circuit-id;
+            enum remote-id;
+            enum pxe-system-type;
+          }
+          mandatory true;
+          description "Some option fields in the DHCP protocol.";
+        }
+
+        leaf option-value {
+          type string;
+          mandatory true;
+          description "The value of option in the DHCP protocol.";
+        }
+      }
+    }
+
+    list failover {
+      key "name";
+      description "The list of dhcp failover.";
+
+      leaf name {
+        type string;
+        description "DHCP failover name.";
+      }
+
+      leaf peer-down-wait-time {
+        type uint16{
+          range 1..3600;
+        }
+        units "seconds";
+        description "Waiting time to mark the peer as down after the communication is disconnected.";
+      }
+
+      leaf max-response-delay-time {
+        type uint16 {
+          range 30..3600;
+        }
+        default 60;
+        units "seconds";
+        description "The maximum time the current server waits for a response from the peer server";
+      }
+
+      leaf local-address {
+        type union {
+          type inet:ipv4-address-no-zone;
+          type cmn:loopback-interface-name;
+        }
+        description "The address of local.";
+      }
+
+      leaf peer-address {
+        type inet:ipv4-address-no-zone;
+        description "The IP address of peer.";
+      }
+
+      leaf role {
+        type enumeration {
+          enum primary;
+          enum secondary;
+        }
+        description "The current server role";
+      }
+
+      leaf address-pool-allocation-percentage {
+        type uint8 {
+          range "1..100";
+        }
+        default 50;
+        description "The ratio of the address pool allocated to the primary server and the backup server. 
+        This parameter can only be configured on the primary server.";
+      }
+    }
+
+    list option-group {
+      key "id";
+
+      leaf id {
+        type uint16 {
+          range 1..65535;
+        }
+        description "ID of DHCP option group";
+      }
+
+      uses dhcp-server:dhcp-server-option;
+    }
+
+    list v4-pool {
+      key "name";
+
+      leaf name {
+        type string;
+        description "dhcp pool name";
+      }
+
+      leaf network {
+        type inet:ipv4-prefix;
+        description "Specify the network segment of the DHCP pool.";
+     }
+
+      leaf start-ip {
+        type inet:ipv4-address-no-zone;
+        description "Specify the starting IP address of the DHCP pool.";
+      }
+
+      leaf end-ip {
+        type inet:ipv4-address-no-zone;
+        description "Specify the end IP address of the DHCP pool.";
+      }
+
+      leaf domain-name-server {
+        type inet:ipv4-address-no-zone;
+        description "IP address of DNS server.";
+      }
+
+      uses dhcp-server:dhcp-server-option;
+      uses dhcp-server:dhcp-server-cmn-cfg;
+
+      leaf next-server {
+        type inet:ipv4-address-no-zone;
+        description "IP address of tftp server";
+      }
+
+      leaf failover {
+        type string;
+        description "Class-bound failover.";
+      }
+
+      list class {
+        key "class-name";
+
+        description "Class bound to dhcp pool";
+
+        leaf class-name {
+          type string;
+          description "The bound class name.";
+        }
+
+        leaf start-ip {
+          type inet:ipv4-address-no-zone;
+          description "Set the rules in this class to apply to the starting IP address of the IP segment.";
+        }
+
+        leaf end-ip {
+          type inet:ipv4-address-no-zone;
+          description "Set the rules in this class to apply to the end IP address of the IP segment.";
+        }
+
+        leaf failover {
+          type string;
+          description "Class-bound failover.";
+        }
+
+        leaf option-group {
+          type uint16;
+          description "Class-bound option-group.";
+        }
+      }
+    }
+
+    list v6-pool {
+      key "name";
+
+      leaf name {
+        type string;
+        description "dhcp pool name";
+      }
+
+      leaf network {
+        type inet:ipv6-prefix;
+        description "Specify the network segment of the DHCP pool v6.";
+     }
+
+      leaf start-ip {
+        type inet:ipv6-address-no-zone;
+        description "Specify the starting IPv6 address of the DHCP pool v6.";
+      }
+
+      leaf end-ip {
+        type inet:ipv6-address-no-zone;
+        description "Specify the end IPv6 address of the DHCP pool v6.";
+      }
+
+      leaf domain-name-server {
+        type inet:ipv6-address-no-zone;
+        description "IP address of DNS server.";
+      }
+
+      uses dhcp-server:dhcp-server-cmn-cfg;
+    }
+
+    list interfaces {
+      key "name";
+
+      description "List of interfaces enabled to the DHCP pool";
+      leaf name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:vlan-name;
+        }
+      }
+
+      leaf enabled {
+        type boolean;
+      }
+    }
+  }
+
+  rpc show-dhcp-pool-expired {
+    description
+    "Show DHCP server expired lease.";
+    input {
+      leaf version {
+        type enumeration{
+          enum v4;
+          enum v6;
+        }
+        description "The family of the pool.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-dhcp-pool-info {
+    description
+    "Show DHCP server pool info.";
+    input {
+      leaf version {
+        type enumeration{
+          enum v4;
+          enum v6;
+        }
+        description "The family of the pool.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+
+  rpc show-dhcp-pool-ip-in-use {
+    description
+    "Show DHCP server lease.";
+    input {
+      leaf version {
+        type enumeration{
+          enum v4;
+          enum v6;
+        }
+        description "The family of the pool.";
+      }
+
+      leaf address {
+        type inet:ip-address;
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+}

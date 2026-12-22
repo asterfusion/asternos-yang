@@ -1,0 +1,1175 @@
+module asternos-interfaces {
+  yang-version 1.1;
+  namespace "http://asterfusion.com/ns/yang/asternos-interfaces";
+  prefix if;
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for interfaces.";
+
+  revision 2024-04-29 {
+    description
+      "Interface Initial revision.";
+  }
+
+  /*
+   * Typedefs
+   */
+  typedef interface-ref {
+    type leafref {
+      path "/if:interfaces/if:interface/if:name";
+    }
+    description
+      "This type is used by data models that need to reference interfaces.";
+  }
+
+  identity PORT_SPEED {
+    description
+      "base type to specify available Ethernet link speeds";
+  }
+
+  identity SPEED_1G {
+    base PORT_SPEED;
+    description
+      "1 Gbps Ethernet.";
+  }
+
+  identity SPEED_10G {
+    base PORT_SPEED;
+    description
+      "10 Gbps Ethernet.";
+  }
+
+  identity SPEED_25G {
+    base PORT_SPEED;
+    description
+      "25 Gbps Ethernet.";
+  }
+
+  identity SPEED_25G_R1 {
+    base PORT_SPEED;
+    description
+      "25 Gbps Ethernet using 1 lane.";
+  }
+
+  identity SPEED_40G {
+    base PORT_SPEED;
+    description
+      "40 Gbps Ethernet";
+  }
+
+  identity SPEED_50G {
+    base PORT_SPEED;
+    description
+      "50 Gbps Ethernet";
+  }
+
+  identity SPEED_50G_R2 {
+    base PORT_SPEED;
+    description
+      "50 Gbps Ethernet using 2 lanes.";
+  }
+
+  identity SPEED_50G_R1 {
+    base PORT_SPEED;
+    description
+      "50 Gbps Ethernet using 1 lane.";
+  }
+
+  identity SPEED_100G {
+    base PORT_SPEED;
+    description
+      "100 Gbps Ethernet";
+  }
+
+  identity SPEED_100G_R4 {
+    base PORT_SPEED;
+    description
+      "100 Gbps Ethernet using 4 lanes.";
+  }
+
+  identity SPEED_100G_R2 {
+    base PORT_SPEED;
+    description
+      "100 Gbps Ethernet using 2 lanes.";
+  }
+
+  identity SPEED_100G_R1 {
+    base PORT_SPEED;
+    description
+      "100 Gbps Ethernet using 1 lane.";
+  }
+
+  identity SPEED_200G {
+    base PORT_SPEED;
+    description
+      "200 Gbps Ethernet";
+  }
+
+  identity SPEED_200G_R4 {
+    base PORT_SPEED;
+    description
+      "200 Gbps Ethernet using 4 lanes.";
+  }
+
+  identity SPEED_200G_R2 {
+    base PORT_SPEED;
+    description
+      "200 Gbps Ethernet using 2 lanes.";
+  }
+
+  identity SPEED_400G {
+    base PORT_SPEED;
+    description
+      "400 Gbps Ethernet";
+  }
+
+  identity SPEED_400G_R8 {
+    base PORT_SPEED;
+    description
+      "400 Gbps Ethernet using 8 lanes.";
+  }
+
+  identity SPEED_400G_R4 {
+    base PORT_SPEED;
+    description
+      "400 Gbps Ethernet using 4 lanes.";
+  }
+
+  identity SPEED_800G {
+    base PORT_SPEED;
+    description
+      "800 Gbps Ethernet";
+  }
+
+  /*
+   * Data nodes
+   */
+  container interfaces {
+    description
+      "Interface parameters.";
+
+    list interface {
+      key "name";
+      description
+        "The list of interfaces on the device.";
+
+      leaf name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:sub-link-aggregation-name;
+          type cmn:loopback-interface-name;
+          type cmn:vlan-name;
+        }
+        description
+          "The name of the interface.";
+      }
+
+      leaf description {
+        when "../name[starts-with(text(), 'Ethernet')] or "
+          + "../name[starts-with(text(), 'Lag')]";
+          // + "../name[starts-with(text(), 'Vlan')]"; not support for vlan interface now
+        type cmn:description-type;
+        description
+          "A textual description of the interface.";
+      }
+
+      leaf admin-status {
+        type boolean;
+        default true;
+        description
+          "This leaf contains the configured, desired state of the
+          interface.";
+      }
+
+      leaf interface-mode {
+        when "../name[starts-with(text(), 'Ethernet')] or "
+           + "../name[starts-with(text(), 'Lag')] or "
+           + "../name[starts-with(text(), 'Vlan')]"
+           + "and not(contains(../name, '.'))";
+        type enumeration {
+          enum "routed";
+          enum "trunk";
+          enum "none";
+        }
+        description
+          "Set the interface to access, trunk, none mode.
+           VLAN and IP interface configuration may be automatically deleted after changing this field.";
+      }
+
+      leaf oper-status {
+        type boolean;
+        config false;
+        description
+          "The current operational state of the interface.";
+      }
+
+      leaf mac-address {
+        when "../name[starts-with(text(), 'Ethernet')] or "
+          + "../name[starts-with(text(), 'Lag')] or "
+          + "../name[starts-with(text(), 'Vlan')]";
+        type yang:mac-address;
+        description
+          "The interface's address at its protocol sub-layer.  For
+          example, for an 802.x interface, this object normally
+          contains a Media Access Control (MAC) address.  The
+          interface's media-specific modules must define the bit
+          and byte ordering and the format of the value of this
+          object.  For interfaces that do not have such an address
+          (e.g., a serial line), this node is not present.";
+      }
+
+      leaf multicast {
+        when "../name[starts-with(text(), 'Ethernet')] or "
+          + "../name[starts-with(text(), 'Lag')] or "
+          + "../name[starts-with(text(), 'Vlan')]";
+        type boolean;
+        default "false";
+        description "Enable multicast.";
+      }
+
+      leaf mac-address-learning {
+        when "../name[starts-with(text(), 'Ethernet')] or "
+          + "../name[starts-with(text(), 'Lag')]"
+          + "and not(contains(../name, '.'))";
+        type boolean;
+        default false;
+        description
+          "Set interface mac-address learning, only support for vlan and its members.
+          When an interface is configured as a vlan member,
+          mac-address-learning is automatically enabled.";
+      }
+
+      leaf mtu {
+        when "../name[starts-with(text(), 'Ethernet')] or "
+          + "../name[starts-with(text(), 'Lag')] or "
+          + "../name[starts-with(text(), 'Vlan')]";
+        type cmn:mtu-type;
+        default 9216;
+        description
+          "Set the max transmission unit size in octets
+          for the physical interface.  If this is not set, the mtu is
+          set to the operational default";
+      }
+      leaf loopback-packet-drop {
+        when "../name[starts-with(text(), 'Ethernet')] "
+          + "and not(contains(../name, '.'))";
+          type boolean;
+          default false;
+          description
+            "Set loopback packet drop on interface, only support for Ethernet interface.";
+      }
+
+      leaf port-isolate-group {
+        when "starts-with(../if:name, 'Ethernet') and not(contains(../if:name, '.'))";
+        type string {
+          length "1..255";
+        }
+        description
+          "Set port type isolate group for Ethernet interface.";
+      }
+
+      leaf vrf {
+        type vrf:vrf-ref;
+        description
+          "Set interface VRF.";
+      }
+
+      leaf nat-zone {
+        type uint8 {
+          range 0..1;
+        }
+        default 0;
+        description
+          "Set interface nat zone (0..1).";
+      }
+
+      leaf ipv6-link-local {
+        when "../name[starts-with(text(), 'Ethernet')] or "
+          + "../name[starts-with(text(), 'Lag')] or "
+          + "../name[starts-with(text(), 'Vlan')]";
+        type boolean;
+        default false;
+        description
+          "Set ipv6 use link local.
+          When an IPv6 address is configured on the interface,
+          ipv6-link-local is automatically enabled.";
+      }
+
+      leaf ndp-proxy {
+        when "../name[starts-with(text(), 'Ethernet')] or "
+          + "../name[starts-with(text(), 'Lag')] or "
+          + "../name[starts-with(text(), 'Vlan')]"
+          + "and not(contains(../name, '.'))";
+        type boolean;
+        default false;
+        description
+          "Set interface NDP proxy.";
+      }
+
+      leaf pbr-policy {
+        when "../name[starts-with(text(), 'Ethernet')] or "
+          + "../name[starts-with(text(), 'Lag')]"
+          + "and not(contains(../name, '.'))";
+        type string;
+        description
+          "Name of the pbr-map to apply.Only support in ethernet and link-aggregation, not support sub interface.";
+      }
+
+      // show interface portstats
+      container statistics {
+        config false;
+        description
+          "A collection of interface-related statistics objects.";
+
+        leaf in-octets {
+          type yang:counter64;
+          description
+            "The total number of octets received on the interface,
+            including framing characters.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB - ifHCInOctets";
+        }
+
+        leaf in-unicast-pkts {
+          type yang:counter64;
+          description
+            "The number of packets, delivered by this sub-layer to a
+            higher (sub-)layer, that were not addressed to a
+            multicast or broadcast address at this sub-layer.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB - ifHCInUcastPkts";
+        }
+
+        leaf in-broadcast-pkts {
+          type yang:counter64;
+          description
+            "The number of packets, delivered by this sub-layer to a
+            higher (sub-)layer, that were addressed to a broadcast
+            address at this sub-layer.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB -
+              ifHCInBroadcastPkts";
+        }
+
+        leaf in-multicast-pkts {
+          type yang:counter64;
+          description
+            "The number of packets, delivered by this sub-layer to a
+            higher (sub-)layer, that were addressed to a multicast
+            address at this sub-layer.  For a MAC-layer protocol,
+            this includes both Group and Functional addresses.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB -
+              ifHCInMulticastPkts";
+        }
+
+        leaf in-discards {
+          type yang:counter64;
+          description
+            "The number of inbound packets that were chosen to be
+            discarded even though no errors had been detected to
+            prevent their being deliverable to a higher-layer
+            protocol.  One possible reason for discarding such a
+            packet could be to free up buffer space.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB - ifInDiscards";
+        }
+
+        leaf in-errors {
+          type yang:counter64;
+          description
+            "For packet-oriented interfaces, the number of inbound
+            packets that contained errors preventing them from being
+            deliverable to a higher-layer protocol.  For character-
+            oriented or fixed-length interfaces, the number of
+            inbound transmission units that contained errors
+            preventing them from being deliverable to a higher-layer
+            protocol.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB - ifInErrors";
+        }
+
+        leaf out-octets {
+          type yang:counter64;
+          description
+            "The total number of octets transmitted out of the
+            interface, including framing characters.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB - ifHCOutOctets";
+        }
+
+        leaf out-unicast-pkts {
+          type yang:counter64;
+          description
+            "The total number of packets that higher-level protocols
+            requested be transmitted and that were not addressed
+            to a multicast or broadcast address at this sub-layer,
+            including those that were discarded or not sent.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB - ifHCOutUcastPkts";
+        }
+
+        leaf out-broadcast-pkts {
+          type yang:counter64;
+          description
+            "The total number of packets that higher-level protocols
+            requested be transmitted and that were addressed to a
+            broadcast address at this sub-layer, including those
+            that were discarded or not sent.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB -
+              ifHCOutBroadcastPkts";
+        }
+
+        leaf out-multicast-pkts {
+          type yang:counter64;
+          description
+            "The total number of packets that higher-level protocols
+            requested be transmitted and that were addressed to a
+            multicast address at this sub-layer, including those
+            that were discarded or not sent.  For a MAC-layer
+            protocol, this includes both Group and Functional
+            addresses.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB -
+              ifHCOutMulticastPkts";
+        }
+
+        leaf out-discards {
+          type yang:counter64;
+          description
+            "The number of outbound packets that were chosen to be
+            discarded even though no errors had been detected to
+            prevent their being transmitted.  One possible reason
+            for discarding such a packet could be to free up buffer
+            space.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB - ifOutDiscards";
+        }
+
+        leaf out-errors {
+          type yang:counter64;
+          description
+            "For packet-oriented interfaces, the number of outbound
+            packets that could not be transmitted because of errors.
+            For character-oriented or fixed-length interfaces, the
+            number of outbound transmission units that could not be
+            transmitted because of errors.
+
+            Discontinuities in the value of this counter can occur
+            at re-initialization of the management system and at
+            other times as indicated by the value of
+            'discontinuity-time'.";
+          reference
+            "RFC 2863: The Interfaces Group MIB - ifOutErrors";
+        }
+      } //end of statistics
+    }
+  }
+
+  rpc clear-counters-interface {
+    description
+      "RPC for clearing interface counters";
+    output {
+      leaf data {
+        type string;
+        description "the result of clear counters interface.";
+      }
+    }
+  }
+  rpc clear-counters-rif {
+    description
+      "RPC for clearing router interface counters";
+    output {
+      leaf data {
+        type string;
+        description "the result of clear counters router interface.";
+      }
+    }
+  }
+
+  rpc show-counters-interface {
+    description
+      "RPC for showing interface counters.";
+
+    input {
+      leaf name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description
+          "The name of the interface.";
+      }
+      leaf errors-only {
+        type boolean;
+        description "Display interface errors.";
+      }
+      leaf rates-only {
+        type boolean;
+        description "Display interface rates.";
+      }
+      leaf raw-stats {
+        type boolean;
+        description "Raw stats (unmodified output of netstat).";
+      }
+      leaf period {
+        type uint8 {
+          range 0..100;
+        }
+        description "Display stats over a specified period (in seconds), default=0.";
+      }
+      leaf all {
+        type boolean;
+        description "Display all the stats counters.";
+      }
+      leaf detail {
+        type boolean;
+        description "Display detailed statistics.";
+      }
+      leaf json {
+        type boolean;
+        description "Display in JSON format.";
+      }
+    }
+    output {
+      list interface {
+        key "name";
+        description
+          "Structured interface counter output for RPC clients.";
+        leaf name {
+          type string;
+        }
+        leaf state {
+          type enumeration {
+            enum up;
+            enum down;
+            enum not-available;
+          }
+        }
+        leaf rx-ok {
+          type string;
+        }
+        leaf rx-bps {
+          type string;
+        }
+        leaf rx-util {
+          type string;
+        }
+        leaf rx-err {
+          type string;
+        }
+        leaf rx-drp {
+          type string;
+        }
+        leaf rx-ovr {
+          type string;
+        }
+        leaf tx-ok {
+          type string;
+        }
+        leaf tx-bps {
+          type string;
+        }
+        leaf tx-util {
+          type string;
+        }
+        leaf tx-err {
+          type string;
+        }
+        leaf tx-drp {
+          type string;
+        }
+        leaf tx-ovr {
+          type string;
+        }
+      }
+      anydata result {
+        description "A table that shows counter of router Interface";
+      }
+    }
+  }
+
+  rpc show-counters-router-interface {
+    description
+      "RPC for showing router interface counters.";
+
+    input {
+      leaf name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:sub-link-aggregation-name;
+          type cmn:loopback-interface-name;
+          type cmn:vlan-name;
+        }
+        description
+          "The name of the router interface.";
+      }
+      leaf period {
+        type uint8 {
+          range 0..100;
+        }
+        description "Display stats over a specified period (in seconds), default=0.";
+      }
+      leaf json {
+        type boolean;
+        description "Display in JSON format.";
+      }
+    }
+    output {
+      list interface {
+        key "name";
+        description
+          "Structured router interface counter output for RPC clients.";
+
+        leaf name {
+          type string;
+        }
+        leaf rx-ok {
+          type string;
+        }
+        leaf rx-bps {
+          type string;
+        }
+        leaf rx-util {
+          type string;
+        }
+        leaf rx-err {
+          type string;
+        }
+        leaf rx-drp {
+          type string;
+        }
+        leaf rx-ovr {
+          type string;
+        }
+        leaf tx-ok {
+          type string;
+        }
+        leaf tx-bps {
+          type string;
+        }
+        leaf tx-util {
+          type string;
+        }
+        leaf tx-err {
+          type string;
+        }
+        leaf tx-drp {
+          type string;
+        }
+        leaf tx-ovr {
+          type string;
+        }
+      }
+      anydata result {
+        description "A table that shows counter of router Interface";
+      }
+    }
+  }
+
+  rpc clear-vlan-membership {
+    description
+      "Clear VLAN membership of an Ethernet port or link aggregation group. "
+      + "Return an error if the interface is a router interface.";
+    input {
+      leaf interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description "The name of the interface.";
+        mandatory true;
+      }
+    }
+  }
+
+  rpc clear-router-interface {
+    description
+      "Clear router interface of an Ethernet port or link aggregation group. "
+      + "Return an error if the interface is a VLAN trunk port.";
+    input {
+      leaf interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description "The name of the interface.";
+        mandatory true;
+      }
+    }
+  }
+
+  rpc show-interface-summary {
+    output {
+      list interface {
+        key "name";
+        description
+          "Structured interface summary for ethernet ports and link aggregations.";
+        leaf name {
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:link-aggregation-name;
+          }
+          description "The name of the interface.";
+        }
+        leaf lanes {
+          type string;
+          description
+            "Comma-separated lanes for ethernet ports, or 'N/A' for link aggregations.";
+        }
+        leaf speed {
+          type string;
+          description
+            "Operational speed formatted for display, such as '100G' or 'N/A'.";
+        }
+        leaf mtu {
+          type uint16;
+          description "The MTU of the interface.";
+        }
+        leaf fec {
+          type string;
+          description "The FEC mode, or 'N/A'.";
+        }
+        leaf alias {
+          type string;
+          description "The configured alias, or 'N/A'.";
+        }
+        leaf interface-mode {
+          type string;
+          description
+            "The derived interface mode, such as 'trunk', 'routed', a parent link aggregation, or 'N/A'.";
+        }
+        leaf oper-status {
+          type enumeration {
+            enum up;
+            enum down;
+          }
+          description "The operational status of the interface.";
+        }
+        leaf admin-status {
+          type enumeration {
+            enum up;
+            enum down;
+          }
+          description "The administrative status of the interface.";
+        }
+        leaf transceiver-type {
+          type string;
+          description "The transceiver type, or 'N/A'.";
+        }
+        leaf asym-pfc {
+          type string;
+          description "The asymmetric PFC state, or 'N/A'.";
+        }
+      }
+    }
+  }
+  rpc show-interface {
+    input {
+      leaf interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+        }
+        description "The name of the ethernet or link-aggregation interface.";
+        mandatory true;
+      }
+    }
+    output {
+      leaf name {
+        type string;
+        description "The interface name.";
+      }
+      leaf admin-status {
+        type enumeration {
+          enum up;
+          enum down;
+        }
+        description "The administrative status of the interface.";
+      }
+      leaf line-protocol-status {
+        type enumeration {
+          enum up;
+          enum down;
+        }
+        description "The operational line protocol status of the interface.";
+      }
+      leaf hardware {
+        type string;
+        description "The interface hardware type.";
+      }
+      leaf mac-address {
+        type string;
+        description "The interface MAC address, or N/A.";
+      }
+      leaf interface-index {
+        type string;
+        description "The interface index.";
+      }
+      leaf description {
+        type string;
+        description "The interface description, or N/A.";
+      }
+      leaf ipv4-address {
+        type string;
+        description "The primary IPv4 address if configured.";
+      }
+      leaf ipv4-assignment-mode {
+        type string;
+        description "The IPv4 address assignment mode.";
+      }
+      leaf ipv6-assignment-mode {
+        type string;
+        description "The IPv6 address assignment mode.";
+      }
+      leaf mtu {
+        type uint16;
+        description "The IP MTU in bytes.";
+      }
+      leaf line-speed {
+        type string;
+        description "The configured interface speed.";
+      }
+      leaf current-speed {
+        type string;
+        description "The current interface speed for link-aggregation interfaces.";
+      }
+      leaf auto-negotiation {
+        type boolean;
+        description "Whether auto-negotiation is enabled.";
+      }
+      container input-statistics {
+        description "Input packet statistics.";
+        leaf packets {
+          type uint64;
+        }
+        leaf octets {
+          type uint64;
+        }
+        leaf multicasts {
+          type uint64;
+        }
+        leaf broadcasts {
+          type uint64;
+        }
+        leaf unicasts {
+          type uint64;
+        }
+        leaf errors {
+          type uint64;
+        }
+        leaf discards {
+          type uint64;
+        }
+        leaf crc-errors {
+          type uint64;
+        }
+      }
+      container output-statistics {
+        description "Output packet statistics.";
+        leaf packets {
+          type uint64;
+        }
+        leaf octets {
+          type uint64;
+        }
+        leaf multicasts {
+          type uint64;
+        }
+        leaf broadcasts {
+          type uint64;
+        }
+        leaf unicasts {
+          type uint64;
+        }
+        leaf errors {
+          type uint64;
+        }
+        leaf discards {
+          type uint64;
+        }
+      }
+    }
+  }
+  rpc show-sub-interface {
+    input {
+      leaf interface {
+        type union {
+          type cmn:sub-ethernet-port-name;
+          type cmn:sub-link-aggregation-name;
+        }
+        description "The name of the ethernet or link-aggregation sub-interface.";
+      }
+    }
+    output {
+      list interface {
+        key "name";
+        leaf name {
+          type string;
+        }
+        leaf speed {
+          type string;
+        }
+        leaf mtu {
+          type uint16;
+        }
+        leaf vlan-id {
+          type cmn:vlan-id;
+        }
+        leaf admin-status {
+          type enumeration {
+            enum up;
+            enum down;
+          }
+        }
+        leaf type {
+          type string;
+        }
+      }
+      anydata result {
+        description "A table that shows sub Interface";
+      }
+    }
+  }
+  rpc show-interface-errdown {
+    output {
+      list interface {
+        key "name";
+        leaf name {
+          type string;
+        }
+        leaf status {
+          type enumeration {
+            enum up;
+            enum errdown;
+          }
+        }
+      }
+    }
+  }
+  rpc show-interface-description {
+    output {
+      list interface {
+        key "name";
+        leaf name {
+          type string;
+        }
+        leaf oper-status {
+          type enumeration {
+            enum up;
+            enum down;
+          }
+        }
+        leaf admin-status {
+          type enumeration {
+            enum up;
+            enum down;
+          }
+        }
+        leaf alias {
+          type string;
+        }
+        leaf description {
+          type string;
+        }
+      }
+    }
+  }
+  rpc show-interface-startup-delay {
+    output {
+      list interface {
+        key "name";
+        leaf name {
+          type cmn:ethernet-port-name;
+        }
+        leaf startup-delay {
+          type uint16;
+        }
+      }
+    }
+  }
+  rpc show-ip-interface {
+    output {
+      list interface {
+        key "name";
+        leaf name {
+          type string;
+        }
+        leaf master {
+          type string;
+        }
+        leaf-list ip-prefix {
+          type string;
+          description "IPv4 prefixes configured on the interface.";
+        }
+        leaf admin-status {
+          type enumeration {
+            enum up;
+            enum down;
+          }
+        }
+        leaf oper-status {
+          type enumeration {
+            enum up;
+            enum down;
+          }
+        }
+        leaf bgp-neighbor {
+          type string;
+        }
+        leaf neighbor-ip {
+          type string;
+        }
+      }
+    }
+  }
+
+  rpc show-ipv6-interface {
+    output {
+      list interface {
+        key "name";
+        leaf name {
+          type string;
+        }
+        leaf master {
+          type string;
+        }
+        leaf-list ip-prefix {
+          type string;
+          description "IPv6 prefixes configured on the interface.";
+        }
+        leaf admin-status {
+          type enumeration {
+            enum up;
+            enum down;
+          }
+        }
+        leaf oper-status {
+          type enumeration {
+            enum up;
+            enum down;
+          }
+        }
+        leaf bgp-neighbor {
+          type string;
+        }
+        leaf neighbor-ip {
+          type string;
+        }
+      }
+    }
+  }
+
+  rpc show-port-isolate-summary {
+    input {
+      leaf name {
+        type string;
+        description "Name of traffic isolation group.";
+      }
+      leaf type {
+        type enumeration {
+          enum "port";
+          enum "bridge-port";
+        }
+        description "Type of traffic isolation group.";
+      }
+    }
+    output {
+      list isolate-group {
+        key "name";
+        leaf name {
+          type string;
+        }
+        leaf type {
+          type string;
+        }
+        leaf-list source-port {
+          type string;
+          description "Source port of traffic isolation group.";
+        }
+        leaf-list destination-port {
+          type string;
+          description "Destination port for traffic isolation group.";
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+module asternos-aaa {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-aaa";
+  prefix aaa;
+
+  organization
+    "AsterFusion";
+
+  contact
+    "Asterfusion Support Page: https://support.asterfusion.com/";
+
+  description
+    "AsterNOS Model for Authentication, Accounting, Authorization";
+
+  revision 2024-10-14 {
+    description
+      "Initial revision.";
+  }
+  container aaa {
+    leaf-list authentication-mode {       
+      type enumeration{
+        enum tacacs+;
+        enum local;
+        enum radius;
+      }
+      max-elements 2;
+      ordered-by user;
+      default "local";
+      description
+        "AAA authentication login mode";
+    }
+
+    leaf authentication-failthrough {
+      type boolean;
+      default false;
+      description
+        "AAA authentication failthrough mode";
+    }
+
+    leaf-list accounting-mode {
+      type enumeration{
+        enum tacacs+;
+        enum local;
+      }
+      max-elements 2;
+      ordered-by user;
+      default "local";
+      description
+        "AAA accounting mode";
+    }
+
+    leaf-list authorization-mode {
+      type enumeration{
+        enum tacacs+;
+        enum local;
+      }
+      max-elements 2;
+      ordered-by user;
+      default "local";
+      description
+        "AAA authorization mode";
+    }
+  }
+}

@@ -1,0 +1,277 @@
+module asternos-mirror {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-mirror";
+  prefix mirror;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  organization
+  "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for the mirror";
+
+  revision 2025-01-14 {
+    description
+      "Initial revision.";
+  }
+
+  typedef mirror-type {
+    type enumeration {
+      enum "SPAN" {
+        description
+          "Performs port mirroring on the same switch.";
+      }
+
+      enum "ERSPAN" {
+        description
+          "Mirrors traffic to remote monitoring devices through a Layer 3 network, using GRE tunneling.";
+      }
+    }
+  }
+
+  typedef direction-type {
+    type enumeration {
+      enum "RX";
+
+      enum "TX";
+
+      enum "BOTH";
+    }
+  }
+
+  container mirror {
+    description
+      "Top-level configuration for the mirror.";
+    list session {
+      key "name";
+
+      leaf name {
+        type uint8 {
+          range "1..63";
+        }
+        description
+          "Identify different mirror sessions.";
+      }
+
+      leaf type {
+        type mirror-type;
+        mandatory true;
+        description
+          "Mirror type.";
+      }
+
+      leaf commit {
+        type boolean;
+        default "true";
+        description
+          "This is a special leaf to control behavior of server while processing configuration.
+          If set to false, configurations within this block setting to running datastore WOULD NOT be
+          synchronized to operational datastore automatically.
+          In most cases, this is useless and can be ignored. ";
+      }
+
+      leaf direction {
+        when "../type = 'SPAN'";
+        type direction-type;
+        default "BOTH";
+        description
+          "Direction of mirror(default both).";
+      }
+
+      leaf dst-port {
+        when "../type = 'SPAN'";
+        type union {
+          type cmn:ethernet-port-name;
+          type enumeration {
+            enum 'CPU';
+          }
+        }
+        mandatory true;
+        description
+          "Set span mirror destination.";
+      }
+
+      leaf-list src-port {
+        when "../type = 'SPAN'";
+        type cmn:ethernet-port-name;
+        description
+          "Set span mirror session source.";
+      }
+
+      leaf dst-ip {
+        when "../type = 'ERSPAN'";
+        type inet:ipv4-address-no-zone;
+        mandatory true;
+        description
+          "Set erspan mirror destination IP.";
+      }
+
+      leaf gre-type {
+        when "../type = 'ERSPAN'";
+        type string {
+          pattern "(^0x([a-fA-F0-9]){4,4})$" {
+            error-message
+              "Invalid gre type";
+          }
+        }
+        description
+          "Set erspan gre type.";
+      }
+
+      leaf ip-dscp {
+        when "../type = 'ERSPAN'";
+        type uint8 {
+          range "0..63";
+        }
+        mandatory true;
+        description
+          "Set erspan ip differentiated services code point.";
+      }
+
+      leaf ip-ttl {
+        when "../type = 'ERSPAN'";
+        type uint8 {
+          range "1..255";
+        }
+        mandatory true;
+        description
+          "Set erspan ip ttl.";
+      }
+
+      leaf src-ip {
+        when "../type = 'ERSPAN'";
+        type inet:ipv4-address-no-zone;
+        mandatory true;
+        description
+          "Set erspan mirror source IP.";
+      }
+
+      leaf egress-queue {
+        type uint8 {
+          range "0..7";
+        }
+        description
+          "Set erspan port egress queue.";
+      }
+    }
+  }
+
+  rpc show-mirror {
+    description
+      "Show mirror sessions information.";
+    input {
+      leaf session-name {
+        type uint8 {
+          range "1..63";
+        }
+        description
+          "Identify different mirror sessions.";
+      }
+    }
+    output {
+      list session {
+        key "name";
+
+        leaf name {
+          type uint8 {
+            range "1..63";
+          }
+          description
+            "Identify different mirror sessions.";
+        }
+
+        leaf type {
+          type mirror-type;
+          description
+            "Mirror type.";
+        }
+
+        leaf status {
+          type string;
+          description
+            "Mirror session active status.";
+        }
+
+        leaf dst-port {
+          type union {
+            type cmn:ethernet-port-name;
+            type enumeration {
+              enum 'CPU';
+            }
+          }
+          description
+            "Span mirror destination.";
+        }
+
+        leaf-list src-port {
+          type cmn:ethernet-port-name;
+          description
+            "Span mirror source.";
+        }
+
+        leaf direction {
+          type string;
+          description
+            "Direction of mirror.";
+        }
+
+        leaf egress-queue {
+          type uint8 {
+            range "0..7";
+          }
+          description
+            "Egress queue.";
+        }
+
+        leaf src-ip {
+          type inet:ipv4-address-no-zone;
+          description
+            "Erspan mirror source IP.";
+        }
+
+        leaf dst-ip {
+          type inet:ipv4-address-no-zone;
+          description
+            "Erspan mirror destination IP.";
+        }
+
+        leaf gre-type {
+          type string {
+            pattern "(^0x([a-fA-F0-9]){4,4})$" {
+              error-message
+                "Invalid gre type";
+            }
+          }
+          description
+            "Erspan gre type.";
+        }
+
+        leaf dscp {
+          type uint8 {
+            range "0..63";
+          }
+          description
+            "Erspan ip differentiated services code point.";
+        }
+
+        leaf ttl {
+          type uint8 {
+            range "1..255";
+          }
+          description
+            "Erspan ip ttl.";
+        }
+      }
+    }
+  }
+}

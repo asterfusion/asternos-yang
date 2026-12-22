@@ -1,0 +1,1221 @@
+module asternos-pim {
+  yang-version "1.1";
+  namespace "http://asterfusion.com/ns/yang/asternos-pim";
+  prefix pim;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  import asternos-vrf {
+    prefix vrf;
+  }
+
+  import asternos-common {
+    prefix cmn;
+  }
+
+  import ietf-routing-types {
+    prefix "rt-types";
+  }
+
+  organization
+    "AsterNOS";
+
+  contact
+    "https://support.asterfusion.com";
+
+  description
+    "AsterNOS YANG Model for the PIM";
+
+  revision 2026-02-28 {
+    description
+      "Initial revision.";
+  }
+
+  typedef pim-mode {
+    description "PIM mode, sm only now";
+    type enumeration {
+      enum "sm";
+    }
+  }
+
+  typedef vrf-ref {
+    type union {
+      type vrf:vrf-ref;
+      type string {
+        pattern "all";
+      }
+    }
+  }
+
+  typedef ipv4-multicast-group-prefix {
+    type inet:ipv4-prefix {
+      pattern '(2((2[4-9])|(3[0-9]))\.)(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.){2}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(/(([4-9])|([1-2][0-9])|(3[0-2])))';
+    }
+    description
+      "This type represents an IPv4 multicast group prefix,
+       which is in the range from 224.0.0.0 to 239.255.255.255.";
+  }
+
+  typedef ipv6-multicast-group-prefix {
+    type inet:ipv6-prefix {
+      pattern '(([fF]{2}[0-9a-fA-F]{2}):).*';
+    }
+    description
+      "This type represents an IPv6 multicast group prefix,
+       which is in the range of FF00::/8.";
+  }
+
+  typedef ip-multicast-group-prefix {
+    description "The IP-Multicast-Group-Address-Prefix type represents an IP multicast address
+    prefix and is IP version neutral. The format of the textual representations implies the IP
+    version. It includes a prefix-length, separated by a '/' sign.";
+    type union {
+      type ipv4-multicast-group-prefix;
+      type ipv6-multicast-group-prefix;
+    }
+  }
+
+  grouping candidate-bsr-container {
+    description "Grouping of Candidate BSR settings.";
+
+    container candidate-bsr {
+      description "Candidate BSR settings";
+
+      leaf enabled {
+        type boolean;
+        default "true";
+        description "Flag indicating if BSR is enabled.";
+      }
+
+      leaf bsr-priority {
+        type uint8;
+        default "64";
+        description "BSR priority for this router, higher values win.";
+      }
+
+      choice source-address-or-interface {
+        description "IP address to use for BSR operation";
+        default loopback;
+        leaf address {
+          type inet:ip-address-no-zone;
+        }
+        leaf interface {
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:link-aggregation-name;
+            type cmn:vlan-name;
+            type cmn:sub-ethernet-port-name;
+            type cmn:sub-link-aggregation-name;
+          }
+        }
+        leaf loopback {
+          type boolean;
+        }
+        leaf any {
+          type boolean;
+        }
+      }
+    } // candidate-bsr
+  } // candidate-bsr-container
+
+  grouping candidate-rp-container {
+    description "Grouping of Candidate RP settings.";
+
+    container candidate-rp {
+      description "Candidate RP settings";
+
+      leaf rp-priority {
+        type uint8;
+        default "192";
+        description "RP priority for this router, lower values win.";
+      }
+
+      leaf enabled {
+        type boolean;
+        default "true";
+        description "Flag indicating if RP is enabled.";
+      }
+
+      leaf advertisement-interval {
+        type uint32 {
+          range 1..4294967295;
+        }
+        default "60";
+        units "seconds";
+        description "RP advertisement interval (seconds).  Holdtime is 2.5 times this.";
+      }
+
+      leaf-list group-list {
+        type inet:ipv4-prefix;
+        description "List of multicast group address.";
+      }
+
+      choice source-address-or-interface {
+        description "IP address to use for RP operation";
+        default "loopback";
+        leaf address {
+          type inet:ip-address-no-zone;
+        }
+        leaf interface {
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:link-aggregation-name;
+            type cmn:vlan-name;
+            type cmn:sub-ethernet-port-name;
+            type cmn:sub-link-aggregation-name;
+          }
+        }
+        leaf loopback {
+          type boolean;
+        }
+        leaf any {
+          type boolean;
+        }
+      }
+    }
+  }
+
+  grouping auto-rp-container {
+    description "Grouping of AutoRP container.";
+
+    container auto-rp {
+      description "Containing AutoRP attributes.";
+
+      leaf discovery-enabled {
+        type boolean;
+        default "false";
+        description "Flag indicating if Auto RP discovery is enabled.";
+      }
+
+      leaf announce-scope {
+        type uint8;
+        description
+          "The TTL of the C-RP Announcement packet.";
+      }
+
+      leaf announce-interval {
+        type uint16;
+        units "seconds";
+        description "The time between sending C-RP announcement packets (seconds).";
+      }
+
+      leaf announce-holdtime {
+        type uint16;
+        units "seconds";
+        description "The hold time in seconds advertised in the announcement packet.";
+      }
+
+      list candidate-rp-list {
+        key "rp-address";
+        description "A list of Candidate RP addresses.";
+
+        leaf rp-address {
+          type inet:ipv4-address-no-zone;
+          description "Specifies a candidate RP address.";
+        }
+
+        choice group-or-prefix-name {
+          description "Use group or prefix-name";
+          case group {
+            leaf group {
+              type inet:ipv4-address;
+              description "Multicast group prefix.";
+            }
+          }
+          case prefix-name {
+            leaf prefix-name {
+              type string;
+              description "Group prefix-name filter";
+            }
+          }
+        }
+      } // candidate-rp-list
+
+      container mapping-agent {
+        leaf send-rp-discovery {
+          type boolean;
+          default "false";
+          description "Make this router an AutoRP mapping agent";
+        }
+
+        leaf discovery-scope {
+          type uint8;
+          default 31;
+          description "The TTL of the discovery packet";
+        }
+
+        leaf discovery-interval {
+          type uint16 {
+            range "1 .. 65535";
+          }
+          default 60;
+          units "seconds";
+          description "The time between sending discovery advertisements (seconds)";
+        }
+
+        leaf discovery-holdtime {
+          type uint16 {
+            range "0 .. 65535";
+          }
+          default 180;
+          units "seconds";
+          description
+            "The hold time in seconds advertised in the discovery packet.";
+        }
+
+        choice source-address-or-interface {
+          description "Source address to use for mapping agent operation";
+          default if-loopback;
+          leaf address {
+            type inet:ipv4-address-no-zone;
+          }
+          leaf interface {
+            type union {
+              type cmn:ethernet-port-name;
+              type cmn:link-aggregation-name;
+              type cmn:vlan-name;
+              type cmn:sub-ethernet-port-name;
+              type cmn:sub-link-aggregation-name;
+            }
+          }
+          leaf if-loopback {
+            type boolean;
+          }
+          leaf if-any {
+            type boolean;
+          }
+        }
+      } // mapping-agent
+    } // auto-rp
+  } // auto-rp-container
+
+  grouping static-rp-container {
+    description "Grouping of static RP.";
+
+    list static-rp {
+      key "rp-address";
+      description "Defines a rendezvous point (RP) for sparse mode multicast.";
+
+      leaf rp-address {
+        type inet:ipv4-address-no-zone;
+        description "IPv4 address of rendezvous point.";
+      }
+
+      choice group-list-or-prefix-name {
+        description "Use group-list or prefix-name";
+        case group-list {
+          leaf-list group-list {
+            type inet:ipv4-prefix;
+            description
+              "List of multicast group address.";
+          }
+        }
+        case prefix-name {
+          leaf prefix-name {
+            type string;
+            description
+              "Group prefix-name filter";
+          }
+        }
+      }
+    }
+  }
+
+  grouping msdp-timers {
+    leaf hold-time {
+      type uint16 {
+        range "1..max";
+      }
+      units "seconds";
+      default 75;
+      description
+        "Hold period is started at the MSDP peer connection establishment
+         and is reset every new message. When the period expires the
+         connection is closed. This value should be greater than the
+         remote keep-alive time.";
+    }
+
+    leaf keep-alive {
+      type uint16 {
+        range "1..max";
+      }
+      units "seconds";
+      default 60;
+      description
+        "To maintain a connection established it is necessary to send
+         keep alive messages in a certain frequency and this allows its
+         configuration. This value should be less than the remote
+         hold time.";
+    }
+
+    leaf connection-retry {
+      type uint16 {
+        range "1..max";
+      }
+      units "seconds";
+      default 30;
+      description
+        "This period is used in the MSDP peer with the highest IP value
+         in the pair and configures the interval between TCP connection
+         attempts.";
+    }
+  }
+
+  grouping bfd {
+    description "Enable BFD support on the interface.";
+
+    leaf bfd-enabled {
+      type boolean;
+      default "false";
+      description "Enable BFD on the interface.";
+    }
+
+    leaf bfd-profile {
+      type string;
+      description "Use a preconfigure BFD profile.";
+    }
+
+  }
+
+  grouping global-pim-config-attributes {
+    description "A grouping defining per address family pim global attributes";
+
+    leaf packets {
+      type uint8 {
+        range "1..max";
+      }
+      default "3";
+      description "Number of packets to process at one time per fd.";
+    }
+
+    leaf join-prune-interval {
+      type uint16 {
+        range "1..max";
+      }
+      default "60";
+      description "Join Prune Send Interval in seconds.";
+    }
+
+    leaf register-suppress-time {
+      type uint16 {
+        range "1..max";
+      }
+      default "60";
+      description "Register Suppress Timer.";
+    }
+
+    leaf ecmp-enabled {
+      type boolean;
+      default "false";
+      description "Enable PIM ECMP.";
+    }
+
+    leaf ecmp-rebalance-enabled {
+      type boolean;
+      default "false";
+      description "Enable PIM ECMP Rebalance.";
+    }
+
+    leaf keep-alive-timer {
+      type uint16 {
+        range "1..max";
+      }
+      default "210";
+      units "seconds";
+      description "Keep alive Timer in seconds.";
+    }
+
+    leaf rp-keep-alive-timer {
+      type uint16 {
+        range "1..max";
+      }
+      default "210";
+      units "seconds";
+      description "RP keep alive Timer in seconds.";
+    }
+
+    leaf send-v6-secondary {
+      type boolean;
+      default "true";
+      description "Send v6 secondary addresses.";
+    }
+
+    leaf spt-action {
+      type enumeration {
+        enum "PIM_SPT_IMMEDIATE" {
+          value 0;
+          description "Immediate switch to SPT Tree.";
+        }
+        enum "PIM_SPT_INFINITY" {
+          value 1;
+          description "Never switch to SPT Tree.";
+        }
+      }
+      default "PIM_SPT_IMMEDIATE";
+      description "SPT-Switchover action";
+    }
+
+    leaf spt-infinity-prefix-list {
+      when "../spt-action = 'PIM_SPT_INFINITY'" {
+        description
+          "This leaf is only valid when the spt action
+            is PIM_SPT_INFINITY.";
+      }
+      type string;
+      description "Prefix-List to control which groups to switch.";
+    }
+
+    leaf ssm-prefix-name {
+        type string;
+        description "Prefix-name used to define Source-Specific Multicast address range.";
+    }
+
+    leaf register-accept-list {
+        type string;
+        description "Only accept registers from a specific source prefix list.";
+    }
+
+    /* Global timers configuration. */
+    container msdp {
+      description "Global MSDP configuration.";
+      uses msdp-timers;
+
+      leaf log-neighbor-events {
+        type boolean;
+        default "false";
+        description "Log all MSDP neighbor related events.";
+      }
+
+      leaf log-sa-events {
+        type boolean;
+        default "false";
+        description "Log all MSDP SA related events.";
+      }
+
+      leaf originator-id {
+        type inet:ipv4-address-no-zone;
+        description
+          "Configure the RP address for the SAs.
+           By default the local system RP address will be used.";
+      }
+
+      leaf shutdown {
+        type boolean;
+        default "false";
+        description "Shutdown MSDP functionality.";
+      }
+    }
+
+    list msdp-mesh-group {
+      key "name";
+      description
+        "RFC 3618 Section 10.2. MSDP mesh-group semantics
+
+         Groups multiple MSDP peers to reduce SA flooding typically used
+         in intra-domain settings.";
+
+      leaf name {
+        type string {
+          length 1..64;
+        }
+        description "The mesh group name.";
+      }
+
+      leaf source {
+        type inet:ipv4-address-no-zone;
+        description "Source IP address for the TCP connections.";
+      }
+
+      leaf-list member-address {
+          type inet:ipv4-address-no-zone;
+          description "Peer member IP address.";
+      }
+    }
+
+    list msdp-peer {
+      key "peer-address";
+      description "Configure MSDP peer.";
+
+      leaf peer-address {
+        type inet:ipv4-address-no-zone;
+        description "MSDP peer IP address.";
+      }
+
+      leaf source-address {
+        mandatory true;
+        type inet:ipv4-address-no-zone;
+        description "MSDP source IP address.";
+      }
+
+      leaf password {
+        type string;
+        description "Peer password.";
+      }
+
+      leaf sa-limit {
+        type uint32;
+        default 0;
+        description "Peer SA maximum limit.";
+      }
+    }
+
+
+  } // global-pim-config-attributes
+
+
+  container pim {
+    description "Top-level configuration for the PIM router.";
+
+    list pim-instance {
+      key "vrf-name";
+      leaf vrf-name {
+        type vrf:vrf-ref;
+        description "Name of VRF instance.";
+      }
+
+      uses candidate-bsr-container;
+      uses candidate-rp-container;
+      uses static-rp-container;
+      uses global-pim-config-attributes;
+    }
+  }
+
+  container pim-interfaces {
+    list pim-interface {
+      key "name";
+
+      leaf name {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:vlan-name;
+          type cmn:loopback-interface-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:sub-link-aggregation-name;
+        }
+        description "Name of interface.";
+      }
+
+      uses bfd;
+
+      leaf enabled {
+        type boolean;
+        default "false";
+        description "Enable pim protocol";
+      }
+
+      leaf passive {
+        type boolean;
+        default "false";
+        description "Disable exchange of pim packets.";
+      }
+
+      leaf dr-priority {
+        type uint32;
+        default "1";
+        description "The designated router priority of this interface. Larger always preferred.";
+      }
+
+      leaf hello-interval {
+        type uint16 {
+            range "1..65535";
+        }
+        default "30";
+        units "seconds";
+        description "Interval at which the router sends the PIM hello messages.";
+      }
+
+      leaf source {
+        type inet:ipv4-address-no-zone;
+        description "Configure primary IP address of pim packet.";
+      }
+
+      leaf bsr-border {
+        type boolean;
+        default "false";
+        description
+            "When set to true the device will not send bootstrap router
+            messages over this interface. By default these are transmitted
+            over all PIM sparse mode (PIM-SM) enabled interfaces.";
+      }
+
+      // leaf ssm {
+      //   type boolean;
+      //   default "false";
+      //   description "Enable PIM SSM operation.";
+      // }
+
+      leaf mode {
+        type pim-mode;
+        default "sm";
+        description "PIM mode to use when delivering multicast traffic via this interface.";
+      }
+
+      list mroute {
+        key "group-addr source-addr";
+        description "Add multicast route.";
+
+        leaf-list oif {
+          type union {
+            type cmn:ethernet-port-name;
+            type cmn:link-aggregation-name;
+            type cmn:vlan-name;
+            type cmn:loopback-interface-name;
+            type cmn:sub-ethernet-port-name;
+            type cmn:sub-link-aggregation-name;
+          }
+          description "Outgoing interface name.";
+        }
+
+        leaf source-addr {
+          type inet:ip-address-no-zone;
+          description "Multicast source address.";
+        }
+
+        leaf group-addr {
+          type inet:ip-address-no-zone;
+          description "Multicast group address.";
+        }
+      }
+    }
+  }
+
+  rpc clear-ip-mroute {
+    description "Clear IP multicast routing table.";
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description "Name of VRF instance.";
+      }
+
+      leaf count {
+          type boolean;
+          description "Clear route and packet count data.";
+      }
+    }
+  }
+
+  rpc clear-ip-pim-bsr-data {
+    description "Reset pim bsr data.";
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+  }
+
+  rpc clear-ip-pim-interface-traffic {
+    description "Reset PIM Protocol Packet counters.";
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+  }
+
+  rpc clear-ip-pim-oil {
+    description "Rescan PIM OIL (output interface list).";
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+  }
+
+  rpc clear-ip-pim-statistics {
+    description "Reset PIM statistics.";
+    input {
+      leaf vrf {
+        type vrf:vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+  }
+
+  rpc show-ip-mroute {
+    description "Show IP multicast routing table.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+
+      choice options {
+        case count {
+          leaf count {
+            type boolean;
+            description "Route and packet count data.";
+          }
+        }
+        case summary {
+          leaf summary {
+            type boolean;
+            description "Route and packet count data.";
+          }
+        }
+        case mroute {
+          leaf source {
+            type inet:ipv4-address-no-zone;
+            description "The Source.";
+          }
+          leaf group {
+            type rt-types:ip-multicast-group-address;
+            description "The Group.";
+          }
+          leaf fill {
+            type boolean;
+          }
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-assert {
+    description "Show ip pim interface assert information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-assert-internal {
+    description "Show ip pim interface internal assert state.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-assert-metric {
+    description "Show ip pim interface assert metric.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-assert-winner-metric {
+    description "Show ip pim interface assert winner metric.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  // rpc show-ip-pim-auto-rp {
+  //   description "Show ip pim auto rp information.";
+  //   input {
+  //     leaf vrf {
+  //       type vrf-ref;
+  //       description "Name of VRF instance.";
+  //     }
+  //     choice options {
+  //       case discovery {
+  //         leaf discovery {
+  //           type empty;
+  //           description "Display auto-rp discovey details.";
+  //         }
+  //       }
+  //       case candidate {
+  //         leaf candidate {
+  //           type empty;
+  //           description "Display auto-rp candidate RP details.";
+  //         }
+  //       }
+
+  //       case mapping-agent {
+  //         leaf mapping-agent {
+  //           type empty;
+  //           description "Display auto-rp mapping-agent details.";
+  //         }
+  //       }
+  //     }
+  //   }
+  //   output {
+  //     anydata data;
+  //   }
+  // }
+
+  rpc show-ip-pim-channel {
+    description "Show ip pim downstream channel info.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-group-type {
+    description "Show ip pim multicast group type.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+
+      leaf group-address {
+        type inet:ipv4-address-no-zone;
+        description "Multicast group address.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-interface {
+    description "Show ip pim interface information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+
+      choice options {
+        case interface {
+          leaf interface {
+            type union {
+              type cmn:ethernet-port-name;
+              type cmn:link-aggregation-name;
+              type cmn:vlan-name;
+              type cmn:loopback-interface-name;
+              type cmn:sub-ethernet-port-name;
+              type cmn:sub-link-aggregation-name;
+            }
+            description "Display information of specific interface.";
+          }
+        }
+        case traffic {
+          leaf traffic {
+            type boolean;
+          }
+        }
+
+        case detail {
+          leaf detail {
+            type boolean;
+          }
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-join {
+    description "Show ip pim join information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+      leaf source {
+        type inet:ipv4-address-no-zone;
+        description "The Source.";
+      }
+      leaf group {
+        type rt-types:ip-multicast-group-address;
+        description "The Group.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-jp-agg {
+    description "Show ip pim join prune aggregation list information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-local-membership {
+    description "Show ip pim interface local-membership.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-neighbor {
+    description "Show ip pim neighbor information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+      choice options {
+        case interface {
+          leaf interface {
+            type union {
+              type cmn:ethernet-port-name;
+              type cmn:link-aggregation-name;
+              type cmn:vlan-name;
+              type cmn:loopback-interface-name;
+              type cmn:sub-ethernet-port-name;
+              type cmn:sub-link-aggregation-name;
+            }
+            description "Display information of specific interface.";
+          }
+        }
+
+        case detail {
+          leaf detail {
+            type boolean;
+          }
+        }
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-nexthop {
+    description "Show ip pim cached nexthop rpf information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-nexthop-lookup {
+    description "Show ip pim cached nexthop rpf lookup.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+
+      leaf source {
+        mandatory true;
+        type inet:ipv4-address-no-zone;
+        description "The Source or RP.";
+      }
+
+      leaf group {
+        type inet:ipv4-address-no-zone;
+        description "The Group.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-rp-info {
+    description "Show ip pim rp information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+
+      leaf group-prefix {
+        type inet:ipv4-address;
+        description "The multicast group range.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-rpf {
+    description "Show ip pim cached source rpf information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-secondary {
+    description "Display information about an interface and all the secondary addresses associated with it.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-state {
+    description "Show pim state information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+
+      leaf source {
+        type inet:ipv4-address-no-zone;
+        description "The multicast source.";
+      }
+
+      leaf group {
+        type inet:ipv4-address-no-zone;
+        description "The multicast group.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-statistics {
+    description "Show pim statistics.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+      leaf interface {
+        type union {
+          type cmn:ethernet-port-name;
+          type cmn:link-aggregation-name;
+          type cmn:vlan-name;
+          type cmn:loopback-interface-name;
+          type cmn:sub-ethernet-port-name;
+          type cmn:sub-link-aggregation-name;
+        }
+        description "Display information of specific interface.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-upstream {
+    description "Show pim upstream information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+
+      leaf source {
+        type inet:ip-address-no-zone;
+        description "Display upstream of source address.";
+      }
+
+      leaf group {
+        type rt-types:ip-multicast-group-address;
+        description "Display upstream of group address.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-upstream-join-desired {
+    description "Show pim upstream-join-desired.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-upstream-rpf {
+    description "Show pim upstream source rpf.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-vxlan-work {
+    description "Show pim VxLAN work list.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+
+  rpc show-ip-pim-bsrp-info {
+    description "Show pim cached group-rp mappings information.";
+    input {
+      leaf vrf {
+        type vrf-ref;
+        description "Name of VRF instance.";
+      }
+    }
+    output {
+      anydata data;
+    }
+  }
+}
